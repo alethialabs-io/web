@@ -7,6 +7,7 @@
 /* Shared Alethia design foundation (theme tokens, base, .vx-* brand devices). */
 @import "@repo/brand/tokens.css";
 
-/* Scan shared workspace packages so their Tailwind classes are generated. */
-@source "../../../packages/ui/src";
-@source "../../../packages/brand/src";
+/* The shared packages ship their source for exactly this scan (shipSource in the monorepo's
+   packages/public-packages.json); they are installed under these npm aliases. */
+@source "../node_modules/@repo/ui/src";
+@source "../node_modules/@repo/brand/src";

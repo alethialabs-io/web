@@ -1,0 +1,70 @@
+name: CI
+
+# Every PR into main, and every push to main, must pass all of this before anything deploys. The
+# `CI required` job is the single required check in the main branch ruleset: it needs every other
+# job, so adding a job here makes it required without touching the ruleset.
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Lint, types, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      # --frozen-lockfile: a PR that changes dependencies must change the lockfile in the same diff.
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm check-types
+      - run: pnpm build
+
+  image:
+    name: Image builds and boots
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Build the admin image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: apps/admin/Dockerfile
+          load: true
+          tags: admin:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Smoke - the image starts and resolves its modules
+        run: bash scripts/smoke-boot.sh admin:ci
+
+  required:
+    name: CI required
+    if: ${{ always() }}
+    needs: [checks, image]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every job passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for r in $RESULTS; do
+            if [ "$r" != "success" ]; then
+              echo "::error::a required job concluded '$r'"
+              exit 1
+            fi
+          done

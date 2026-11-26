@@ -1,0 +1,23 @@
+version: 2
+updates:
+  # The shared @alethialabs/* packages are published from the monorepo; a new release arrives here as
+  # one grouped PR, and CI (including the image boot check) decides whether it lands.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: daily
+    groups:
+      alethialabs:
+        patterns: ["@alethialabs/*"]
+      everything-else:
+        patterns: ["*"]
+        exclude-patterns: ["@alethialabs/*"]
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directory: /apps/admin
+    schedule:
+      interval: weekly
