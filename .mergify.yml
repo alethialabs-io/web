@@ -1,0 +1,26 @@
+# Mergify merges every ready PR into main once CI passes; nobody merges by hand.
+#
+# Same shape as the monorepo's dev queue (alethialabs-io/alethialabs/.mergify.yml): a non-draft PR
+# with no unresolved review threads is queued automatically, re-tested on top of main in the queue,
+# and squash-merged when `CI required` (lint, types, build, image boots) passes. The main ruleset
+# requires the same check, so a merge cannot land without it. Mergify reads this file from main.
+queue_rules:
+  - name: main
+    batch_size: 1
+    queue_conditions:
+      - base = main
+      - "-draft"
+      - "#review-threads-unresolved = 0"
+    merge_conditions:
+      - "check-success=CI required"
+    merge_method: squash
+
+pull_request_rules:
+  - name: auto-queue every ready PR into main
+    conditions:
+      - base = main
+      - "-draft"
+      - "#review-threads-unresolved = 0"
+    actions:
+      queue:
+        name: main

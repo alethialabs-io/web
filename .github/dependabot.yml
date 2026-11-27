@@ -13,6 +13,14 @@ updates:
         patterns: ["*"]
         exclude-patterns: ["@alethialabs/*"]
     open-pull-requests-limit: 5
+    # Major versions of the toolchain (TypeScript, ESLint, Next, React, Node types) move in step
+    # with the monorepo, deliberately, not by bot: on the first day a grouped bump pulled
+    # TypeScript 7 and ESLint 10, which the code and typescript-eslint do not support yet.
+    # This covers @alethialabs/* too. While they are 0.x, Dependabot counts 0.1 -> 0.2 as a
+    # minor update, so those still arrive; from 1.0 on, their majors are a deliberate upgrade here.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -21,3 +29,7 @@ updates:
     directory: /apps/admin
     schedule:
       interval: weekly
+    # Node majors follow the monorepo's Dockerfiles (node:22-alpine today), not the newest image.
+    ignore:
+      - dependency-name: "node"
+        update-types: ["version-update:semver-major"]
