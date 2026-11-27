@@ -10,7 +10,7 @@
 # Listens on :3000 in-container (the compose/Caddy map fronts it). Reads the same Postgres
 # as the console via ALETHIA_DATABASE_URL.
 
-FROM node:22-alpine AS base
+FROM node:26-alpine AS base
 RUN corepack enable
 WORKDIR /app
 
@@ -21,7 +21,7 @@ RUN pnpm install --frozen-lockfile --filter admin...
 RUN pnpm --filter admin build
 
 # ---- runner: slim standalone runtime ----
-FROM node:22-alpine AS runner
+FROM node:26-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 RUN addgroup -S nodejs && adduser -S nextjs -G nodejs
