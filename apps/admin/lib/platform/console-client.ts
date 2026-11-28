@@ -9,6 +9,7 @@
 import { STAFF_ACCESS_TOKEN_HEADER } from "@/lib/auth/access-jwt";
 import { env } from "next-runtime-env";
 import { getStaffAccessToken } from "@/lib/auth/staff";
+import type { CreateGiftBody } from "./gifts";
 import {
 	type LinkPaddleCustomerResponse,
 	linkPaddleCustomerResponseSchema,
@@ -52,7 +53,7 @@ async function readResponse(path: string, res: Response): Promise<unknown> {
 
 /**
  * The header that carries the current staff member's Cloudflare Access token to the console, for the
- * privacy routes, which verify it themselves and take the acting staff member from it. Empty when the
+ * privacy and gift routes, which verify it themselves and take the acting staff member from it. Empty when the
  * request carried no token: the console then refuses in production, and outside production applies
  * the same dev stand-in this app does.
  */
@@ -174,6 +175,28 @@ export async function takePrivacyStep(
 		input,
 		await staffIdentityHeaders(),
 	);
+}
+
+/**
+ * Creates a staff gift code as the staff member the forwarded Access token names. Answers the gift
+ * and its code, unvalidated; the caller parses it. The code is returned by this call only — the
+ * console stores its hash and can never show it again.
+ */
+export async function createGift(body: CreateGiftBody): Promise<unknown> {
+	return post("/gifts", body, await staffIdentityHeaders());
+}
+
+/** One keyset page of gifts, newest first (`query` from giftListQuery). Unvalidated here. */
+export async function listGifts(query: string): Promise<unknown> {
+	return get(`/gifts?${query}`, await staffIdentityHeaders());
+}
+
+/**
+ * Revokes an unredeemed gift as the staff member the forwarded Access token names. A refusal
+ * (redeemed, already revoked, expired) throws with the console's reason. Unvalidated here.
+ */
+export async function revokeGift(giftId: string): Promise<unknown> {
+	return post(`/gifts/${encodeURIComponent(giftId)}/revoke`, {}, await staffIdentityHeaders());
 }
 
 /**
