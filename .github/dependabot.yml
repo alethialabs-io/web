@@ -21,6 +21,16 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      # Pinned EXACTLY by `pnpm.overrides` in package.json. Dependabot rewrites the override inside
+      # pnpm-lock.yaml but not the one in package.json, so `pnpm install --frozen-lockfile` refuses
+      # every such PR (web#6). These move by hand, override and all, in step with the monorepo.
+      # The range-keyed overrides (`axios@>=1.0.0 <1.20.0` and the like) are security floors, not
+      # pins; they are deliberately NOT listed, so their updates keep arriving.
+      - dependency-name: "react"
+      - dependency-name: "react-dom"
+      - dependency-name: "@types/react"
+      - dependency-name: "@types/react-dom"
+      - dependency-name: "zod"
   - package-ecosystem: github-actions
     directory: /
     schedule:
