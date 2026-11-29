@@ -14,7 +14,9 @@
 	},
 	"dependencies": {
 		"@repo/brand": "npm:@alethialabs/brand@^0.3.1",
+		"@repo/cloud-catalog": "npm:@alethialabs/cloud-catalog@^0.1.0",
 		"@repo/format": "npm:@alethialabs/format@^0.1.1",
+		"@repo/legal": "npm:@alethialabs/legal@^0.1.2",
 		"@repo/privacy": "npm:@alethialabs/privacy@^0.1.1",
 		"@repo/ui": "npm:@alethialabs/ui@^0.4.1",
 		"feed": "^6.0.0",

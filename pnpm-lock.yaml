@@ -152,9 +152,15 @@ importers:
       '@repo/brand':
         specifier: npm:@alethialabs/brand@^0.3.1
         version: '@alethialabs/brand@0.3.1(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)'
+      '@repo/cloud-catalog':
+        specifier: npm:@alethialabs/cloud-catalog@^0.1.0
+        version: '@alethialabs/cloud-catalog@0.1.0'
       '@repo/format':
         specifier: npm:@alethialabs/format@^0.1.1
         version: '@alethialabs/format@0.1.1'
+      '@repo/legal':
+        specifier: npm:@alethialabs/legal@^0.1.2
+        version: '@alethialabs/legal@0.1.2'
       '@repo/privacy':
         specifier: npm:@alethialabs/privacy@^0.1.1
         version: '@alethialabs/privacy@0.1.1(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(react@19.3.1)'

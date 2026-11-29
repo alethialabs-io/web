@@ -16,5 +16,10 @@ export default defineConfig({
 		environment: "node",
 		include: ["./tests/**/*.test.ts"],
 		css: false,
+		// The published @alethialabs/* packages are ESM whose dist imports its siblings WITHOUT a file
+		// extension (`from "./minor-units"`). Next's bundler resolves that; Node's ESM loader does not,
+		// and vitest hands node_modules to Node unless told otherwise. Inlining them sends them
+		// through vite's resolver, as the monorepo's workspace sources were.
+		server: { deps: { inline: [/@alethialabs\//] } },
 	},
 });

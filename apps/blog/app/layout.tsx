@@ -42,8 +42,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 				    a host-only cookie at `Path=/` (packages/privacy/src/consent.ts), and the blog
 				    is the same host under `basePath: "/news"` — so a choice made on the marketing
 				    site is already in effect on arrival. Imported from @repo/brand, which already
-				    depends on @repo/privacy. This app also names @repo/privacy directly, but only so
-				    that app/global.css can scan its source at a stable node_modules path. */}
+				    depends on @repo/privacy. This app also names @repo/privacy directly, so that
+				    app/global.css can scan its source at a stable node_modules path, and names
+				    @repo/legal and @repo/cloud-catalog because the published brand dist imports
+				    them by those alias names, which only a direct dependency provides. */}
 				<ThemeProvider attribute="class" defaultTheme="system" enableSystem>
 					<ConsentProvider>
 						<Chrome />
