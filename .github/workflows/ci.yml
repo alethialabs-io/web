@@ -19,8 +19,14 @@ permissions:
 
 jobs:
   checks:
-    name: Lint, types, build
+    # One leg per app, so a red leg names the app. apps/marketing and apps/blog were copied from
+    # alethialabs-io/alethialabs (#7969); they get the same bar as admin.
+    name: Lint, types, test, build (${{ matrix.app }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [admin, marketing, blog]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -30,28 +36,33 @@ jobs:
           cache: pnpm
       # --frozen-lockfile: a PR that changes dependencies must change the lockfile in the same diff.
       - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      - run: pnpm check-types
-      - run: pnpm -F admin test
-      - run: pnpm build
+      - run: pnpm -F ${{ matrix.app }} lint
+      - run: pnpm -F ${{ matrix.app }} check-types
+      - run: pnpm -F ${{ matrix.app }} test
+      - run: pnpm -F ${{ matrix.app }} build
 
   image:
-    name: Image builds and boots
+    name: Image builds and boots (${{ matrix.app }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [admin, marketing, blog]
     steps:
       - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v4
-      - name: Build the admin image
+      - name: Build the ${{ matrix.app }} image
         uses: docker/build-push-action@v7
         with:
           context: .
-          file: apps/admin/Dockerfile
+          file: apps/${{ matrix.app }}/Dockerfile
           load: true
-          tags: admin:ci
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          tags: ${{ matrix.app }}:ci
+          # One cache scope per app: a shared scope lets the three builds evict each other.
+          cache-from: type=gha,scope=${{ matrix.app }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.app }}
       - name: Smoke - the image starts and resolves its modules
-        run: bash scripts/smoke-boot.sh admin:ci
+        run: bash scripts/smoke-boot.sh ${{ matrix.app }}:ci
 
   required:
     name: CI required
