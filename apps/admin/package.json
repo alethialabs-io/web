@@ -18,7 +18,7 @@
 		"@repo/format": "npm:@alethialabs/format@^0.1.1",
 		"@repo/legal": "npm:@alethialabs/legal@^0.1.2",
 		"@repo/org-slug": "npm:@alethialabs/org-slug@^0.1.1",
-		"@repo/platform": "npm:@alethialabs/platform@^0.3.0",
+		"@repo/platform": "npm:@alethialabs/platform@^0.5.0",
 		"@repo/support": "npm:@alethialabs/support@^0.1.1",
 		"@repo/ui": "npm:@alethialabs/ui@^0.4.1",
 		"@tanstack/react-query": "^5.108.0",
