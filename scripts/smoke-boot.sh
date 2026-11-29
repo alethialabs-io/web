@@ -19,10 +19,22 @@
 # this exists for arrives AFTER the first line: first output starts a settle window, it never ends
 # the watch.
 #
-# Usage: scripts/smoke-boot.sh <image>
+# Usage: scripts/smoke-boot.sh <image> [<image>...]
+#
+# Every image in this repo (admin, marketing, blog) is a Next standalone server with the same
+# failure mode, so one probe serves them all. Given several images it probes each in turn and fails
+# if any one fails; every image is probed even after a failure, so one red run names all of them.
 set -uo pipefail
 
-IMG="${1:?usage: smoke-boot.sh <image>}"
+if [ "$#" -gt 1 ]; then
+	rc=0
+	for img in "$@"; do
+		bash "$0" "$img" || rc=1
+	done
+	exit "$rc"
+fi
+
+IMG="${1:?usage: smoke-boot.sh <image> [<image>...]}"
 NAME="smoke-$$"
 BOOT_TIMEOUT_S="${SMOKE_BOOT_TIMEOUT_S:-90}"
 SETTLE_S="${SMOKE_SETTLE_S:-10}"
@@ -37,7 +49,7 @@ if ! docker run -d --name "$NAME" \
 	-e ALETHIA_STORAGE_ENDPOINT=http://127.0.0.1:8333 \
 	-e ALETHIA_STORAGE_ACCESS_KEY_ID=smoke -e ALETHIA_STORAGE_SECRET_ACCESS_KEY=smoke \
 	"$IMG" >/dev/null; then
-	echo "::error::docker run failed: the container never started, so the image was never probed."
+	echo "::error::${IMG}: docker run failed: the container never started, so the image was never probed."
 	exit 1
 fi
 
@@ -61,17 +73,17 @@ status="$(docker inspect -f '{{.State.Status}}' "$NAME" 2>/dev/null || echo unkn
 state="$(docker inspect -f '{{.State.Status}} (exit {{.State.ExitCode}})' "$NAME" 2>/dev/null || echo 'unknown (exit ?)')"
 
 if printf '%s' "$logs" | grep -qE "$MODULE_ERR"; then
-	echo "::error::the image cannot resolve its modules: the standalone bundle is incomplete."
+	echo "::error::${IMG}: the image cannot resolve its modules: the standalone bundle is incomplete."
 	printf '%s\n' "$logs" | grep -E "$MODULE_ERR|path:" | head -10
 	exit 1
 fi
 if [ -z "$logs" ]; then
-	echo "::error::the container produced NO output in ${waited}s (state: ${state}); cannot conclude the image starts."
+	echo "::error::${IMG}: the container produced NO output in ${waited}s (state: ${state}); cannot conclude the image starts."
 	exit 1
 fi
 if [ "$status" != "running" ]; then
-	echo "::error::the container produced output but is ${state} after ${waited}s: it started and did not stay up."
+	echo "::error::${IMG}: the container produced output but is ${state} after ${waited}s: it started and did not stay up."
 	printf '%s\n' "$logs" | tail -20
 	exit 1
 fi
-echo "ok: the image starts and resolves its modules (watched ${waited}s, state: ${state})"
+echo "ok: ${IMG}: the image starts and resolves its modules (watched ${waited}s, state: ${state})"

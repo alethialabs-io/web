@@ -1,0 +1,80 @@
+name: Marketing and blog images
+
+# Builds the marketing and blog images from this repo, boot-checks them and, when asked, pushes them
+# to ghcr.io under this repo's commit sha. Step 3 of moving the site into this repo (#7969 in
+# alethialabs-io/alethialabs).
+#
+# It DEPLOYS NOTHING, on purpose. Production still runs the public repo's marketing and blog images,
+# which that repo's console deploy builds under its own tag. Switching production is step 4, done
+# with the founder: the console deploy learns to read marketing.image.env / blog.image.env the way it
+# reads admin.image.env, and a roll job is added to this repo. Until then:
+#   - there is no push or workflow_run trigger: only a person dispatching it runs it;
+#   - no job has the production environment, an AWS role or the box's ssh key;
+#   - a pushed tag is a sha of THIS repo, which no compose file on the box names, so pushing one
+#     cannot change what is served.
+#
+# Pushing to ghcr.io/alethialabs-io/{marketing,blog} needs this repo to have write access to those
+# packages (package settings, "Manage Actions access"), as ghcr.io/alethialabs-io/admin has. Without
+# it the push step fails with 403 and nothing else is affected.
+
+on:
+  workflow_dispatch:
+    inputs:
+      push:
+        description: "Push the images to ghcr.io under this commit's sha (they are always built and boot-checked)."
+        type: boolean
+        required: false
+        default: false
+
+concurrency:
+  group: images-marketing-blog
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    name: Build, boot-check and push (${{ matrix.app }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [marketing, blog]
+    env:
+      IMAGE: ghcr.io/alethialabs-io/${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - id: tag
+        run: echo "tag=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v4
+      - name: Build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: apps/${{ matrix.app }}/Dockerfile
+          load: true
+          tags: ${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}
+          # marketing's runner stage names the commit it was built from (window.__ENV, the smoke's
+          # marketing-build-id check); blog ignores the arg.
+          build-args: |
+            VERSION=${{ steps.tag.outputs.tag }}
+          cache-from: type=gha,scope=${{ matrix.app }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.app }}
+      - name: The image starts and resolves its modules
+        run: bash scripts/smoke-boot.sh "$IMAGE:${{ steps.tag.outputs.tag }}"
+      - name: Log in to ghcr.io
+        if: ${{ inputs.push }}
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Push
+        if: ${{ inputs.push }}
+        run: docker push "$IMAGE:${{ steps.tag.outputs.tag }}"
