@@ -6,7 +6,7 @@
 // the console and the operator plane holds only the sales/contract/audit layer. (The slug's SHAPE is
 // the one exception: it is @repo/org-slug, a shared package both apps read, not a console internal.) Authenticated with the DEDICATED PLATFORM_PROVISION_SECRET bearer.
 
-import { STAFF_ACCESS_TOKEN_HEADER } from "@/lib/auth/access-jwt";
+import { STAFF_ACCESS_TOKEN_HEADER } from "@repo/platform/access-jwt";
 import { env } from "next-runtime-env";
 import { getStaffAccessToken } from "@/lib/auth/staff";
 import type { CreateGiftBody } from "./gifts";

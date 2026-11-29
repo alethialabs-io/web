@@ -65,8 +65,8 @@ importers:
         specifier: npm:@alethialabs/org-slug@^0.1.1
         version: '@alethialabs/org-slug@0.1.1'
       '@repo/platform':
-        specifier: npm:@alethialabs/platform@^0.3.0
-        version: '@alethialabs/platform@0.3.0(postgres@3.4.9(patch_hash=tvkhi2gcifqks2umxny5hj6dwm))'
+        specifier: npm:@alethialabs/platform@^0.5.0
+        version: '@alethialabs/platform@0.5.0(postgres@3.4.9(patch_hash=tvkhi2gcifqks2umxny5hj6dwm))'
       '@repo/support':
         specifier: npm:@alethialabs/support@^0.1.1
         version: '@alethialabs/support@0.1.1(next@16.4.6(@babel/core@7.29.7)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(postgres@3.4.9(patch_hash=tvkhi2gcifqks2umxny5hj6dwm))'
@@ -171,8 +171,8 @@ packages:
   '@alethialabs/org-slug@0.1.1':
     resolution: {integrity: sha512-Kxd8tMElNhdRfs8eLdBHBaASw3b18eCb3y/9+vMzmGizKfRhuTjtkihtnPqSTWiOMU33ouErAqPQh9wRppYTkA==}
 
-  '@alethialabs/platform@0.3.0':
-    resolution: {integrity: sha512-jEbkZoPFpOjMPDvegA8zGx4gNlMZEwcajcLVDmlCkrejCLruumxaY9ShJqRF75TZPR6ts6I1/9BSF2r1v1OZHw==}
+  '@alethialabs/platform@0.5.0':
+    resolution: {integrity: sha512-IxhuLXQEbNPa+yhyMJ+YKsXiSf7yHOLwuZe/+vFGZvV+ZyFaZr7MNHKB29kol9rLOW3Ih3dOJHCDPJR4aeqTbA==}
 
   '@alethialabs/privacy@0.1.1':
     resolution: {integrity: sha512-fg/7xuSL96DqUaSCiC2ySI36jnZ/xcvJiXkGhpFL61+zOeK/tONwuxyZmy6R4/R6U+RTh4UcI3AL1tjbpd583w==}
@@ -3335,9 +3335,10 @@ snapshots:
 
   '@alethialabs/org-slug@0.1.1': {}
 
-  '@alethialabs/platform@0.3.0(postgres@3.4.9(patch_hash=tvkhi2gcifqks2umxny5hj6dwm))':
+  '@alethialabs/platform@0.5.0(postgres@3.4.9(patch_hash=tvkhi2gcifqks2umxny5hj6dwm))':
     dependencies:
       drizzle-orm: 0.45.4(postgres@3.4.9(patch_hash=tvkhi2gcifqks2umxny5hj6dwm))
+      jose: 6.2.18
     transitivePeerDependencies:
       - '@aws-sdk/client-rds-data'
       - '@cloudflare/workers-types'
