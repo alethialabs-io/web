@@ -1,16 +1,28 @@
-name: Deploy admin
+name: Deploy
 
-# Ships apps/admin to the production box after CI passed on main. Keyless end to end:
-# - the image is pushed with this run's own token (packages: write);
+# Ships apps/admin, apps/marketing and apps/blog to the production box after CI passed on main.
+# Keyless end to end:
+# - the images are pushed with this run's own token (packages: write);
 # - the box's address and ssh key are read from alethia/prod/env through GitHub OIDC and the
 #   read-only alethia-deploy-reader role (alethialabs-io/alethialabs infra/aws-oidc), which trusts
 #   exactly repo:alethialabs-io/web:environment:production; nothing is stored in this repo;
 # - the box logs in to ghcr.io with this run's token for the pull, and out again on exit.
 #
-# The admin tag is recorded in /opt/alethia/admin.image.env on the box. The console's deploy in the
-# monorepo honours that file (scripts/ci/deploy-console-assemble-env.sh), so a console deploy never
-# moves admin to an image this repo did not ship. Rollback: run this workflow by dispatch with an
-# earlier commit's sha in `tag`.
+# Each app's tag is recorded on the box, in /opt/alethia/admin.image.env, marketing.image.env and
+# blog.image.env. The console's deploy in the monorepo honours those files
+# (scripts/ci/deploy-console-assemble-env.sh), so a console deploy never moves these apps to an image
+# this repo did not ship. Marketing and blog need alethialabs-io/alethialabs#8160 on that repo's
+# main first; without it a console deploy would put them back on the console's own images.
+#
+# EVERY RUN BUILDS AND ROLLS ALL THREE, whatever changed. A path filter is a list of what each image
+# depends on (the app, packages/, the lockfile, the Dockerfile, this file, ...), and the day it is
+# wrong the site silently stays on an old build. Rolling every time costs CI minutes and a restart of
+# a few seconds per merge; the console deploy already restarts both services on each of its deploys.
+#
+# Rollback: run this workflow by dispatch with an earlier commit's sha in `tag` and the app(s) in
+# `target`. A failed marketing/blog roll puts itself back (scripts/roll-site.sh). To hand marketing
+# and blog back to the console's own images, delete /opt/alethia/marketing.image.env and
+# blog.image.env and run the console deploy.
 
 on:
   workflow_run:
@@ -20,10 +32,17 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Existing image tag (a commit sha) to roll admin to. Empty builds and ships main's head."
+        description: "Existing image tag (a full commit sha) to roll to. Empty builds and ships main's head."
         required: false
         default: ""
+      target:
+        description: "What to roll: all, admin, or site (marketing and blog)."
+        type: choice
+        options: [all, admin, site]
+        default: all
 
+# One group for every roll of the box: the jobs below each rewrite /opt/alethia/.env, and two
+# concurrent rewrites would lose one of them.
 concurrency:
   group: deploy-admin
   cancel-in-progress: false
@@ -37,7 +56,8 @@ env:
 jobs:
   build:
     name: Build, boot-check and push the image
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.tag == '' || github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
+    # `inputs.target` is empty on workflow_run, which reads as `all`.
+    if: ${{ inputs.target != 'site' && (github.event_name == 'workflow_dispatch' && inputs.tag == '' || github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -74,7 +94,7 @@ jobs:
   deploy:
     name: Roll admin on the box
     needs: [build]
-    if: ${{ !cancelled() && (needs.build.result == 'success' || github.event_name == 'workflow_dispatch' && inputs.tag != '') }}
+    if: ${{ !cancelled() && inputs.target != 'site' && (needs.build.result == 'success' || github.event_name == 'workflow_dispatch' && inputs.tag != '') }}
     runs-on: ubuntu-latest
     environment: production
     permissions:
@@ -136,3 +156,123 @@ jobs:
           code="$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 20 https://admin.alethialabs.io)"
           echo "$code"
           case "$code" in "302 https://alethia-labs.cloudflareaccess.com/"*) ;; *) echo "::error::admin.alethialabs.io did not redirect to Cloudflare Access"; exit 1 ;; esac
+
+  build-site:
+    name: Build, boot-check and push (${{ matrix.app }})
+    if: ${{ inputs.target != 'admin' && (github.event_name == 'workflow_dispatch' && inputs.tag == '' || github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      # Both or neither: deploy-site rolls marketing and blog to ONE tag, so it needs both images.
+      fail-fast: true
+      matrix:
+        app: [marketing, blog]
+    env:
+      SITE_IMAGE: ghcr.io/alethialabs-io/${{ matrix.app }}
+    outputs:
+      # Every leg writes the same value: the checked-out commit.
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      - id: tag
+        run: echo "tag=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: apps/${{ matrix.app }}/Dockerfile
+          load: true
+          tags: ${{ env.SITE_IMAGE }}:${{ steps.tag.outputs.tag }}
+          # marketing's runner stage serves this as its build id (window.__ENV.NEXT_PUBLIC_APP_VERSION).
+          # scripts/roll-site.sh and the console repo's post-deploy smoke both assert / serves it, so
+          # it must be this exact sha. blog ignores the arg.
+          build-args: |
+            VERSION=${{ steps.tag.outputs.tag }}
+          cache-from: type=gha,scope=${{ matrix.app }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.app }}
+      - name: The image starts and resolves its modules
+        run: bash scripts/smoke-boot.sh "$SITE_IMAGE:${{ steps.tag.outputs.tag }}"
+      - name: Push
+        run: docker push "$SITE_IMAGE:${{ steps.tag.outputs.tag }}"
+
+  deploy-site:
+    name: Roll marketing and blog on the box
+    # After admin's roll, never beside it: both rewrite /opt/alethia/.env. A red or skipped admin roll
+    # does not hold the site back (`!cancelled()`), because the apps are independent.
+    needs: [build-site, deploy]
+    if: ${{ !cancelled() && inputs.target != 'admin' && (needs.build-site.result == 'success' || github.event_name == 'workflow_dispatch' && inputs.tag != '') }}
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+      packages: read
+    env:
+      TAG: ${{ needs.build-site.outputs.tag || inputs.tag }}
+      ASM_SECRET_ID: alethia/prod/env
+      ASM_REGION: eu-central-1
+    steps:
+      # Full sha only: roll-site.sh compares the build id `/` serves against it, and every pushed
+      # site image is tagged with the full sha.
+      - name: Tag is a full commit sha
+        run: |
+          [[ "$TAG" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::tag '$TAG' is not a full commit sha"; exit 1; }
+      # Only the script that runs on the box; nothing else in the tree is read in a job holding the key.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          sparse-checkout: scripts/roll-site.sh
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Configure AWS credentials (OIDC, read-only vault role)
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.DEPLOY_READER_ROLE_ARN }}
+          aws-region: ${{ env.ASM_REGION }}
+      - name: Roll marketing and blog
+        env:
+          GHCR_PULL_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          json="$(aws secretsmanager get-secret-value --secret-id "$ASM_SECRET_ID" --region "$ASM_REGION" --query SecretString --output text)"
+          val() { printf '%s' "$json" | jq -r --arg k "$1" '.[$k] // empty'; }
+          HOST="$(val DEPLOY_HOST)"
+          [ -n "$HOST" ] || { echo "::error::DEPLOY_HOST is not in $ASM_SECRET_ID"; exit 1; }
+          umask 077; mkdir -p ~/.ssh
+          val DEPLOY_SSH_PRIVATE_KEY > ~/.ssh/deploy_key
+          unset json
+          SSHOPTS="-i $HOME/.ssh/deploy_key -o StrictHostKeyChecking=accept-new"
+
+          printf '%s' "$GHCR_PULL_TOKEN" | ssh $SSHOPTS "root@${HOST}" 'docker login ghcr.io -u github-actions --password-stdin >/dev/null'
+          trap 'ssh $SSHOPTS "root@${HOST}" "docker logout ghcr.io >/dev/null 2>&1" || true; rm -f ~/.ssh/deploy_key' EXIT
+
+          # Pulls, records the tags, recreates marketing and blog only, checks they stay up from the
+          # new images and that /, /news and /news/feed.xml serve through the edge; on any failure it
+          # restores the previous tags and tag files and exits 1.
+          ssh $SSHOPTS "root@${HOST}" "bash -s -- '${TAG}'" < scripts/roll-site.sh
+      # The same routes again, from outside the box, so the verdict does not rest on the box's own view.
+      - name: The public site answers
+        run: |
+          set -uo pipefail
+          ok=0
+          for attempt in 1 2 3 4 5 6; do
+            root="$(curl -sS -o root.html -w '%{http_code}' --max-time 20 https://alethialabs.io/ || echo 000)"
+            build="$(grep -oE 'NEXT_PUBLIC_APP_VERSION[\\"]*:[\\"]*[0-9a-f]{40}' root.html 2>/dev/null | head -n1 | grep -oE '[0-9a-f]{40}$' || true)"
+            news="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 https://alethialabs.io/news || echo 000)"
+            feed="$(curl -sS -o /dev/null -w '%{http_code} %{content_type}' --max-time 20 https://alethialabs.io/news/feed.xml || echo 000)"
+            echo "attempt $attempt/6: / $root (build ${build:-none}), /news $news, /news/feed.xml $feed"
+            if [ "$root" = 200 ] && [ "$build" = "$TAG" ] && [ "$news" = 200 ] && [[ "$feed" == "200 application/rss+xml"* ]]; then ok=1; break; fi
+            sleep 10
+          done
+          [ "$ok" = 1 ] || { echo "::error::alethialabs.io did not serve build $TAG on /, /news and /news/feed.xml from outside the box. The box-side check passed, so suspect the edge. Roll back by dispatching this workflow with target=site and the previous tag printed by the step above."; exit 1; }
