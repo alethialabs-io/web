@@ -4,14 +4,12 @@ name: Marketing and blog images
 # to ghcr.io under this repo's commit sha. Step 3 of moving the site into this repo (#7969 in
 # alethialabs-io/alethialabs).
 #
-# It DEPLOYS NOTHING, on purpose. Production still runs the public repo's marketing and blog images,
-# which that repo's console deploy builds under its own tag. Switching production is step 4, done
-# with the founder: the console deploy learns to read marketing.image.env / blog.image.env the way it
-# reads admin.image.env, and a roll job is added to this repo. Until then:
+# It DEPLOYS NOTHING, on purpose: deploy.yml builds, pushes and rolls marketing and blog on every
+# merge to main. This stays as a way to build and boot-check both images from a branch without
+# touching production:
 #   - there is no push or workflow_run trigger: only a person dispatching it runs it;
 #   - no job has the production environment, an AWS role or the box's ssh key;
-#   - a pushed tag is a sha of THIS repo, which no compose file on the box names, so pushing one
-#     cannot change what is served.
+#   - a pushed tag is not written to the box, so pushing one cannot change what is served.
 #
 # Pushing to ghcr.io/alethialabs-io/{marketing,blog} needs this repo to have write access to those
 # packages (package settings, "Manage Actions access"), as ghcr.io/alethialabs-io/admin has. Without
