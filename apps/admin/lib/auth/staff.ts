@@ -20,7 +20,7 @@ import {
 	ACCESS_JWT_COOKIE,
 	ACCESS_JWT_HEADER,
 	resolveStaffEmail,
-} from "@/lib/auth/access-jwt";
+} from "@repo/platform/access-jwt";
 
 /** The identity of an authenticated support-staff member. */
 export interface SupportStaff {
