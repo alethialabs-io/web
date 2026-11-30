@@ -74,7 +74,10 @@ export default function RootLayout({
 				{/* First in <body>, so nothing paints before it on a first load. Marketing's
 				    root layout only: the blog, the docs and the console never show it. */}
 				<IntroSplash />
-				<ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+				{/* Light by default, like the blog, the docs and the console (maintainer ruling
+				    2026-11-30). A visitor who chose a theme in the console keeps it here: same
+				    host, same next-themes `theme` key. */}
+				<ThemeProvider attribute="class" defaultTheme="light" enableSystem>
 					<ConsentProvider>
 						{children}
 						<Toaster />
