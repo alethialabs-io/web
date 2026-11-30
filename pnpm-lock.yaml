@@ -244,8 +244,8 @@ importers:
         specifier: npm:@alethialabs/format@^0.1.1
         version: '@alethialabs/format@0.1.1'
       '@repo/legal':
-        specifier: npm:@alethialabs/legal@^0.1.2
-        version: '@alethialabs/legal@0.1.2'
+        specifier: npm:@alethialabs/legal@^0.2.0
+        version: '@alethialabs/legal@0.2.0(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)'
       '@repo/plan-catalog':
         specifier: npm:@alethialabs/plan-catalog@^0.1.0
         version: '@alethialabs/plan-catalog@0.1.0'
@@ -346,6 +346,12 @@ packages:
 
   '@alethialabs/legal@0.1.2':
     resolution: {integrity: sha512-IMDYbh+UTh7zN5D5J4oXEDyMSk1pTBU034fn7JG3A/jd43GhQUwX1s5eZ2/bnJepBPhjqizQ42St+YX7ajvvxg==}
+
+  '@alethialabs/legal@0.2.0':
+    resolution: {integrity: sha512-5gaTmiYdgIh2Z0Yt6vzm9VT85Gtwfml2QZSUrCso0Ip1W/p9CVUZ0ws55bL3fidx6TUWWUK1q1geFl38u5OVIw==}
+    peerDependencies:
+      next: '>=15'
+      react: 19.3.1
 
   '@alethialabs/org-slug@0.1.1':
     resolution: {integrity: sha512-Kxd8tMElNhdRfs8eLdBHBaASw3b18eCb3y/9+vMzmGizKfRhuTjtkihtnPqSTWiOMU33ouErAqPQh9wRppYTkA==}
@@ -4092,6 +4098,37 @@ snapshots:
       date-fns: 4.4.0
 
   '@alethialabs/legal@0.1.2': {}
+
+  '@alethialabs/legal@0.2.0(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@alethialabs/privacy': 0.1.1(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(react@19.3.1)
+      next: 16.4.6(@babel/core@7.29.7)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react: 19.3.1
+    transitivePeerDependencies:
+      - '@sinclair/typebox'
+      - '@standard-schema/spec'
+      - '@types/react'
+      - '@typeschema/main'
+      - '@vinejs/vine'
+      - ajv
+      - ajv-errors
+      - ajv-formats
+      - arktype
+      - ata-validator
+      - class-transformer
+      - class-validator
+      - computed-types
+      - effect
+      - fluentvalidation-ts
+      - fp-ts
+      - io-ts
+      - joi
+      - nope-validator
+      - superstruct
+      - typanion
+      - valibot
+      - vest
+      - yup
 
   '@alethialabs/org-slug@0.1.1': {}
 

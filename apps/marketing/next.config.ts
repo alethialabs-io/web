@@ -6,6 +6,13 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
 	output: "standalone",
+	// @alethialabs/legal ships the sealed legal pages; each imports its frame as
+	// "@/components/legal/legal-shell", a slot the rendering site fills with its own shell.
+	turbopack: {
+		resolveAlias: {
+			"@/components/legal/legal-shell": "./components/legal/legal-shell.tsx",
+		},
+	},
 	// No page of this app may be shown inside a frame (#7848). Both headers: `frame-ancestors` is the
 	// standard, `X-Frame-Options` is what older engines read. The CSP carries only this directive —
 	// extend it rather than adding a second Content-Security-Policy. The console's next.config.ts
