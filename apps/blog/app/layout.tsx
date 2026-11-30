@@ -29,9 +29,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 			suppressHydrationWarning
 		>
 			<body className="min-h-screen flex flex-col bg-background text-foreground">
-				{/* Matches apps/marketing: follow the OS, no switcher. It used to default
-				    to `light` while marketing defaulted to `dark`, so the theme flipped as
-				    soon as a visitor crossed from the site into the blog. */}
+				{/* Matches apps/marketing and the console: light by default (maintainer
+				    ruling 2026-11-30), no switcher here. Keep the zones on one default, or
+				    the theme flips as soon as a visitor crosses from the site into the blog. */}
 				{/* The shared footer carries the consent control (PrivacySettingsButton →
 				    useConsent), which THROWS without a provider — so promoting the chrome to
 				    @repo/brand moved the footer into this app without the contract it depends on,
@@ -46,7 +46,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 				    app/global.css can scan its source at a stable node_modules path, and names
 				    @repo/legal and @repo/cloud-catalog because the published brand dist imports
 				    them by those alias names, which only a direct dependency provides. */}
-				<ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+				<ThemeProvider attribute="class" defaultTheme="light" enableSystem>
 					<ConsentProvider>
 						<Chrome />
 						<SiteHeader />
