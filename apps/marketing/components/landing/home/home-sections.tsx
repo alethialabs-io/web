@@ -71,13 +71,14 @@ export function Statement() {
  * Pass `src` once the film exists and the panel becomes a player.
  */
 export function Film({ src }: { src?: string }) {
-	const poster = "/mkt-assets/home/film-poster.jpg";
+	// The film is 16:9; the 2:1 still is a separate crop kept for when no film is passed.
+	const poster = src ? "/mkt-assets/home/film-poster-16x9.jpg" : "/mkt-assets/home/film-poster.jpg";
 	return (
 		<section className="pb-16 max-[640px]:pb-10">
 			<div className="mx-auto w-full max-w-[1320px] px-4 min-[1360px]:px-0">
 				<div
 					className="relative overflow-hidden"
-					style={{ aspectRatio: "2 / 1", border: "1px solid var(--border)", background: "var(--surface-sunken)" }}
+					style={{ aspectRatio: src ? "16 / 9" : "2 / 1", border: "1px solid var(--border)", background: "var(--surface-sunken)" }}
 				>
 					{src ? (
 						<video

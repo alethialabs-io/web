@@ -16,7 +16,7 @@ export async function MarketingHome({ homeHref = "/" }: { homeHref?: "/" | "/hom
 	return (
 		<SiteShell homeHref={homeHref}>
 			<Statement />
-			<Film />
+			<Film src="/mkt-assets/home/film.mp4" />
 			<Latest releases={releases} />
 			<FromNews posts={posts} />
 		</SiteShell>
