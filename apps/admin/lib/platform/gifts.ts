@@ -14,6 +14,7 @@
 // Imports stay relative: the staff app's vitest runs without the `@/` alias.
 
 import { z } from "zod";
+import { CONSOLE_PRO_PLAN_ID, LEGACY_PRO_PLAN_ID, PRO_PLAN_ID } from "./plan-id";
 
 /** The terms a gift may run for, in months, as the console's `GIFT_TERM_MONTHS` declares them. */
 export const GIFT_TERMS = ["1", "3", "12"] as const;
@@ -28,8 +29,8 @@ export const GIFT_TERM_LABEL: Record<GiftTerm, string> = {
 	"12": "12 months",
 };
 
-/** The one plan a staff gift gives. `team` is the internal id of the plan named "Pro". */
-export const GIFT_PLAN = "team";
+/** The one plan a staff gift gives: Pro. Sent to the console as `CONSOLE_PRO_PLAN_ID` (./plan-id). */
+export const GIFT_PLAN = PRO_PLAN_ID;
 
 /** What the plan is called on screen. */
 export const GIFT_PLAN_LABEL = "Pro";
@@ -121,7 +122,7 @@ export function expiryDayRefusal(expiresOn: string, now: Date): string | null {
 /** The body `POST /gifts` takes. */
 export interface CreateGiftBody {
 	termMonths: 1 | 3 | 12;
-	plan: typeof GIFT_PLAN;
+	plan: typeof CONSOLE_PRO_PLAN_ID;
 	seats: number | null;
 	note: string | null;
 	expiresAt: string;
@@ -133,7 +134,7 @@ export function toCreateGiftBody(values: GiftFormValues): CreateGiftBody {
 	const termMonths = values.termMonths === "12" ? 12 : values.termMonths === "3" ? 3 : 1;
 	const body: CreateGiftBody = {
 		termMonths,
-		plan: GIFT_PLAN,
+		plan: CONSOLE_PRO_PLAN_ID,
 		seats: values.seats === "" ? null : Number(values.seats),
 		note: values.note === "" ? null : values.note,
 		expiresAt: `${values.expiresOn}T23:59:59.999Z`,
@@ -150,7 +151,8 @@ const instant = z.string().datetime({ offset: true });
  */
 export const giftViewSchema = z.object({
 	id: z.string().uuid(),
-	plan: z.literal(GIFT_PLAN),
+	/** Pro under either id: a console before alethialabs#7989 answers `team`, after it `pro`. */
+	plan: z.enum([PRO_PLAN_ID, LEGACY_PRO_PLAN_ID]).transform(() => GIFT_PLAN),
 	termMonths: z.union([z.literal(1), z.literal(3), z.literal(12)]),
 	seats: z.number().int().nullable(),
 	note: z.string().nullable(),

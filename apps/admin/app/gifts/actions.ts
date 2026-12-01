@@ -22,6 +22,7 @@ import { createGift, listGifts, revokeGift } from "@/lib/platform/console-client
 import {
 	createdGiftSchema,
 	expiryDayRefusal,
+	GIFT_PLAN,
 	type GiftPage,
 	type GiftView,
 	giftFormSchema,
@@ -96,7 +97,7 @@ export async function createGiftAction(form: unknown): Promise<CreateGiftResult>
 			"create_gift",
 			null,
 			`[gift] ${parsed.data.reason}`,
-			{ plan: body.plan, termMonths: body.termMonths, seats: body.seats },
+			{ plan: GIFT_PLAN, termMonths: body.termMonths, seats: body.seats },
 			async () => createdGiftSchema.parse(await createGift(body)),
 		);
 		revalidatePath("/gifts");
@@ -126,7 +127,7 @@ export async function revokeGiftAction(form: unknown): Promise<RevokeGiftResult>
 			"revoke_gift",
 			null,
 			`[gift ${giftId}] ${reason}`,
-			{ plan: "team" },
+			{ plan: GIFT_PLAN },
 			async () => revokedGiftSchema.parse(await revokeGift(giftId)),
 		);
 	} catch (err) {

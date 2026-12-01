@@ -11,7 +11,7 @@
 //
 // A GRANT IS FREE AND TIME-LIMITED. It is a plan set with a term end and no Stripe object of any
 // kind: no customer, no subscription, no invoice, no price. The console lapses it on its own when the
-// term ends (isManualGrantExpired for Team, billingAiTier for an AI tier), so a forgotten grant does
+// term ends (isManualGrantExpired for Pro, billingAiTier for an AI tier), so a forgotten grant does
 // not run forever. The customer is told, in the console's grant email, that nothing is owed and no
 // part of the period is ever charged (decisions-2026-11-23-early-access.md §2).
 //
@@ -27,8 +27,9 @@ import { getServiceDb } from "@/lib/db";
 import { organizationBilling } from "@repo/platform/console-refs";
 import { withPlatformAudit } from "@/lib/platform/audit";
 import { setOrgPlan } from "@/lib/platform/console-client";
+import { CONSOLE_PRO_PLAN_ID, PRO_PLAN_ID, toConsolePlanId } from "@/lib/platform/plan-id";
 import { MAX_GRANT_DAYS } from "./constants";
-import { type EarlyAccessPlan, type EarlyAccessStatus, earlyAccessRequest } from "./data";
+import { type EarlyAccessPlan, type EarlyAccessStatus, earlyAccessPlanOf, earlyAccessRequest } from "./data";
 
 const reason = z.string().trim().min(1, "A reason is required").max(2000);
 
@@ -49,7 +50,10 @@ export interface EarlyAccessActionResult {
 	error?: string;
 }
 
-/** The request's organization and plan, or null when there is no such request. */
+/**
+ * The request's organization and plan, or null when there is no such request. A stored legacy `team`
+ * is read as `pro`, so a Pro request can never fall into the AI-tier branch of `grantWrite`.
+ */
 async function readRequest(
 	requestId: string,
 ): Promise<{ organizationId: string; planWanted: EarlyAccessPlan; status: EarlyAccessStatus } | null> {
@@ -62,7 +66,7 @@ async function readRequest(
 		.from(earlyAccessRequest)
 		.where(eq(earlyAccessRequest.id, requestId))
 		.limit(1);
-	return row ?? null;
+	return row ? { ...row, planWanted: earlyAccessPlanOf(row.planWanted) } : null;
 }
 
 /**
@@ -115,15 +119,16 @@ interface GrantWrite {
 }
 
 /**
- * The `set-plan` write for a grant. Team goes on the plan columns. An AI tier goes on the AI columns —
+ * The `set-plan` write for a grant. Pro goes on the plan columns. An AI tier goes on the AI columns —
  * and one billing row holds ONE term end, shared by an off-Stripe plan grant and an off-Stripe AI
- * grant. So when the organization already holds a live off-Stripe paid plan (an earlier Team grant),
+ * grant. So when the organization already holds a live off-Stripe paid plan (an earlier Pro grant),
  * the AI grant re-sends that plan with the LATER of the two end dates, rather than moving the plan's
  * end silently (the console refuses that). An open-ended plan grant is refused here: attaching a
- * term end to it would time-limit a grant nobody asked to limit.
+ * term end to it would time-limit a grant nobody asked to limit. Pro is sent as the id the deployed
+ * console accepts (`CONSOLE_PRO_PLAN_ID`), whichever id the billing row stores.
  */
 async function grantWrite(orgId: string, plan: EarlyAccessPlan, end: Date): Promise<GrantWrite> {
-	if (plan === "team") return { plan: "team", status: "active", periodEnd: end.toISOString() };
+	if (plan === PRO_PLAN_ID) return { plan: CONSOLE_PRO_PLAN_ID, status: "active", periodEnd: end.toISOString() };
 	const [row] = await getServiceDb()
 		.select({
 			plan: organizationBilling.plan,
@@ -154,7 +159,7 @@ async function grantWrite(orgId: string, plan: EarlyAccessPlan, end: Date): Prom
 	const later = row.currentPeriodEnd > end ? row.currentPeriodEnd : end;
 	return {
 		...ai,
-		plan: row.plan,
+		plan: toConsolePlanId(row.plan),
 		status: row.status,
 		seats: row.seats,
 		periodEnd: later.toISOString(),
@@ -189,7 +194,7 @@ export async function grantEarlyAccess(form: unknown): Promise<EarlyAccessAction
 					await setOrgPlan({
 						orgId: request.organizationId,
 						...(await grantWrite(request.organizationId, request.planWanted, periodEnd)),
-						earlyAccessGrant: request.planWanted,
+						earlyAccessGrant: request.planWanted === PRO_PLAN_ID ? CONSOLE_PRO_PLAN_ID : request.planWanted,
 					});
 				} catch (err) {
 					await unclaim(requestId);

@@ -128,7 +128,8 @@ export function setOrgPlan(input: {
 	periodEnd?: string | null;
 	aiTier?: "ai_free" | "ai_plus" | "ai_max";
 	aiStatus?: string;
-	earlyAccessGrant?: "team" | "ai_plus" | "ai_max";
+	/** Pro travels as `CONSOLE_PRO_PLAN_ID` (lib/platform/plan-id.ts): `team` or `pro`. */
+	earlyAccessGrant?: "team" | "pro" | "ai_plus" | "ai_max";
 }): Promise<{ ok: true }> {
 	return post("/set-plan", input);
 }
