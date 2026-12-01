@@ -52,7 +52,7 @@ describe("toCreateGiftBody", () => {
 	const values = (over: Partial<ReturnType<typeof giftFormDefaults>> = {}) =>
 		giftFormSchema.parse({ ...giftFormDefaults(NOW), reason: "launch partner", ...over });
 
-	it("sends Pro (the team id), the numeric term, null seats and note, and the end of the chosen day", () => {
+	it("sends Pro under the id the deployed console accepts (still `team`), the numeric term, null seats and note, and the end of the chosen day", () => {
 		expect(toCreateGiftBody(values({ termMonths: "12" }))).toEqual({
 			termMonths: 12,
 			plan: "team",
@@ -112,6 +112,11 @@ describe("the console's answers", () => {
 
 	it("keeps parsing when the console adds a field", () => {
 		expect(giftPageSchema.safeParse({ gifts: [{ ...GIFT, somethingNew: 1 }], nextBefore: null }).success).toBe(true);
+	});
+
+	it.each(["team", "pro"])("reads a %j gift as Pro (`pro`), either side of the console's #7989 rename", (plan) => {
+		const page = giftPageSchema.parse({ gifts: [{ ...GIFT, plan }], nextBefore: null });
+		expect(page.gifts[0]?.plan).toBe("pro");
 	});
 
 	it("refuses a plan other than Pro", () => {
