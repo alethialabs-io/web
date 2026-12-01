@@ -244,8 +244,8 @@ importers:
         specifier: npm:@alethialabs/format@^0.1.1
         version: '@alethialabs/format@0.1.1'
       '@repo/legal':
-        specifier: npm:@alethialabs/legal@^0.2.0
-        version: '@alethialabs/legal@0.2.0(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)'
+        specifier: npm:@alethialabs/legal@^0.4.0
+        version: '@alethialabs/legal@0.4.0(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)'
       '@repo/plan-catalog':
         specifier: npm:@alethialabs/plan-catalog@^0.1.0
         version: '@alethialabs/plan-catalog@0.1.0'
@@ -335,6 +335,9 @@ packages:
   '@alethialabs/cloud-catalog@0.1.0':
     resolution: {integrity: sha512-rflyb+thu3ukh4RsydQGPmOf1lpYZGgybm3fOopLwuLJAOZaEbVq3vcSKcj4UMWMs3e35CwF1aTWk1+baUOyWQ==}
 
+  '@alethialabs/cloud-catalog@0.1.1':
+    resolution: {integrity: sha512-VEaTxgVZxIskfuRUuTzrBtayyEIXzO1ml0b1sSZ5m9lEfKnUZIB/N4QGJJrkoGgQScH4BkvItuYqqbgAITwKVA==}
+
   '@alethialabs/email@0.1.1':
     resolution: {integrity: sha512-TDPVvvGIiTXg7fG1YSZPQiW6UYa3nq6LbhfVmT5UpNLDU/VrZsGh0bsM3jffg4oshFWfIkaOTfD0jVwx8RnBvA==}
     peerDependencies:
@@ -347,8 +350,8 @@ packages:
   '@alethialabs/legal@0.1.2':
     resolution: {integrity: sha512-IMDYbh+UTh7zN5D5J4oXEDyMSk1pTBU034fn7JG3A/jd43GhQUwX1s5eZ2/bnJepBPhjqizQ42St+YX7ajvvxg==}
 
-  '@alethialabs/legal@0.2.0':
-    resolution: {integrity: sha512-5gaTmiYdgIh2Z0Yt6vzm9VT85Gtwfml2QZSUrCso0Ip1W/p9CVUZ0ws55bL3fidx6TUWWUK1q1geFl38u5OVIw==}
+  '@alethialabs/legal@0.4.0':
+    resolution: {integrity: sha512-NEYpcLZVYkBMOAr62NoDiC2M9IRME75pGDIemd6YuIqYmgjvi93jUdlNaRzETZOn2+RX1RcMhq2QzPFOHIk4vA==}
     peerDependencies:
       next: '>=15'
       react: 19.3.1
@@ -358,6 +361,9 @@ packages:
 
   '@alethialabs/plan-catalog@0.1.0':
     resolution: {integrity: sha512-y7dLj0X7mIPtU11cMx+NjJUEVQXMWgtUnD5yDG+cx1s8U3NZD4sbpJMmgNJK5cV4OeXLFRVuH2eChrpoIW1+pQ==}
+
+  '@alethialabs/plan-catalog@0.1.1':
+    resolution: {integrity: sha512-H6ptHMcIDFEUl9azyS7F0q997mtyvFJvp5JIO88KOWdwi3g2I4X5ngIQw2lXd1iNlhcdPiA9MS7KwpgQKhQ0RQ==}
 
   '@alethialabs/platform@0.5.0':
     resolution: {integrity: sha512-IxhuLXQEbNPa+yhyMJ+YKsXiSf7yHOLwuZe/+vFGZvV+ZyFaZr7MNHKB29kol9rLOW3Ih3dOJHCDPJR4aeqTbA==}
@@ -4082,6 +4088,8 @@ snapshots:
 
   '@alethialabs/cloud-catalog@0.1.0': {}
 
+  '@alethialabs/cloud-catalog@0.1.1': {}
+
   '@alethialabs/email@0.1.1(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@aws-sdk/client-sesv2': 3.1178.0
@@ -4099,8 +4107,9 @@ snapshots:
 
   '@alethialabs/legal@0.1.2': {}
 
-  '@alethialabs/legal@0.2.0(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
+  '@alethialabs/legal@0.4.0(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
     dependencies:
+      '@alethialabs/plan-catalog': 0.1.1
       '@alethialabs/privacy': 0.1.1(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(react@19.3.1)
       next: 16.4.6(@babel/core@7.29.7)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
@@ -4135,6 +4144,10 @@ snapshots:
   '@alethialabs/plan-catalog@0.1.0':
     dependencies:
       '@alethialabs/cloud-catalog': 0.1.0
+
+  '@alethialabs/plan-catalog@0.1.1':
+    dependencies:
+      '@alethialabs/cloud-catalog': 0.1.1
 
   '@alethialabs/platform@0.5.0(postgres@3.4.9(patch_hash=tvkhi2gcifqks2umxny5hj6dwm))':
     dependencies:
