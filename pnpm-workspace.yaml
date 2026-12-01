@@ -1,2 +1,7 @@
 packages:
   - "apps/*"
+  # packages/status: the status.alethialabs.io Worker, copied from the public repo (#7969 step 7). It
+  # keeps its monorepo path so infra/status's default bundle path (../../packages/status/dist/worker.js)
+  # and the state's recorded content_file stay byte-identical, and `tofu plan` from here can read "No
+  # changes" against the stack the maintainer applied from the monorepo.
+  - "packages/*"
