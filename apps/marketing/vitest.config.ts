@@ -28,6 +28,11 @@ export default defineConfig({
 		include: ["./tests/**/*.test.ts"],
 		exclude: ["**/node_modules/**"],
 		css: false,
+		// The published @alethialabs/format@0.1.1 imports its own modules without a file extension
+		// (`./minor-units`), which Node's ESM loader refuses. Next bundles it, so the site is fine,
+		// but vitest hands node_modules to Node as-is. Inlining sends it through vite's resolver.
+		// Drop this once a format release emits `.js` extensions.
+		server: { deps: { inline: [/@alethialabs\/format/] } },
 		coverage: {
 			provider: "v8",
 			// "json" writes coverage-final.json — the artefact scripts/ts-coverage.mjs measures. It
