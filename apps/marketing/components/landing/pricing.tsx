@@ -20,6 +20,7 @@ import {
 } from "@repo/brand/site-primitives";
 import { PageClose } from "@repo/brand/site-sections";
 import {
+	formatSeatPrice,
 	monthlyPriceLabel,
 	PAID_AI_PLANS,
 	type PaidAvailabilityCopy,
@@ -37,6 +38,7 @@ import {
 	RELEASE_STAGE,
 } from "@repo/legal/launch";
 import { splitPriceLabel } from "@/lib/billing/price-label";
+import { CONSUMER_VAT_SUFFIX, EU_CONSUMER_VAT_PERCENT, eurConsumerPrice } from "@/lib/billing/consumer-vat";
 
 /** Every "talk to us" path on the site is the one contact form. */
 const CONTACT_ENTERPRISE = "/contact/sales";
@@ -133,11 +135,14 @@ function PricingOpen() {
 function TierColumn({
 	plan,
 	priceLabel,
+	consumerPrice,
 	paid,
 	trial,
 }: {
 	plan: (typeof PLAN_CATALOG)[number];
 	priceLabel: string;
+	/** The VAT-inclusive EUR price an EU consumer pays, or null when there is none to show. */
+	consumerPrice: string | null;
 	/** What the launch state says about buying a paid plan. */
 	paid: PaidAvailabilityCopy;
 	/** What it says about starting the trial — the same gate, read separately (decision M12). */
@@ -180,6 +185,12 @@ function TierColumn({
 				</span>
 				{suffix && <span className="text-[12px] text-text-tertiary">{suffix}</span>}
 			</div>
+			{selfServe && consumerPrice && (
+				<p className="mt-2 text-ui-sm text-text-tertiary">
+					{consumerPrice}
+					{suffix ? ` ${suffix}` : ""} {CONSUMER_VAT_SUFFIX}
+				</p>
+			)}
 			{selfServe && paid.notice && (
 				<p className="mt-3 text-ui-sm text-text-secondary">{paid.notice}</p>
 			)}
@@ -247,12 +258,14 @@ function TierColumn({
  */
 function TierBox({
 	teamPriceLabel,
+	teamConsumerPrice,
 	currency,
 	onCurrency,
 	paid,
 	trial,
 }: {
 	teamPriceLabel: string;
+	teamConsumerPrice: string | null;
 	currency: SupportedCurrency;
 	onCurrency: (c: SupportedCurrency) => void;
 	paid: PaidAvailabilityCopy;
@@ -280,6 +293,7 @@ function TierBox({
 								key={plan.id}
 								plan={plan}
 								priceLabel={plan.id === "team" ? teamPriceLabel : plan.priceLabel}
+								consumerPrice={plan.id === "team" ? teamConsumerPrice : eurConsumerPrice(plan.priceMonthly)}
 								paid={paid}
 								trial={trial}
 							/>
@@ -320,6 +334,11 @@ function AiAddOns({
 					<span className="font-mono text-ui-sm text-text-secondary">
 						{monthlyPriceLabel(tier, currency)}
 					</span>
+					{eurConsumerPrice(tier.priceMonthly) && (
+						<span className="text-ui-sm text-text-tertiary">
+							{eurConsumerPrice(tier.priceMonthly)} / mo {CONSUMER_VAT_SUFFIX}
+						</span>
+					)}
 				</span>
 			))}
 			<span className="text-ui-sm text-text-tertiary">
@@ -410,7 +429,17 @@ function MatrixCell({ value, head }: { value: MatrixValue; head: boolean }) {
  * `<table>` element in the whole marketing app. The Pro column stays tinted, and the
  * group headers keep their spacer cells so the tint runs unbroken down the column.
  */
-function Matrix({ teamPriceLabel, query, onQuery }: { teamPriceLabel: string; query: string; onQuery: (q: string) => void }) {
+function Matrix({
+	teamPriceLabel,
+	teamConsumerPrice,
+	query,
+	onQuery,
+}: {
+	teamPriceLabel: string;
+	teamConsumerPrice: string | null;
+	query: string;
+	onQuery: (q: string) => void;
+}) {
 	const q = query.trim().toLowerCase();
 	const groups = q
 		? MATRIX.map((g) => ({ ...g, rows: g.rows.filter((r) => r[0].toLowerCase().includes(q)) })).filter(
@@ -420,6 +449,10 @@ function Matrix({ teamPriceLabel, query, onQuery }: { teamPriceLabel: string; qu
 	const matchCount = groups.reduce((n, g) => n + g.rows.length, 0);
 	const colClass = (i: number): string => (i === POP_COL ? "bg-surface-muted" : "");
 	const priceFor = (id: PlanId, fallback: string): string => (id === "team" ? teamPriceLabel : fallback);
+	// The header column is narrow, so the VAT-inclusive figure drops "for EU consumers" here; the
+	// tier box and its tax line, above this table, say whom it is for.
+	const consumerPriceFor = (p: (typeof PLAN_CATALOG)[number]): string | null =>
+		p.id === "team" ? teamConsumerPrice : p.paid ? eurConsumerPrice(p.priceMonthly) : null;
 	return (
 		<section style={{ padding: "72px 0", borderTop: "1px solid var(--border)" }}>
 			<Wrap>
@@ -481,6 +514,11 @@ function Matrix({ teamPriceLabel, query, onQuery }: { teamPriceLabel: string; qu
 										<span style={{ ...mono, fontSize: 10, color: "var(--text-tertiary)", display: "block", marginTop: 3 }}>
 											{priceFor(p.id, p.priceLabel)}
 										</span>
+										{consumerPriceFor(p) && (
+											<span style={{ ...mono, fontSize: 10, color: "var(--text-tertiary)", display: "block", marginTop: 2 }}>
+												{consumerPriceFor(p)} incl. {EU_CONSUMER_VAT_PERCENT}% VAT
+											</span>
+										)}
 									</TableHead>
 								))}
 							</TableRow>
@@ -545,14 +583,15 @@ function OpenCore() {
 }
 
 /**
- * How tax is shown. Card purchases are sold by Paddle as reseller and merchant of record, so the
- * listed prices are net and Paddle's checkout adds the tax for the buyer's country before payment.
+ * How tax is shown. Alethia sells card purchases itself (Stripe, from 1 Jan 2027), so listed prices
+ * are net and checkout adds the tax before payment. EU consumers pay Bulgarian VAT, and the price
+ * including it sits under each self-serve price (`eurConsumerPrice`); an EU business with a valid
+ * VAT number is reverse-charged. Also the FAQ's tax answer.
  */
-const TAX_LINE =
-	"Prices exclude VAT and sales tax. Our reseller Paddle adds the applicable tax and shows the total before you pay.";
+const TAX_LINE = `Prices exclude VAT. Any tax is added at checkout and shown before you pay. EU consumers pay Bulgarian VAT at ${EU_CONSUMER_VAT_PERCENT}%, and the price including it is shown under each paid price. EU businesses with a valid VAT number are reverse-charged, so they pay no VAT to us.`;
 
 /* ============ FAQ ============ */
-/** The FAQ, with the billing answer taken from the launch state: the reseller named only once it is open. */
+/** The FAQ, with the billing answer taken from the launch state (`paidAvailabilityCopy`). */
 function faqFor(paid: PaidAvailabilityCopy): { q: string; a: string }[] {
 	return [
 		FAQ[0],
@@ -631,6 +670,19 @@ function PricingClose() {
 	);
 }
 
+/**
+ * Pro's VAT-inclusive EUR price, from the catalog's EUR figure — but only while the EUR label the
+ * page shows (read live from Stripe, catalog fallback) is that same figure. If the live Stripe
+ * price ever differs from the catalog, a figure computed from the catalog would contradict the
+ * price right above it, so the line is left out until the two agree again.
+ */
+function proConsumerPrice(shownEurLabel: string): string | null {
+	const pro = PLAN_CATALOG.find((p) => p.id === "team");
+	const eur = pro?.priceMonthly?.eur;
+	if (eur == null || shownEurLabel !== formatSeatPrice(eur, "eur", "month")) return null;
+	return eurConsumerPrice(pro?.priceMonthly);
+}
+
 interface PricingProps {
 	/** Pro (id `team`) per-seat label per currency, read live from Stripe (catalog fallback). */
 	teamPrice: Record<SupportedCurrency, string>;
@@ -658,6 +710,7 @@ export function Pricing({ teamPrice, initialCurrency, launch }: PricingProps) {
 	const [currency, setCurrency] = useState<SupportedCurrency>(initialCurrency);
 	const [query, setQuery] = useState("");
 	const teamPriceLabel = teamPrice[currency];
+	const teamConsumerPrice = proConsumerPrice(teamPrice.eur);
 	const state = launch ?? paidLaunchState();
 	const paid = paidAvailabilityCopy(state.paid, formatLaunchDay, LAUNCH_WORDING);
 	const trial = paidAvailabilityCopy(state.trial, formatLaunchDay, LAUNCH_WORDING);
@@ -666,12 +719,18 @@ export function Pricing({ teamPrice, initialCurrency, launch }: PricingProps) {
 			<PricingOpen />
 			<TierBox
 				teamPriceLabel={teamPriceLabel}
+				teamConsumerPrice={teamConsumerPrice}
 				currency={currency}
 				onCurrency={setCurrency}
 				paid={paid}
 				trial={trial}
 			/>
-			<Matrix teamPriceLabel={teamPriceLabel} query={query} onQuery={setQuery} />
+			<Matrix
+				teamPriceLabel={teamPriceLabel}
+				teamConsumerPrice={teamConsumerPrice}
+				query={query}
+				onQuery={setQuery}
+			/>
 			<OpenCore />
 			<Faq items={faqFor(paid)} />
 			<PricingClose />
