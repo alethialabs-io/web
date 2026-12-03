@@ -32,3 +32,6 @@ next-env.d.ts
 /public/hetzner/
 /public/icons/
 /public/brand/
+
+# velite generated content (the release posts; see velite.config.ts)
+/.velite/

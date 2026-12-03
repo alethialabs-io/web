@@ -1,0 +1,52 @@
+---
+number: "0.1"
+title: Your project as a file, and a CLI that needs no browser
+date: 2026-09-30
+summary: alethia.yaml with init, up and apply, service-account tokens for CI, commands that ask instead of demanding ids, and signed receipts in the terminal.
+highlights:
+  - Describe a project in alethia.yaml and apply it
+  - Service-account tokens run the CLI in CI
+  - Commands ask instead of demanding ids
+components:
+  cli: 0.7.0
+  runner: 0.7.0
+covers:
+  - changelog-2026-08
+  - changelog-2026-09
+---
+
+## Your project as a file
+
+`alethia.yaml` describes a project, and `alethia apply` makes the cloud match it. `alethia init`
+writes the file for you, and `alethia up` runs the whole path from an empty directory to a running
+environment. No ids or tuples to copy from the console.
+
+## The CLI without a browser
+
+Service-account tokens let the CLI sign in from CI or any other machine where nobody can click
+"approve". Create one, set it in the environment, and every command works as it does on your
+laptop. Destructive commands take an explicit `--yes`, and every prompt respects `--no-input`, so
+a script never hangs waiting for an answer.
+
+## Also in 0.1
+
+<Changes>
+  <Change area="CLI" title="Commands ask instead of demanding ids.">
+    Leave out an argument and the CLI lets you pick from a list. Every value can still be passed as
+    a flag for scripts.
+  </Change>
+  <Change area="CLI" title="Receipts in the terminal.">
+    `alethia verify receipt` shows the signed receipt for a verification run.
+  </Change>
+  <Change area="CLI" title="The CLI updates itself.">
+    `alethia update` installs the newest release, and knows how it was installed, so a Homebrew
+    install is not overwritten by a downloaded binary.
+  </Change>
+  <Change area="CLI" title="Designs as files.">
+    Export a project's design, diff it against the live one, and apply it.
+  </Change>
+  <Change area="Console" title="One look on every page.">
+    One type scale and one date and number format across the console, and a job view that keeps
+    the log on screen while you read the details.
+  </Change>
+</Changes>
