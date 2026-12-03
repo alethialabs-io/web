@@ -21,8 +21,8 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { z } from "zod";
-import { NEXT_RELEASE } from "../content/releases/next";
 import { readRelease, RELEASES_CONTENT_DIR } from "../lib/releases/content";
+import { getNextRelease } from "../lib/releases/live-goals";
 import { renderReleaseEmail } from "../lib/releases/release-email";
 import {
 	collectOptedIn,
@@ -71,7 +71,7 @@ async function main(): Promise<void> {
 	if (!mode.success) throw new Error("--mode is review or send");
 
 	const release = await readRelease(values.version, path.resolve(process.cwd(), RELEASES_CONTENT_DIR));
-	const email = await renderReleaseEmail(release, undefined, NEXT_RELEASE.version);
+	const email = await renderReleaseEmail(release, undefined, (await getNextRelease()).version);
 	console.log(`release ${release.version}: "${email.subject}"`);
 
 	if (values.out) {

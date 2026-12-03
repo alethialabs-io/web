@@ -40,7 +40,7 @@ export function releasePostUrl(version: string, siteUrl = RELEASES_SITE_URL): st
 /**
  * The full label of the release being worked toward, for the "Next is …" line, when it is newer than
  * the release being emailed. Undefined otherwise: an email never names, as next, a release that is
- * this one or older, so a send before NEXT_RELEASE moves on says nothing rather than something wrong.
+ * this one or older, so a send before content/releases/next.ts moves on says nothing rather than something wrong.
  */
 export function nextReleaseLabel(version: string, nextVersion: string | undefined): string | undefined {
 	if (!nextVersion || compareVersions(nextVersion, version) <= 0) return undefined;

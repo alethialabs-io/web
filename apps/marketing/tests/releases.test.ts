@@ -3,18 +3,22 @@
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
-import { NEXT_RELEASE } from "../content/releases/next";
+import { describe, expect, it, vi } from "vitest";
+import { FALLBACK_BETA_GOALS, nextReleaseFrom } from "../content/releases/next";
 import { BETA_GOAL_COPY } from "../content/releases/beta-goals-copy";
 import betaGoalsJson from "../content/releases/beta-goals.json";
 import { changelogHref, changelogMonth, componentChips, getNewerRelease, getRelease, getReleases } from "../lib/releases";
 import { BETA_IDS, parseBetaPredicates, readBetaGoalsFile } from "../lib/releases/beta-goals";
 import { releasesRss } from "../lib/releases/feed";
+import { BETA_GOALS_REVALIDATE_SECONDS, getBetaGoals, getNextRelease } from "../lib/releases/live-goals";
 import { countGoals, goalCountLabel, GOAL_STATE_LABELS, type GoalState } from "../lib/releases/goals";
 import { LEGACY_RELEASE_VERSIONS, legacyReleaseRedirects } from "../lib/releases/legacy";
 import { newerRelease, newestFirst } from "../lib/releases/order";
 import { inlineRuns, plainText } from "../lib/releases/text";
 import { compareVersions, isReleaseVersion, numeralScale, parseSemVer, releaseLabel } from "../lib/releases/version";
+
+/** The next release as it renders when the live read fails: from the committed snapshot. */
+const NEXT_RELEASE = nextReleaseFrom(FALLBACK_BETA_GOALS);
 
 describe("release versions", () => {
 	it("parse as strict SemVer and nothing else", () => {
@@ -181,6 +185,51 @@ describe("the beta predicates", () => {
 			expect(BETA_GOAL_COPY[id].detail.length, id).toBeGreaterThan(0);
 		}
 		expect(BETA_GOAL_COPY.B1.title).toBe("Four clouds");
+	});
+});
+
+describe("the live read of the beta goals", () => {
+	/** A fetch that answers every request with `body` and `status`. */
+	const answering = (body: string, status = 200) => vi.fn<typeof fetch>(async () => new Response(body, { status }));
+	const LIVE = PROGRAMME.replace("2026-12-03T10:43:10Z", "2026-12-04T08:00:00Z").replace(
+		"| B2 | Golden path observed on production | ❌ not met |",
+		"| B2 | Golden path observed on production | ✅ met |",
+	);
+
+	it("parses main's PROGRAMME.md, fetched with an hour's revalidation", async () => {
+		const fetchStub = answering(LIVE);
+		const goals = await getBetaGoals(fetchStub);
+		expect(goals.snapshotAt).toBe("2026-12-04T08:00:00Z");
+		expect(goals.goals.find((g) => g.id === "B2")?.state).toBe("met");
+		expect(goals.source).toBe("https://raw.githubusercontent.com/alethialabs-io/alethialabs/main/PROGRAMME.md");
+		const [url, init] = fetchStub.mock.calls[0] ?? [];
+		expect(String(url)).toBe(goals.source);
+		expect(init?.next).toEqual({ revalidate: BETA_GOALS_REVALIDATE_SECONDS });
+		expect(BETA_GOALS_REVALIDATE_SECONDS).toBe(3600);
+		const next = await getNextRelease(answering(LIVE));
+		expect(next.checkedAt).toBe("2026-12-04T08:00:00Z");
+		expect(countGoals(next.goals)).toEqual({ met: 3, total: 9 });
+	});
+
+	it("falls back to the committed snapshot when the fetch fails or answers non-2xx", async () => {
+		const throwing = vi.fn<typeof fetch>(async () => {
+			throw new TypeError("fetch failed");
+		});
+		expect(await getBetaGoals(throwing)).toEqual(FALLBACK_BETA_GOALS);
+		expect(await getBetaGoals(answering("Not Found", 404))).toEqual(FALLBACK_BETA_GOALS);
+		expect(await getBetaGoals(answering(LIVE, 500))).toEqual(FALLBACK_BETA_GOALS);
+	});
+
+	it("falls back WHOLE when the live file is malformed: no partial table, no mix", async () => {
+		const missingRow = LIVE.replace(/\| B9 \|[^\n]*\n/, "");
+		const unknownState = LIVE.replace("| B7 | Operations: backup, restore drill, public hosts | ✅ met |", "| B7 | Operations | 🟡 partly |");
+		for (const body of [missingRow, unknownState, "", "<html>rate limited</html>"]) {
+			const goals = await getBetaGoals(answering(body));
+			expect(goals).toEqual(FALLBACK_BETA_GOALS);
+			// Nothing from the malformed file leaks through: not its snapshot, not its B2.
+			expect(goals.snapshotAt).not.toBe("2026-12-04T08:00:00Z");
+		}
+		expect(await getNextRelease(answering(missingRow))).toEqual(NEXT_RELEASE);
 	});
 });
 

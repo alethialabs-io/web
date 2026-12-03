@@ -1,9 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Alethia Labs <legal@alethialabs.io>
 // SPDX-License-Identifier: AGPL-3.0-only
 
-// Copies the beta predicates' states (B1–B9) from the public repo's generated PROGRAMME.md into
-// content/releases/beta-goals.json, which the site reads for the beta's goals. Run by
-// .github/workflows/sync-beta-goals.yml, from apps/marketing:
+// Refreshes the FALLBACK snapshot of the beta predicates' states (B1–B9): copies them from the
+// public repo's generated PROGRAMME.md into content/releases/beta-goals.json. The site does not need
+// this to stay current: it reads PROGRAMME.md live (lib/releases/live-goals.ts, cached for an hour)
+// and uses the JSON only when that read fails. Run it BY HAND, now and then, so the fallback is not
+// far behind, and commit the result. From apps/marketing:
 //
 //   tsx scripts/sync-beta-goals.ts            # fetch main's PROGRAMME.md and write the JSON
 //   tsx scripts/sync-beta-goals.ts --from F   # read a local copy instead (for a dry look)
