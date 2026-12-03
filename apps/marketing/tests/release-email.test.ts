@@ -1,0 +1,135 @@
+// SPDX-FileCopyrightText: 2026 Alethia Labs <legal@alethialabs.io>
+// SPDX-License-Identifier: AGPL-3.0-only
+
+// The release email, from a release post's frontmatter to the HTML Resend is given
+// (lib/releases/content.ts, lib/releases/release-email.ts, emails/release-announcement.tsx). What must
+// hold: the frontmatter shape the release pages write is read, with the number kept as text; a post is
+// found by its number, not its file name; the email carries the title, at most three highlights, the
+// post's URL and Resend's one-click unsubscribe tag; and it has no per-organization box.
+
+import { mkdtemp, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { parseFrontmatter, readRelease, releaseFromSource } from "../lib/releases/content";
+import {
+	nextReleaseNumber,
+	releaseBroadcastName,
+	releaseEmailProps,
+	releaseEmailSubject,
+	releasePostUrl,
+	renderReleaseEmail,
+} from "../lib/releases/release-email";
+
+const POST = `---
+number: "0.3"
+title: Deletes that cannot catch you out
+date: 2026-11-30
+summary: "The console now refuses to delete what is still running, and it says why."
+highlights:
+  - Nothing live can be deleted, and the dialog says what is in the way.
+  - Destroy jobs cannot be re-run. Other re-runs ask first.
+  - Runners take only the jobs they can run.
+  - Status shows what the console actually observed.
+components:
+  cli: v0.15.0
+  runner: v0.15.0
+---
+
+# Body
+
+Text the email does not read.
+`;
+
+describe("the release post reader", () => {
+	it("reads scalars, a list, and a one-level map", () => {
+		expect(parseFrontmatter(POST)).toEqual({
+			number: "0.3",
+			title: "Deletes that cannot catch you out",
+			date: "2026-11-30",
+			summary: "The console now refuses to delete what is still running, and it says why.",
+			highlights: [
+				"Nothing live can be deleted, and the dialog says what is in the way.",
+				"Destroy jobs cannot be re-run. Other re-runs ask first.",
+				"Runners take only the jobs they can run.",
+				"Status shows what the console actually observed.",
+			],
+			components: { cli: "v0.15.0", runner: "v0.15.0" },
+		});
+	});
+
+	it("keeps a number as text, so 0.10 is not 0.1", () => {
+		expect(parseFrontmatter("---\nnumber: 0.10\n---\n").number).toBe("0.10");
+	});
+
+	it("reads an inline list, with a comma inside quotes", () => {
+		expect(parseFrontmatter('---\nhighlights: [one, "two, still two", \'three\']\n---\n').highlights).toEqual(["one", "two, still two", "three"]);
+	});
+
+	it("refuses a file with no frontmatter, and a line it does not understand", () => {
+		expect(() => parseFrontmatter("# just a heading\n")).toThrow(/no frontmatter/);
+		expect(() => parseFrontmatter("---\n  - orphan item\n---\n")).toThrow(/not understood/);
+	});
+
+	it("names the field that is wrong", () => {
+		expect(() => releaseFromSource(POST.replace('number: "0.3"', "number: three"), "0.3.mdx")).toThrow(/0\.3\.mdx: number: number must look like 0\.3/);
+		expect(() => releaseFromSource(POST.replace(/highlights:[\s\S]*?components:/, "components:"), "0.3.mdx")).toThrow(/highlights/);
+	});
+
+	it("finds a post by its number, whatever the file is called", async () => {
+		const dir = await mkdtemp(path.join(tmpdir(), "releases-"));
+		await writeFile(path.join(dir, "deletes.mdx"), POST);
+		await writeFile(path.join(dir, "older.mdx"), POST.replace('number: "0.3"', 'number: "0.2"'));
+		await writeFile(path.join(dir, "notes.txt"), "not a post");
+		await expect(readRelease("0.3", dir)).resolves.toMatchObject({ number: "0.3", title: "Deletes that cannot catch you out" });
+		await expect(readRelease("0.2", dir)).resolves.toMatchObject({ number: "0.2" });
+		await expect(readRelease("0.4", dir)).rejects.toThrow(/no release post/);
+		await expect(readRelease("latest", dir)).rejects.toThrow(/not a release number/);
+	});
+
+	it("refuses two posts that claim the same number", async () => {
+		const dir = await mkdtemp(path.join(tmpdir(), "releases-"));
+		await writeFile(path.join(dir, "a.mdx"), POST);
+		await writeFile(path.join(dir, "b.md"), POST);
+		await expect(readRelease("0.3", dir)).rejects.toThrow(/more than one/);
+	});
+});
+
+describe("the release email", () => {
+	const release = releaseFromSource(POST);
+
+	it("names the subject, the broadcast and the post", () => {
+		expect(releaseEmailSubject(release)).toBe("Alethia 0.3 — Deletes that cannot catch you out");
+		expect(releaseBroadcastName("0.3")).toBe("alethia-release-0.3");
+		expect(releasePostUrl("0.3")).toBe("https://alethialabs.io/releases/0.3");
+		expect(nextReleaseNumber("0.3")).toBe("0.4");
+		expect(nextReleaseNumber("0.9")).toBe("0.10");
+	});
+
+	it("takes at most three highlights", () => {
+		expect(releaseEmailProps(release).highlights).toHaveLength(3);
+	});
+
+	it("renders the title, the highlights, the link and Resend's unsubscribe tag", async () => {
+		const email = await renderReleaseEmail(release);
+		expect(email.name).toBe("alethia-release-0.3");
+		expect(email.subject).toBe("Alethia 0.3 — Deletes that cannot catch you out");
+		expect(email.html).toContain("Deletes that cannot catch you out");
+		expect(email.html).toContain("RELEASE 0.3");
+		expect(email.html).toContain("Nothing live can be deleted, and the dialog says what is in the way.");
+		expect(email.html).toContain("Runners take only the jobs they can run.");
+		expect(email.html).not.toContain("Status shows what the console actually observed.");
+		expect(email.html).toContain('href="https://alethialabs.io/releases/0.3"');
+		expect(email.html).toContain("{{{RESEND_UNSUBSCRIBE_URL}}}");
+		expect(email.html).toContain("Next is 0.4");
+		expect(email.html).toContain("Alethia Labs, Sofia, Bulgaria");
+		expect(email.text).toContain("{{{RESEND_UNSUBSCRIBE_URL}}}");
+		expect(email.text).toContain("Read the release");
+	});
+
+	it("has no per-organization box: every recipient gets the same email", async () => {
+		const email = await renderReleaseEmail(release);
+		expect(email.html).not.toMatch(/for your organization/i);
+		expect(email.html).not.toMatch(/runners are on/i);
+	});
+});
