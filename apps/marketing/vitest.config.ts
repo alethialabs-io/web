@@ -12,9 +12,21 @@
 // `next` was absent there and `next/server` failed to resolve — TS2307, which broke every
 // production deploy from 2026-07-30. The test belongs to the app it tests.
 
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
+const here = path.dirname(fileURLToPath(import.meta.url));
+
 export default defineConfig({
+	// The app's own import aliases (tsconfig.json `paths`). `#velite` is the release posts that
+	// `velite` builds into .velite/ — the test script runs it first, as check-types and build do.
+	resolve: {
+		alias: {
+			"#velite": path.join(here, ".velite"),
+			"@": here,
+		},
+	},
 	// Vitest otherwise auto-discovers apps/marketing/postcss.config.mjs and tries to load
 	// `@tailwindcss/postcss` as a classic PostCSS plugin, which it is not:
 	//   Failed to load PostCSS config: Invalid PostCSS Plugin found at: plugins[0]
@@ -31,10 +43,11 @@ export default defineConfig({
 		// The published @alethialabs/format@0.1.1 imports its own modules without a file extension
 		// (`./minor-units`), which Node's ESM loader refuses. Next bundles it, so the site is fine,
 		// but vitest hands node_modules to Node as-is. Inlining sends it through vite's resolver.
-		// Drop this once a format release emits `.js` extensions. @alethialabs/cloud-catalog@0.1.0
-		// does the same (`./generated`), and @alethialabs/plan-catalog imports it, so both catalogs
-		// are inlined for tests/enterprise-page.test.ts, which reads the plan catalog.
-		server: { deps: { inline: [/@alethialabs\/format/, /@alethialabs\/(plan|cloud)-catalog/] } },
+		// Drop this once a format release emits `.js` extensions.
+		// The other @alethialabs/* packages ship the same way, and the release tests reach
+		// @alethialabs/brand's news-feeds, so every one of them is inlined
+		// (this also covers the plan and cloud catalogs that tests/enterprise-page.test.ts reads).
+		server: { deps: { inline: [/@alethialabs\//] } },
 		coverage: {
 			provider: "v8",
 			// "json" writes coverage-final.json — the artefact scripts/ts-coverage.mjs measures. It

@@ -3,9 +3,11 @@
 
 import type { MetadataRoute } from "next";
 import { brandSitemap } from "@repo/brand/sitemap";
+import { getReleases } from "@/lib/releases";
 import { SITE_URL, MARKETING_SITEMAP_PATHS } from "@/lib/site";
 
-/** Sitemap for the public marketing pages. */
+/** Sitemap for the public marketing pages, plus one entry per published release post. */
 export default function sitemap(): MetadataRoute.Sitemap {
-	return brandSitemap(SITE_URL, MARKETING_SITEMAP_PATHS, new Date());
+	const releasePaths = getReleases().map((r) => r.permalink);
+	return brandSitemap(SITE_URL, [...MARKETING_SITEMAP_PATHS, ...releasePaths], new Date());
 }

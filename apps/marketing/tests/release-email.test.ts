@@ -10,6 +10,7 @@
 import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { parseFrontmatter, readRelease, releaseFromSource } from "../lib/releases/content";
 import {
@@ -131,5 +132,17 @@ describe("the release email", () => {
 		const email = await renderReleaseEmail(release);
 		expect(email.html).not.toMatch(/for your organization/i);
 		expect(email.html).not.toMatch(/runners are on/i);
+	});
+});
+
+// The email workflow reads the same posts the site renders, with its own small frontmatter reader.
+// Every published post must parse there too, or `release-email.yml` fails on the day of a release.
+describe("the real release posts", () => {
+	const dir = fileURLToPath(new URL("../content/releases", import.meta.url));
+
+	it.each(["0.1", "0.2", "0.3"])("Alethia %s parses with the email reader", async (number) => {
+		const release = await readRelease(number, dir);
+		expect(release.number).toBe(number);
+		expect(release.highlights.length).toBeGreaterThan(0);
 	});
 });

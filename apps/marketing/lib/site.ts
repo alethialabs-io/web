@@ -16,6 +16,7 @@ export const SITE_URL =
 export const MARKETING_SITEMAP_PATHS = [
 	"/",
 	"/pricing",
+	"/releases",
 	"/enterprise",
 	"/open-source",
 	"/brand",

@@ -4,7 +4,7 @@
 import { MarketingHome } from "@/components/landing/home/marketing-home";
 
 /**
- * Alethia Labs public home page: a statement, the film, the latest three releases and four
+ * Alethia Labs public home page: a statement, the film, the official releases and four
  * blog posts. The structure and the feeds are described on `MarketingHome`.
  */
 export default async function HomePage() {

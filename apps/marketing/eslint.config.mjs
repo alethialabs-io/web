@@ -5,7 +5,7 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 
 const eslintConfig = defineConfig([
-	globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
+	globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", ".velite/**"]),
 	...nextVitals,
 	{
 		// The new React-Compiler-era react-hooks rules (eslint-config-next 16) are
