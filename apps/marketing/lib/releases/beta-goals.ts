@@ -3,8 +3,9 @@
 
 /**
  * The beta's goals are the beta predicates B1–B9 (docs/beta/README.md in the public repo), and
- * their states are READ, never typed: the public repo's generated PROGRAMME.md evaluates them, and
- * scripts/sync-beta-goals.ts copies the states from it into content/releases/beta-goals.json.
+ * their states are READ, never typed: the public repo's generated PROGRAMME.md evaluates them. The
+ * site reads it live (live-goals.ts); content/releases/beta-goals.json is the fallback snapshot,
+ * refreshed by hand with scripts/sync-beta-goals.ts.
  *
  * This module is the parser and the validator, with no imports, so the sync script runs it under
  * plain tsx with nothing installed. It refuses anything it does not recognise rather than guessing:
