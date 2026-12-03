@@ -7,6 +7,7 @@
 // contact-sales confirmation page (components/contact-sales/confirm-request.tsx).
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { Button } from "@repo/ui/button";
 import { MarkLoader } from "@repo/brand/loader";
 import { disp } from "@repo/brand/site-primitives";
@@ -76,10 +77,10 @@ export function ReleaseConfirm() {
 			</h1>
 			<p style={{ margin: 0, color: "var(--text-secondary)", lineHeight: 1.55 }}>{copy.text}</p>
 			<div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 4 }}>
-				<Button variant="default" nativeButton={false} render={<a href="/releases" />}>
+				<Button variant="default" nativeButton={false} render={<Link href="/releases" />}>
 					See the releases
 				</Button>
-				<Button variant="outline" nativeButton={false} render={<a href="/" />}>
+				<Button variant="outline" nativeButton={false} render={<Link href="/" />}>
 					Back to alethialabs.io
 				</Button>
 			</div>
