@@ -47,7 +47,7 @@ function Strong({ children }: { children?: ReactNode }) {
 	return <strong className="font-semibold text-text-primary">{children}</strong>;
 }
 
-/** The ruled list of smaller changes in a release ("Also in 0.3"). */
+/** The ruled list of smaller changes in a release ("Also in Early Access 3"). */
 function Changes({ children }: { children?: ReactNode }) {
 	return (
 		<ul className="m-0 list-none p-0" style={{ borderTop: "1px solid var(--border)" }}>

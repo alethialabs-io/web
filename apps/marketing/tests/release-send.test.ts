@@ -23,7 +23,7 @@ import { createReleaseSes, RecipientRejectedError, type ReleaseSes } from "../li
 import { AlreadyEmailedError, claimReleaseTag } from "../lib/releases/tag-guard";
 import { fakeSes } from "./release-fake-ses";
 
-const EMAIL = { subject: "Alethia 0.3 — Title", html: "<p>hi {{amazonSESUnsubscribeUrl}}</p>", text: "hi" };
+const EMAIL = { subject: "Alethia 1.0 Early Access 3 — Title", html: "<p>hi {{amazonSESUnsubscribeUrl}}</p>", text: "hi" };
 const LIST = { configurationSet: "alethia-releases", listManagement: { contactList: "alethia", topic: "releases" } };
 const META = { $metadata: {} };
 
@@ -151,14 +151,14 @@ describe("the list", () => {
 });
 
 describe("the once-only tag", () => {
-	const claim = { number: "0.3", repository: "alethialabs-io/web", sha: "a".repeat(40), token: "ghs_test" };
+	const claim = { version: "1.0.0-beta.1", repository: "alethialabs-io/web", sha: "a".repeat(40), token: "ghs_test" };
 
-	it("creates refs/tags/release-email/<number> at the run's commit", async () => {
+	it("creates refs/tags/release-email/<version> at the run's commit", async () => {
 		const fetchStub = vi.fn<typeof fetch>(async () => new Response("{}", { status: 201 }));
-		expect(await claimReleaseTag(claim, fetchStub)).toBe("release-email/0.3");
+		expect(await claimReleaseTag(claim, fetchStub)).toBe("release-email/1.0.0-beta.1");
 		const [url, init] = fetchStub.mock.calls[0] ?? [];
 		expect(String(url)).toBe("https://api.github.com/repos/alethialabs-io/web/git/refs");
-		expect(JSON.parse(String(init?.body))).toEqual({ ref: "refs/tags/release-email/0.3", sha: "a".repeat(40) });
+		expect(JSON.parse(String(init?.body))).toEqual({ ref: "refs/tags/release-email/1.0.0-beta.1", sha: "a".repeat(40) });
 	});
 
 	it("refuses the run when the tag already exists (422)", async () => {

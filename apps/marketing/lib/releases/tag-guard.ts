@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 // The once-only guard for a release email. Before the FIRST message of a `send` run, the workflow
-// creates the git ref `refs/tags/release-email/<number>` in this repository through the GitHub API.
+// creates the git ref `refs/tags/release-email/<version>` in this repository through the GitHub API.
 // Creating a ref is atomic: two runs racing for the same release cannot both succeed, and GitHub
 // answers 422 for a ref that already exists, which refuses the run. The tag is claimed before sending,
 // not after, so a run that stops half-way also blocks a re-run: a person decides, by deleting the tag
@@ -21,7 +21,8 @@ export class AlreadyEmailedError extends Error {
 
 /** What claiming the tag needs: the repository, the commit to point it at, and the run's token. */
 export interface TagClaim {
-	number: string;
+	/** The release's SemVer version, `1.0.0-beta.1`. */
+	version: string;
 	/** `owner/repo`, from GITHUB_REPOSITORY. */
 	repository: string;
 	/** The commit the tag points at, from GITHUB_SHA. */
@@ -31,13 +32,13 @@ export interface TagClaim {
 }
 
 /**
- * Creates `refs/tags/release-email/<number>`. Resolves when this run created it; throws
+ * Creates `refs/tags/release-email/<version>`. Resolves when this run created it; throws
  * {@link AlreadyEmailedError} on a 422 (it exists), and an Error on any other answer.
  */
 export async function claimReleaseTag(claim: TagClaim, fetchImpl: typeof fetch = fetch): Promise<string> {
 	if (!/^[\w.-]+\/[\w.-]+$/.test(claim.repository)) throw new Error("GITHUB_REPOSITORY is not owner/repo");
 	if (!/^[0-9a-f]{40}$/.test(claim.sha)) throw new Error("GITHUB_SHA is not a full commit sha");
-	const tag = releaseEmailTag(claim.number);
+	const tag = releaseEmailTag(claim.version);
 	const res = await fetchImpl(`https://api.github.com/repos/${claim.repository}/git/refs`, {
 		method: "POST",
 		headers: {

@@ -8,9 +8,10 @@
 // It is sent through Amazon SES with ListManagementOptions (contact list `alethia`, topic `releases`),
 // so the unsubscribe link is SES's own placeholder, which SES replaces per recipient with a link that
 // opts them out, and SES adds the one-click List-Unsubscribe headers itself. This file only imports
-// @react-email/components, so the send workflow can render it outside Next.
+// @react-email/components (and one dependency-free helper), so the send workflow can render it outside Next.
 
 import { Body, Container, Head, Heading, Html, Link, Preview, Section, Text } from "@react-email/components";
+import { numeralScale } from "../lib/releases/version";
 
 /** SES replaces this with the recipient's own unsubscribe link, when the send names a contact list. */
 export const SES_UNSUBSCRIBE_URL = "{{amazonSESUnsubscribeUrl}}";
@@ -37,18 +38,20 @@ const F = {
 
 /** What one release email says. Everything comes from the release post's frontmatter. */
 export interface ReleaseAnnouncementEmailProps {
-	/** The release number, `0.3`. */
-	number: string;
+	/** The release's full label, `Alethia 1.0 Beta 1` (releaseLabel). */
+	label: string;
+	/** The release's short form, `Beta 1` (releaseLabel), drawn large. */
+	short: string;
 	/** The release title, `Deletes that cannot catch you out`. */
 	title: string;
 	/** The inbox preheader: the post's summary. */
 	summary: string;
 	/** Up to three lines of what changes for the reader. */
 	highlights: string[];
-	/** The release post, `https://alethialabs.io/releases/0.3`. */
+	/** The release post, `https://alethialabs.io/releases/1.0.0-beta.1`. */
 	postUrl: string;
-	/** The next release number, `0.4`, for the closing line. */
-	nextNumber: string;
+	/** The next release's full label, `Alethia 1.0 Beta 2`, for the closing line; absent when not known. */
+	nextLabel?: string;
 	/** Where the goals for the next release are, `https://alethialabs.io/releases`. */
 	followUrl: string;
 	/** The Privacy Policy, which says why this email is sent and how to stop it. */
@@ -68,14 +71,15 @@ function Mark() {
 	);
 }
 
-/** The release email: header, the number, the title, three highlights, the link, the footer. */
+/** The release email: header, the short form, the title, three highlights, the link, the footer. */
 export function ReleaseAnnouncementEmail({
-	number,
+	label,
+	short,
 	title,
 	summary,
 	highlights,
 	postUrl,
-	nextNumber,
+	nextLabel,
 	followUrl,
 	privacyUrl,
 	unsubscribeUrl = SES_UNSUBSCRIBE_URL,
@@ -100,7 +104,7 @@ export function ReleaseAnnouncementEmail({
 										</Link>
 									</td>
 									<td style={{ verticalAlign: "middle", textAlign: "right", fontFamily: F.mono, fontSize: "11px", letterSpacing: "0.14em", color: C.faint }}>
-										{`RELEASE ${number}`}
+										{`RELEASE ${short.toUpperCase()}`}
 									</td>
 								</tr>
 							</tbody>
@@ -113,13 +117,14 @@ export function ReleaseAnnouncementEmail({
 								margin: "0 0 18px",
 								fontFamily: F.display,
 								fontWeight: 500,
-								fontSize: "96px",
+								fontSize: `${Math.round(96 * numeralScale(short.length))}px`,
+								whiteSpace: "nowrap",
 								lineHeight: "0.85",
 								letterSpacing: "-0.05em",
 								color: C.ink,
 							}}
 						>
-							{number}
+							{short}
 						</Text>
 						<Heading
 							as="h1"
@@ -136,7 +141,7 @@ export function ReleaseAnnouncementEmail({
 							{title}
 						</Heading>
 						<Text style={{ margin: "0 0 12px", fontSize: "16px", lineHeight: "1.6", color: C.body }}>
-							{`Alethia ${number} is out. Here is what changes for you:`}
+							{`${label} is out. Here is what changes for you:`}
 						</Text>
 						<ul style={{ margin: "0 0 24px", paddingLeft: "18px", fontSize: "15px", lineHeight: "1.55", color: C.ink }}>
 							{highlights.map((line) => (
@@ -160,7 +165,7 @@ export function ReleaseAnnouncementEmail({
 							Read the release
 						</Link>
 						<Text style={{ margin: "24px 0 0", fontSize: "13.5px", lineHeight: "1.55", color: C.muted }}>
-							{`Next is ${nextNumber}. It ships when its goals are met, not on a date. `}
+							{nextLabel ? `Next is ${nextLabel}. It ships when its goals are met, not on a date. ` : "The next release ships when its goals are met, not on a date. "}
 							<Link href={followUrl} style={{ color: C.ink, textDecoration: "underline" }}>
 								Follow along
 							</Link>

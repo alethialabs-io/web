@@ -5,7 +5,7 @@
 // `apps/marketing/content/releases/`, and the frontmatter carries everything the email needs:
 //
 //   ---
-//   number: "0.3"
+//   version: "1.0.0-alpha.3"
 //   title: Deletes that cannot catch you out
 //   date: 2026-11-30
 //   summary: The console now refuses to delete what is still running, and it says why.
@@ -23,21 +23,19 @@
 //
 // The reader handles the YAML subset above (scalars, a list of scalars, a one-level map) and nothing
 // more, so the email needs no YAML dependency. Every value stays a STRING, on purpose: YAML would read
-// `number: 0.10` as the float 0.1, which is a different release.
+// an unquoted `0.10` as the float 0.1, and a version is never a number.
 
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
+import { isReleaseVersion } from "./version";
 
 /** Where the release posts live, relative to apps/marketing. */
 export const RELEASES_CONTENT_DIR = "content/releases";
 
-/** A release number: `0.3`, `1.0`, `1.12`. */
-const RELEASE_NUMBER = /^\d+\.\d+$/;
-
 /** The frontmatter fields the email reads. Unknown fields are allowed and ignored. */
 export const releaseFrontmatterSchema = z.object({
-	number: z.string().trim().regex(RELEASE_NUMBER, "number must look like 0.3"),
+	version: z.string().trim().refine(isReleaseVersion, "version must be SemVer like 1.0.0-beta.1"),
 	title: z.string().trim().min(1, "title is empty"),
 	date: z.string().trim().min(1, "date is empty"),
 	summary: z.string().trim().min(1, "summary is empty"),
@@ -147,30 +145,30 @@ export function releaseFromSource(source: string, file = "release post"): Releas
 }
 
 /**
- * Finds the release numbered `number` among the `.mdx` and `.md` files in `dir`, by its frontmatter
+ * Finds the release at `version` among the `.mdx` and `.md` files in `dir`, by its frontmatter
  * rather than its file name, so the posts can be named however the release pages like. Throws when
- * there is no such release, or when two posts claim the same number.
+ * there is no such release, or when two posts claim the same version.
  */
-export async function readRelease(number: string, dir: string): Promise<ReleaseFrontmatter> {
-	const wanted = number.trim();
-	if (!RELEASE_NUMBER.test(wanted)) throw new Error(`"${number}" is not a release number like 0.3`);
+export async function readRelease(version: string, dir: string): Promise<ReleaseFrontmatter> {
+	const wanted = version.trim();
+	if (!isReleaseVersion(wanted)) throw new Error(`"${version}" is not a release version like 1.0.0-beta.1`);
 	const files = (await readdir(dir)).filter((f) => /\.mdx?$/.test(f)).sort();
 	const found: { file: string; release: ReleaseFrontmatter }[] = [];
 	for (const file of files) {
 		const source = await readFile(path.join(dir, file), "utf8");
-		let numberField: FrontmatterValue | undefined;
+		let versionField: FrontmatterValue | undefined;
 		try {
-			numberField = parseFrontmatter(source).number;
+			versionField = parseFrontmatter(source).version;
 		} catch {
 			continue;
 		}
-		if (typeof numberField === "string" && numberField === wanted) {
+		if (typeof versionField === "string" && versionField === wanted) {
 			found.push({ file, release: releaseFromSource(source, file) });
 		}
 	}
-	if (found.length === 0) throw new Error(`no release post in ${dir} has number: ${wanted}`);
+	if (found.length === 0) throw new Error(`no release post in ${dir} has version: ${wanted}`);
 	if (found.length > 1) throw new Error(`more than one release post claims ${wanted}: ${found.map((f) => f.file).join(", ")}`);
 	const only = found[0];
-	if (!only) throw new Error(`no release post in ${dir} has number: ${wanted}`);
+	if (!only) throw new Error(`no release post in ${dir} has version: ${wanted}`);
 	return only.release;
 }

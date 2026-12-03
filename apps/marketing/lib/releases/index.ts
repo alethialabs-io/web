@@ -6,6 +6,8 @@ import { formatDate } from "@repo/format";
 import { releaseUrl, type ReleaseComponent } from "@repo/brand/news-feeds";
 import { newerRelease, newestFirst } from "./order";
 
+export { releaseLabel, type ReleaseLabel } from "./version";
+
 export type { Release };
 
 /**
@@ -21,17 +23,20 @@ export function getReleases(): Release[] {
 	return newestFirst(allReleases.filter((r) => !r.draft || !isProd));
 }
 
-/** One published release by its number ("0.3"), or undefined. */
-export function getRelease(number: string): Release | undefined {
-	return getReleases().find((r) => r.number === number);
+/** One published release by its version ("1.0.0-alpha.3"), or undefined. */
+export function getRelease(version: string): Release | undefined {
+	return getReleases().find((r) => r.version === version);
 }
 
-/** The release published right after `number`, if there is one. */
-export function getNewerRelease(number: string): Release | undefined {
-	return newerRelease(getReleases(), number);
+/** The release published right after `version`, if there is one. */
+export function getNewerRelease(version: string): Release | undefined {
+	return newerRelease(getReleases(), version);
 }
 
-/** A release's date as the site prints it: "30 Nov 2026", pinned to UTC so server and browser agree. */
+/**
+ * A release's date as the site prints it: "30 Nov 2026", pinned to UTC so server and browser agree.
+ * Also prints the day the next release's goals were last checked.
+ */
 export function releaseDate(iso: string): string {
 	return formatDate(iso, "date", "UTC");
 }

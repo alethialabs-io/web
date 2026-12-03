@@ -11,8 +11,8 @@ import { NewsCover } from "@repo/brand/cover";
 import type { PostItem } from "@repo/brand/news-feeds";
 import Link from "next/link";
 import { ActionLink } from "@/components/landing/editorial";
-import { ComponentChips, GoalBar, GRID_BACKDROP, InlineText, Numeral, nextReleaseCount } from "@/components/releases/release-parts";
-import { releaseDate, type Release } from "@/lib/releases";
+import { ComponentChips, GoalBar, GRID_BACKDROP, InlineText, lastChecked, Numeral, nextReleaseCount } from "@/components/releases/release-parts";
+import { releaseDate, releaseLabel, type Release } from "@/lib/releases";
 import type { NextRelease } from "@/lib/releases/goals";
 
 /**
@@ -108,11 +108,12 @@ export function Film({ src }: { src?: string }) {
 
 /** The latest release, as the large card that opens the Releases block. */
 function LatestRelease({ release }: { release: Release }) {
+	const label = releaseLabel(release.version);
 	return (
 		<article className="flex flex-wrap" style={{ border: "1px solid var(--border)", background: "var(--surface)" }}>
 			<Link
 				href={release.permalink}
-				aria-label={`Read Alethia ${release.number}`}
+				aria-label={`Read ${label.full}`}
 				className="relative block min-h-[300px] flex-[1_1_420px] overflow-hidden no-underline md:min-h-[380px]"
 				style={{ ...GRID_BACKDROP, borderRight: "1px solid var(--border)" }}
 			>
@@ -123,13 +124,13 @@ function LatestRelease({ release }: { release: Release }) {
 					<ComponentChips components={release.components} console onSurface vertical />
 				</span>
 				<span className="absolute bottom-1.5 left-6">
-					<Numeral number={release.number} size="clamp(140px, 20vw, 260px)" />
+					<Numeral version={release.version} size="clamp(140px, 20vw, 260px)" />
 				</span>
 			</Link>
 			<div className="flex min-w-0 flex-[1_1_420px] flex-col gap-[18px] px-9 py-8 max-[640px]:px-5 max-[640px]:py-6">
 				<p className="flex flex-wrap items-center gap-3" style={eyebrow}>
 					<span style={{ background: "var(--ink)", color: "var(--ink-foreground)", padding: "3px 8px" }}>Latest</span>
-					<span>Alethia {release.number}</span>
+					<span>{label.full}</span>
 					<span aria-hidden="true">·</span>
 					<span>{releaseDate(release.date)}</span>
 				</p>
@@ -169,10 +170,11 @@ function EarlierReleases({ releases }: { releases: Release[] }) {
 	return (
 		<ol aria-label="Earlier releases" className="m-0 min-w-0 flex-[999_1_560px] list-none p-0" style={{ borderTop: "1px solid var(--border)" }}>
 			{releases.map((r) => (
-				<li key={r.number} style={{ borderBottom: "1px solid var(--border)" }}>
+				<li key={r.version} style={{ borderBottom: "1px solid var(--border)" }}>
 					<Link href={r.permalink} className="group flex flex-wrap items-baseline gap-x-6 gap-y-2 px-1 py-5 no-underline">
-						<span className="w-16 text-display-xs text-text-primary" style={{ ...disp, fontWeight: 500 }}>
-							{r.number}
+						<span className="w-20 text-display-xs whitespace-nowrap text-text-primary" style={{ ...disp, fontWeight: 500 }}>
+							<span aria-hidden="true">{releaseLabel(r.version).short}</span>
+							<span className="sr-only">{releaseLabel(r.version).full}: </span>
 						</span>
 						<span className="flex min-w-0 flex-[1_1_320px] flex-col gap-1">
 							<span
@@ -204,11 +206,14 @@ function WorkingToward({ next }: { next: NextRelease }) {
 		>
 			<p style={eyebrow}>Working toward</p>
 			<h3 id="home-next-release" className="text-display-xs" style={{ ...disp, fontWeight: 600, margin: 0, color: "var(--text-primary)" }}>
-				Alethia {next.number}: {next.title}
+				{releaseLabel(next.version).full}: {next.title}
 			</h3>
 			<GoalBar goals={next.goals} height={6} />
 			<p className="m-0 text-ui-md text-text-secondary">
-				{nextReleaseCount(next)}. Released when all {next.goals.length} are met, not on a date.
+				{nextReleaseCount(next)}. Released when all {next.goals.length} are met.
+			</p>
+			<p className="m-0 text-ui-xs text-text-tertiary" style={mono}>
+				{lastChecked(next)}
 			</p>
 			<Link href="/releases" className="text-ui-lg text-text-primary underline-offset-4 hover:underline">
 				See the goals →
