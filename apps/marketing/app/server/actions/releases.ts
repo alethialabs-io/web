@@ -5,18 +5,16 @@
 import { headers } from "next/headers";
 import { sendReleaseConfirmEmail } from "@/lib/email/release-confirm-email";
 import { checkRateLimit } from "@/lib/rate-limit";
-import { createResendClient } from "@/lib/releases/resend";
+import { confirmSubscription, releaseConfirmUrl, releaseEmailSettings } from "@/lib/releases/confirm";
+import { createReleaseSes, sesClient } from "@/lib/releases/ses";
 import {
-	releaseConfirmTokenSchema,
-	releaseConfirmUrl,
-	releaseEmailSettings,
 	normalizeEmail,
+	releaseConfirmTokenSchema,
 	releaseSubscribeSchema,
-	subscribeContact,
 	type ReleaseConfirmOutcome,
 	type ReleaseSubscribeResult,
 } from "@/lib/releases/subscribe";
-import { signConfirmToken, verifyConfirmToken } from "@/lib/releases/token";
+import { signConfirmToken } from "@/lib/releases/token";
 
 /** Sign-ups accepted per client IP in {@link HOUR_MS}. */
 const IP_LIMIT = 5;
@@ -40,8 +38,9 @@ async function clientIp(): Promise<string> {
 
 /**
  * The release-email box's submit (public, unauthenticated). Checks the address, drops bots by the
- * honeypot, rate-limits per network and per address, and emails a confirmation link. It stores
- * nothing and asks Resend nothing: the address reaches the list only when the link is opened.
+ * honeypot, rate-limits per network and per address, and emails a confirmation link (SES, through
+ * @repo/email). It stores nothing and creates no contact: the address reaches the SES contact list
+ * only when the link is opened.
  *
  * It answers `{ ok: true }` for a bot, for an address already on the list, and for an address that
  * hit its daily limit alike, so the answer never says who is subscribed. It returns failures instead
@@ -73,9 +72,9 @@ export async function requestReleaseEmails(input: unknown): Promise<ReleaseSubsc
 }
 
 /**
- * The confirm page's call (public): checks the emailed token and, when it is genuine and in date, puts
- * its address on the release list in Resend. Rate-limited per network, because a token is the only
- * thing it takes.
+ * The confirm page's call (public): checks the emailed token and, only when it is genuine and in date,
+ * opts its address in to the `releases` topic of the SES contact list (lib/releases/confirm.ts).
+ * Rate-limited per network, because a token is the only thing it takes.
  */
 export async function confirmReleaseEmails(token: unknown): Promise<ReleaseConfirmOutcome> {
 	const parsed = releaseConfirmTokenSchema.safeParse(token);
@@ -87,14 +86,10 @@ export async function confirmReleaseEmails(token: unknown): Promise<ReleaseConfi
 	const ip = await clientIp();
 	if (!checkRateLimit(`releases:confirm:${ip}`, CONFIRM_LIMIT, HOUR_MS).ok) return { kind: "rate_limited" };
 
-	const check = verifyConfirmToken(parsed.data, settings.tokenSecret);
-	if (check.kind !== "valid") return check;
-
 	try {
-		await subscribeContact(createResendClient(settings.apiKey), settings.segmentId, check.email);
+		return await confirmSubscription(parsed.data, settings, () => createReleaseSes(sesClient(settings.ses)));
 	} catch {
-		console.error("[releases] could not add a confirmed address to the release list; address omitted");
+		console.error("[releases] could not opt a confirmed address in; address omitted");
 		return { kind: "unavailable" };
 	}
-	return { kind: "subscribed" };
 }

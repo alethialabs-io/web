@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Alethia Labs <legal@alethialabs.io>
 // SPDX-License-Identifier: AGPL-3.0-only
 
-// From a release post's frontmatter to the email Resend is given: the subject, the broadcast's name,
-// and the rendered HTML and text. Pure apart from the render, so the send script and the tests share it.
+// From a release post's frontmatter to the email SES is given: the subject and the rendered HTML and
+// text. Pure apart from the render, so the send script and the tests share it.
 
 import { render } from "@react-email/components";
 import { createElement } from "react";
@@ -21,11 +21,12 @@ export function releaseEmailSubject(release: Pick<ReleaseFrontmatter, "number" |
 }
 
 /**
- * The broadcast's name in Resend, one per release. The duplicate-send guard looks a release up by
- * this name, so it must never change for a release that has been sent.
+ * The git tag that records a release as emailed: `release-email/0.3`. The send workflow creates it in
+ * this repository BEFORE the first message goes out, and a tag that already exists refuses the run, so
+ * no release reaches the list twice. It must never change for a release that has been sent.
  */
-export function releaseBroadcastName(number: string): string {
-	return `alethia-release-${number.trim()}`;
+export function releaseEmailTag(number: string): string {
+	return `release-email/${number.trim()}`;
 }
 
 /** The release after `number`: `0.3` → `0.4`, `0.9` → `0.10`. */
@@ -53,7 +54,7 @@ export function releaseEmailProps(release: ReleaseFrontmatter, siteUrl = RELEASE
 	};
 }
 
-/** What Resend is given for one release. */
+/** What SES is given for one release. `name` is a file-safe label for the rendered artifact. */
 export interface RenderedReleaseEmail {
 	name: string;
 	subject: string;
@@ -65,5 +66,5 @@ export interface RenderedReleaseEmail {
 export async function renderReleaseEmail(release: ReleaseFrontmatter, siteUrl = RELEASES_SITE_URL): Promise<RenderedReleaseEmail> {
 	const element = createElement(ReleaseAnnouncementEmail, releaseEmailProps(release, siteUrl));
 	const [html, text] = await Promise.all([render(element), render(element, { plainText: true })]);
-	return { name: releaseBroadcastName(release.number), subject: releaseEmailSubject(release), html, text };
+	return { name: `release-email-${release.number}`, subject: releaseEmailSubject(release), html, text };
 }
