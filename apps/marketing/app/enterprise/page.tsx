@@ -8,10 +8,10 @@ import { EnterpriseSections } from "@/components/landing/enterprise/page-section
 export const metadata: Metadata = {
 	title: "Enterprise",
 	description:
-		"Every cloud account, every team, every change, governed in one place: single sign-on with OIDC or SAML 2.0, custom roles where a deny always wins, every change on the record, hosted or inside your own perimeter.",
+		"Every team, every cloud, every change, governed and proven: single sign-on with OIDC or SAML 2.0 mapped from your identity provider's groups, custom roles where a deny always wins, every change and every refused attempt on the record, hosted or inside your own perimeter.",
 };
 
-/** The public enterprise page: statement, what you get, who can do what, the trial, contact. */
+/** The public enterprise page: the decision trace, why it matters, four pillars, Pro vs Enterprise, the pilot, contact. */
 export default function EnterprisePage() {
 	return (
 		<SiteShell>
