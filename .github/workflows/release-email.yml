@@ -1,21 +1,31 @@
 name: Release email
 
-# Emails one official Alethia release ("Alethia 0.3 — <title>") to everyone on the release list, as a
-# Resend Broadcast. A PERSON runs this, when a release ships; nothing sends on a schedule.
+# Emails one official Alethia release ("Alethia 0.3 — <title>") through Amazon SES. A PERSON runs this
+# when a release ships; nothing sends on a schedule.
 #
-#   1. Run it with the release number and send=false (the default). It renders the email from the
-#      release post's frontmatter (apps/marketing/content/releases/) and creates a DRAFT broadcast in
-#      Resend. The rendered HTML and text are also uploaded as this run's artifact.
-#   2. Review the draft in Resend (send a test to yourself from there).
-#   3. Run it again with send=true. It sends THAT draft, unchanged.
+#   1. mode=review (the default): renders the email from the release post's frontmatter
+#      (apps/marketing/content/releases/) and sends it ONLY to the one to three @alethialabs.io
+#      addresses in review_to, marked [Review]. The list is not read. The rendered HTML and text are
+#      also this run's artifact.
+#   2. mode=send: lists the contacts opted in to the `releases` topic of the SES contact list, refuses
+#      more than max_recipients, creates the tag release-email/<number> in this repository, and sends.
 #
-# A release is emailed once. The broadcast is named alethia-release-<number>, and the script refuses
-# to create, change or send anything when a broadcast with that name is already sent, sending,
-# scheduled or cancelled (apps/marketing/lib/releases/broadcast.ts).
+# THE SES ACCOUNT'S PRODUCTION ACCESS COMES FIRST (apps/marketing/lib/releases/send.ts):
+#   - at most 2 messages per second (the account allows 14);
+#   - a hard cap, max_recipients (default 500), checked before the first message;
+#   - the run STOPS at the first SES error that is not a per-recipient MessageRejected; nothing retries;
+#   - every message goes through the alethia-releases configuration set (bounces and complaints reach
+#     the console's suppression webhook) with ListManagementOptions, so SES adds the unsubscribe link
+#     and the one-click List-Unsubscribe header;
+#   - the log holds counts, never addresses.
 #
-# Keyless, like deploy.yml: the Resend settings are read from alethia/prod/env through GitHub OIDC and
-# the read-only alethia-deploy-reader role, which trusts this repo's `production` environment. Nothing
-# is stored in this repo. The values are masked and passed to the script in its environment only.
+# ONCE ONLY: the tag release-email/<number> is created through the GitHub API BEFORE the first send.
+# Creating a ref is atomic, and an existing tag refuses the run. A run that stopped half-way also
+# blocks a re-run; deleting the tag is a person's deliberate decision to send to the list again.
+#
+# Keyless, like deploy.yml: the SES sender settings (ALETHIA_SES_*) are read from alethia/prod/env
+# through GitHub OIDC and the read-only alethia-deploy-reader role, masked, and passed only to the
+# script's own process. Nothing is stored in this repo.
 
 on:
   workflow_dispatch:
@@ -24,11 +34,21 @@ on:
         description: "Release number, as in the post's frontmatter (e.g. 0.3)"
         required: true
         type: string
-      send:
-        description: "Send it. Leave off to create a draft for review."
+      mode:
+        description: "review: send only to review_to. send: send to the list, once."
+        type: choice
+        options: [review, send]
+        default: review
+      review_to:
+        description: "review mode: 1 to 3 @alethialabs.io addresses, comma-separated"
         required: false
-        type: boolean
-        default: false
+        type: string
+        default: ""
+      max_recipients:
+        description: "send mode: refuse a list longer than this"
+        required: false
+        type: string
+        default: "500"
 
 # One release email at a time, never cancelled half-way.
 concurrency:
@@ -40,21 +60,25 @@ permissions:
 
 jobs:
   email:
-    name: Release ${{ inputs.number }} (${{ inputs.send && 'send' || 'draft' }})
+    name: Release ${{ inputs.number }} (${{ inputs.mode }})
     runs-on: ubuntu-latest
     environment: production
     permissions:
-      contents: read
+      # write: ONLY to create the tag release-email/<number> (the once-only guard).
+      contents: write
       id-token: write
     env:
       NUMBER: ${{ inputs.number }}
-      SEND: ${{ inputs.send }}
+      MODE: ${{ inputs.mode }}
+      REVIEW_TO: ${{ inputs.review_to }}
+      MAX_RECIPIENTS: ${{ inputs.max_recipients }}
       ASM_SECRET_ID: alethia/prod/env
       ASM_REGION: eu-central-1
     steps:
-      - name: The number is a release number
+      - name: The inputs are what they claim
         run: |
           [[ "$NUMBER" =~ ^[0-9]+\.[0-9]+$ ]] || { echo "::error::'$NUMBER' is not a release number like 0.3"; exit 1; }
+          [[ "$MAX_RECIPIENTS" =~ ^[0-9]+$ ]] || { echo "::error::max_recipients must be a whole number"; exit 1; }
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
@@ -80,25 +104,28 @@ jobs:
         with:
           role-to-assume: ${{ vars.DEPLOY_READER_ROLE_ARN }}
           aws-region: ${{ env.ASM_REGION }}
-      # One step, so the key lives only in this step's shell and the script it starts: it is masked,
+      # One step, so the SES key lives only in this step's shell and the script it starts: it is masked,
       # exported to that child, and never written to $GITHUB_ENV or to a file.
-      - name: Draft or send the broadcast
+      - name: Send
         working-directory: apps/marketing
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           json="$(aws secretsmanager get-secret-value --secret-id "$ASM_SECRET_ID" --region "$ASM_REGION" --query SecretString --output text)"
-          for key in RESEND_RELEASES_API_KEY RESEND_RELEASES_SEGMENT_ID RESEND_RELEASES_FROM RESEND_RELEASES_REPLY_TO; do
+          for key in ALETHIA_SES_REGION ALETHIA_SES_ACCESS_KEY_ID ALETHIA_SES_SECRET_ACCESS_KEY; do
             value="$(printf '%s' "$json" | jq -r --arg k "$key" '.[$k] // empty')"
-            if [ -z "$value" ]; then
-              [ "$key" = RESEND_RELEASES_REPLY_TO ] && continue
-              echo "::error::$key is not in $ASM_SECRET_ID"; exit 1
-            fi
+            [ -n "$value" ] || { echo "::error::$key is not in $ASM_SECRET_ID"; exit 1; }
             echo "::add-mask::$value"
             export "$key=$value"
           done
-          unset json value
-          if [ "$SEND" = "true" ]; then
-            pnpm dlx tsx@4.23.15 scripts/release-email.ts --number "$NUMBER" --send
-          else
-            pnpm dlx tsx@4.23.15 scripts/release-email.ts --number "$NUMBER"
-          fi
+          # Fixed, non-secret names in the alethia-email account (alethialabs-io/ops), defaulted the
+          # way the console deploy defaults them; a vault value overrides.
+          list="$(printf '%s' "$json" | jq -r '.ALETHIA_SES_CONTACT_LIST // empty')"
+          configset="$(printf '%s' "$json" | jq -r '.ALETHIA_SES_RELEASES_CONFIG_SET // empty')"
+          export ALETHIA_SES_CONTACT_LIST="${list:-alethia}"
+          export ALETHIA_SES_RELEASES_CONFIG_SET="${configset:-alethia-releases}"
+          unset json value list configset
+          # The vault reader's AWS session is not needed past this point; SES uses the sender key.
+          unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
+          pnpm dlx tsx@4.23.15 scripts/release-email.ts --number "$NUMBER" --mode "$MODE" --review-to "$REVIEW_TO" --max-recipients "$MAX_RECIPIENTS"

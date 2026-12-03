@@ -5,14 +5,15 @@
 //
 //   1. requestReleaseEmails (app/server/actions/releases.ts) checks the address, and emails a link
 //      to /releases/confirm#token=… (a signed token, lib/releases/token.ts). Nothing is stored.
-//   2. The confirm page sends the token back; confirmReleaseEmails checks it and only then puts the
-//      address in the Resend segment release broadcasts go to (subscribeContact below).
+//   2. The confirm page sends the token back; confirmReleaseEmails checks it and only then opts the
+//      address in to the `releases` topic of the SES contact list (lib/releases/confirm.ts).
+//
+// This file is imported by the browser form, so it holds no SES code.
 //
 // The answers never say whether an address was already subscribed, so the form cannot be used to
 // find out who reads our release emails.
 
 import { z } from "zod";
-import type { ResendClient } from "./resend";
 
 /** The marketing page the confirmation link opens. */
 export const RELEASE_CONFIRM_ROUTE = "/releases/confirm";
@@ -49,47 +50,6 @@ export type ReleaseConfirmOutcome =
 	| { kind: "invalid" }
 	| { kind: "rate_limited" }
 	| { kind: "unavailable" };
-
-/** The settings release emails need from the environment, or null when one is missing. */
-export interface ReleaseEmailSettings {
-	apiKey: string;
-	segmentId: string;
-	tokenSecret: string;
-	siteUrl: string;
-}
-
-/**
- * Reads the settings from `env`. Null unless all three secrets are set: the box then says it is not
- * taking sign-ups, rather than emailing a link that cannot be confirmed.
- */
-export function releaseEmailSettings(env: Readonly<Record<string, string | undefined>>): ReleaseEmailSettings | null {
-	const apiKey = env.RESEND_RELEASES_API_KEY?.trim();
-	const segmentId = env.RESEND_RELEASES_SEGMENT_ID?.trim();
-	const tokenSecret = env.RELEASE_EMAILS_TOKEN_SECRET?.trim();
-	if (!apiKey || !segmentId || !tokenSecret) return null;
-	const siteUrl = (env.NEXT_PUBLIC_SITE_URL?.trim() || "https://alethialabs.io").replace(/\/+$/, "");
-	return { apiKey, segmentId, tokenSecret, siteUrl };
-}
-
-/** The confirmation link for a token: the token rides in the fragment, which no server logs. */
-export function releaseConfirmUrl(siteUrl: string, token: string): string {
-	return `${siteUrl.replace(/\/+$/, "")}${RELEASE_CONFIRM_ROUTE}#token=${encodeURIComponent(token)}`;
-}
-
-/**
- * Puts `email` on the release list: creates the contact in the segment, or, for an address Resend
- * already knows, clears its unsubscribed flag and adds it to the segment. Clearing the flag is right
- * here because the person has just confirmed, from their own inbox, that they want these emails.
- */
-export async function subscribeContact(client: ResendClient, segmentId: string, email: string): Promise<void> {
-	const contact = await client.getContact(email);
-	if (!contact) {
-		await client.createContact(email, segmentId);
-		return;
-	}
-	if (contact.unsubscribed) await client.setUnsubscribed(email, false);
-	await client.addToSegment(email, segmentId);
-}
 
 /** What the confirm page says for an outcome. */
 export interface ReleaseConfirmCopy {
