@@ -5,14 +5,15 @@
 // version. The "for your organization" runner box in the design is a later phase and is not here:
 // every recipient, public subscriber or console user, gets the same email.
 //
-// It is sent as a Resend Broadcast, so the unsubscribe link is Resend's own merge tag, which Resend
-// replaces per recipient with a one-click link (and with the List-Unsubscribe headers). This file only
-// imports @react-email/components, so the send workflow can render it outside Next.
+// It is sent through Amazon SES with ListManagementOptions (contact list `alethia`, topic `releases`),
+// so the unsubscribe link is SES's own placeholder, which SES replaces per recipient with a link that
+// opts them out, and SES adds the one-click List-Unsubscribe headers itself. This file only imports
+// @react-email/components, so the send workflow can render it outside Next.
 
 import { Body, Container, Head, Heading, Html, Link, Preview, Section, Text } from "@react-email/components";
 
-/** Resend replaces this with the recipient's own one-click unsubscribe link. Broadcasts only. */
-export const RESEND_UNSUBSCRIBE_URL = "{{{RESEND_UNSUBSCRIBE_URL}}}";
+/** SES replaces this with the recipient's own unsubscribe link, when the send names a contact list. */
+export const SES_UNSUBSCRIBE_URL = "{{amazonSESUnsubscribeUrl}}";
 
 /** The design's palette (ReleaseEmail.dc.html). Email-safe hex, light only. */
 const C = {
@@ -50,7 +51,7 @@ export interface ReleaseAnnouncementEmailProps {
 	nextNumber: string;
 	/** Where the goals for the next release are, `https://alethialabs.io/releases`. */
 	followUrl: string;
-	/** The unsubscribe link. Defaults to Resend's merge tag. */
+	/** The unsubscribe link. Defaults to SES's placeholder. */
 	unsubscribeUrl?: string;
 }
 
@@ -74,7 +75,7 @@ export function ReleaseAnnouncementEmail({
 	postUrl,
 	nextNumber,
 	followUrl,
-	unsubscribeUrl = RESEND_UNSUBSCRIBE_URL,
+	unsubscribeUrl = SES_UNSUBSCRIBE_URL,
 }: ReleaseAnnouncementEmailProps) {
 	return (
 		<Html lang="en">

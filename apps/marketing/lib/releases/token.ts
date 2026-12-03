@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 // The double-opt-in token in a release-email confirmation link. Stateless, because public subscribers
-// are kept only in Resend: the token itself says which address asked and until when, and an HMAC over
+// are kept only in the SES contact list: the token itself says which address asked and until when, and an HMAC over
 // that says we wrote it. Nothing is stored until the person opens the link.
 //
 //   <payload>.<signature>     both base64url

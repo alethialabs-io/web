@@ -1,11 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Alethia Labs <legal@alethialabs.io>
 // SPDX-License-Identifier: AGPL-3.0-only
 
-// The release email, from a release post's frontmatter to the HTML Resend is given
+// The release email, from a release post's frontmatter to the HTML SES is given
 // (lib/releases/content.ts, lib/releases/release-email.ts, emails/release-announcement.tsx). What must
 // hold: the frontmatter shape the release pages write is read, with the number kept as text; a post is
 // found by its number, not its file name; the email carries the title, at most three highlights, the
-// post's URL and Resend's one-click unsubscribe tag; and it has no per-organization box.
+// post's URL and SES's unsubscribe placeholder; and it has no per-organization box.
 
 import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -14,7 +14,7 @@ import { describe, expect, it } from "vitest";
 import { parseFrontmatter, readRelease, releaseFromSource } from "../lib/releases/content";
 import {
 	nextReleaseNumber,
-	releaseBroadcastName,
+	releaseEmailTag,
 	releaseEmailProps,
 	releaseEmailSubject,
 	releasePostUrl,
@@ -98,9 +98,9 @@ describe("the release post reader", () => {
 describe("the release email", () => {
 	const release = releaseFromSource(POST);
 
-	it("names the subject, the broadcast and the post", () => {
+	it("names the subject, the once-only tag and the post", () => {
 		expect(releaseEmailSubject(release)).toBe("Alethia 0.3 — Deletes that cannot catch you out");
-		expect(releaseBroadcastName("0.3")).toBe("alethia-release-0.3");
+		expect(releaseEmailTag("0.3")).toBe("release-email/0.3");
 		expect(releasePostUrl("0.3")).toBe("https://alethialabs.io/releases/0.3");
 		expect(nextReleaseNumber("0.3")).toBe("0.4");
 		expect(nextReleaseNumber("0.9")).toBe("0.10");
@@ -110,9 +110,9 @@ describe("the release email", () => {
 		expect(releaseEmailProps(release).highlights).toHaveLength(3);
 	});
 
-	it("renders the title, the highlights, the link and Resend's unsubscribe tag", async () => {
+	it("renders the title, the highlights, the link and SES's unsubscribe placeholder", async () => {
 		const email = await renderReleaseEmail(release);
-		expect(email.name).toBe("alethia-release-0.3");
+		expect(email.name).toBe("release-email-0.3");
 		expect(email.subject).toBe("Alethia 0.3 — Deletes that cannot catch you out");
 		expect(email.html).toContain("Deletes that cannot catch you out");
 		expect(email.html).toContain("RELEASE 0.3");
@@ -120,10 +120,10 @@ describe("the release email", () => {
 		expect(email.html).toContain("Runners take only the jobs they can run.");
 		expect(email.html).not.toContain("Status shows what the console actually observed.");
 		expect(email.html).toContain('href="https://alethialabs.io/releases/0.3"');
-		expect(email.html).toContain("{{{RESEND_UNSUBSCRIBE_URL}}}");
+		expect(email.html).toContain("{{amazonSESUnsubscribeUrl}}");
 		expect(email.html).toContain("Next is 0.4");
 		expect(email.html).toContain("Alethia Labs, Sofia, Bulgaria");
-		expect(email.text).toContain("{{{RESEND_UNSUBSCRIBE_URL}}}");
+		expect(email.text).toContain("{{amazonSESUnsubscribeUrl}}");
 		expect(email.text).toContain("Read the release");
 	});
 
