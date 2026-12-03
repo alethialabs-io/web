@@ -18,6 +18,9 @@ import type { NextRelease } from "@/lib/releases/goals";
 export const NEXT_RELEASE = {
 	number: "0.4",
 	title: "the public beta",
+	// Hidden until the founder sets the real goals (ruling 2026-12-03: "the goals we will set once we
+	// have done the rest here and everything is ready and tested"). The six below are drafts.
+	published: false,
 	goals: [
 		{
 			title: "Four clouds, one path",

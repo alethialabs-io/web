@@ -25,6 +25,11 @@ export interface NextRelease {
 	number: string;
 	/** Its name, without the number: "the public beta". */
 	title: string;
+	/**
+	 * Whether the goals are shown on the site. false until the founder sets the real goals for this
+	 * release: while it is false, no page names the next release or counts its goals.
+	 */
+	published: boolean;
 	goals: ReleaseGoal[];
 }
 
