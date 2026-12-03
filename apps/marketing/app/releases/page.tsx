@@ -1,0 +1,114 @@
+// SPDX-FileCopyrightText: 2026 Alethia Labs <legal@alethialabs.io>
+// SPDX-License-Identifier: AGPL-3.0-only
+
+import type { Metadata } from "next";
+import Link from "next/link";
+import { SiteShell } from "@repo/brand/site-shell";
+import { disp, eyebrow, mono, Wrap } from "@repo/brand/site-primitives";
+import { EditorialStatement } from "@/components/landing/editorial";
+import { ComponentChips, GoalBar, GoalList, Numeral, nextReleaseCount } from "@/components/releases/release-parts";
+import { NEXT_RELEASE } from "@/content/releases/next";
+import { getReleases, releaseDate, type Release } from "@/lib/releases";
+
+export const metadata: Metadata = {
+	title: "Releases",
+	description:
+		"Every official Alethia release, and the goals of the next one. A release ships when its goals are met, not on a date; the CLI and the runner keep their own versions.",
+	alternates: { types: { "application/rss+xml": "/releases/feed.xml" } },
+};
+
+/** The goals of the release being worked toward, with the count of those met. */
+function NextReleasePanel() {
+	const next = NEXT_RELEASE;
+	return (
+		<section aria-labelledby="next-release" className="mb-16" style={{ border: "1px solid var(--text-primary)", background: "var(--surface)" }}>
+			<div className="flex flex-wrap items-end justify-between gap-4 px-7 py-6 max-[640px]:px-5" style={{ borderBottom: "1px solid var(--border)" }}>
+				<div className="flex flex-col gap-2">
+					<p style={eyebrow}>Working toward · no date, ships when met</p>
+					<h2
+						id="next-release"
+						className="text-display-sm"
+						style={{ ...disp, fontWeight: 600, letterSpacing: "var(--tracking-display)", margin: 0, color: "var(--text-primary)" }}
+					>
+						Alethia {next.number}: {next.title}
+					</h2>
+				</div>
+				<div className="flex w-full max-w-[320px] min-w-[220px] flex-col gap-2">
+					<GoalBar goals={next.goals} height={8} />
+					<span className="text-ui-sm text-text-secondary" style={mono}>
+						{nextReleaseCount(next)}
+					</span>
+				</div>
+			</div>
+			<GoalList goals={next.goals} />
+		</section>
+	);
+}
+
+/** One release in the list: its numeral, date, title, summary and component versions. */
+function ReleaseRow({ release, latest }: { release: Release; latest: boolean }) {
+	return (
+		<li style={{ borderBottom: "1px solid var(--border)" }}>
+			<Link href={release.permalink} className="group flex flex-wrap gap-x-8 gap-y-4 py-8 no-underline">
+				<span className="w-[180px] max-[640px]:w-auto">
+					<Numeral number={release.number} size="clamp(64px, 9vw, 88px)" muted={!latest} />
+				</span>
+				<span className="flex min-w-0 flex-[1_1_420px] flex-col gap-2.5">
+					<span style={eyebrow}>
+						{releaseDate(release.date)}
+						{latest ? " · Latest" : ""}
+					</span>
+					<span
+						className="text-display-xs text-text-primary group-hover:underline"
+						style={{ ...disp, fontWeight: 600, letterSpacing: "var(--tracking-display)", textUnderlineOffset: 4 }}
+					>
+						<span className="sr-only">Alethia {release.number}: </span>
+						{release.title}
+					</span>
+					<span className="max-w-[62ch] text-text-secondary">{release.summary}</span>
+					<ComponentChips components={release.components} />
+				</span>
+			</Link>
+		</li>
+	);
+}
+
+/**
+ * /releases: what the next release is waiting on, then every official release, newest first.
+ * Served by the marketing zone; the detailed monthly log stays in News.
+ */
+export default function ReleasesPage() {
+	const releases = getReleases();
+	return (
+		<SiteShell>
+			<EditorialStatement
+				lead="Every month has goals."
+				rest="When all of them are met, Alethia gets a new number and a release post. The CLI and the runner keep their own versions, and each release lists exactly which ones it contains."
+			/>
+			<section aria-label="Releases" className="pb-24 max-[640px]:pb-14">
+				<Wrap>
+					<NextReleasePanel />
+					<div className="flex flex-wrap items-baseline justify-between gap-3 pt-3.5 pb-2" style={{ borderTop: "1px solid var(--text-primary)" }}>
+						<h2 className="text-ui-lg" style={{ ...disp, fontWeight: 600, margin: 0, color: "var(--text-primary)" }}>
+							Every release
+						</h2>
+						<span className="text-ui-md text-text-secondary">
+							<a href="/news/changelog" className="text-text-secondary underline-offset-4 hover:text-text-primary hover:underline">
+								Monthly changelog
+							</a>
+							{" · "}
+							<a href="/releases/feed.xml" className="text-text-secondary underline-offset-4 hover:text-text-primary hover:underline">
+								RSS
+							</a>
+						</span>
+					</div>
+					<ol className="m-0 list-none p-0">
+						{releases.map((r, i) => (
+							<ReleaseRow key={r.number} release={r} latest={i === 0} />
+						))}
+					</ol>
+				</Wrap>
+			</section>
+		</SiteShell>
+	);
+}

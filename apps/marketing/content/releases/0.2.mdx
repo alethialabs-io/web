@@ -1,0 +1,51 @@
+---
+number: "0.2"
+title: A kubeconfig in one click, and pages that update by themselves
+date: 2026-10-31
+summary: Short-lived kubeconfigs from any cluster card, projects exported to alethia.yaml, field diffs in every plan, and a look before you destroy.
+highlights:
+  - A read-only kubeconfig for any cluster, valid for one hour
+  - Export an existing project as alethia.yaml
+  - Pages update by themselves, without a refresh
+components:
+  cli: 0.8.0
+  runner: 0.8.0
+covers:
+  - changelog-2026-10
+upgrade: Run `alethia update` to move the CLI to v0.8.0, and update your runners to v0.8.0.
+---
+
+## A kubeconfig in one click
+
+Every cluster card has a button that downloads a read-only kubeconfig, valid for one hour, and
+shows the command for your cloud. In the terminal, `alethia cluster kubeconfig` and
+`alethia cluster token` do the same, and `alethia logout` removes the cached credentials.
+
+## Pages that update by themselves
+
+Jobs, clusters, runners, alerts, environments, settings and support refresh when something
+changes, without reloading the page. Pages also draw with their data on the first paint, instead
+of showing a placeholder first.
+
+## Also in 0.2
+
+<Changes>
+  <Change area="CLI" title="Export a project.">
+    `alethia export` writes an existing project as `alethia.yaml`, so you can start managing it as
+    a file.
+  </Change>
+  <Change area="CLI" title="Plans show a field diff.">
+    `apply` changes the fields you edited on existing components, and add-ons can be set per
+    environment in `alethia.yaml`.
+  </Change>
+  <Change area="Console" title="Look before you destroy.">
+    Deleting something shows everything that goes with it, and you confirm by typing its name.
+  </Change>
+  <Change area="Console" title="Jobs say what they found.">
+    A job's page says what a drift scan or a plan found.
+  </Change>
+  <Change area="CLI" title="Exit codes a script can use.">
+    `alethia plan` exits non-zero when the plan has problems, and `--detailed-exitcode` tells
+    "no changes" from "changes".
+  </Change>
+</Changes>

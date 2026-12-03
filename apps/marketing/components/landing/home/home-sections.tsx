@@ -8,15 +8,20 @@ import { openMarketSummary, RELEASE_STAGE } from "@repo/legal/launch";
 import { releaseStageLine } from "@repo/plan-catalog";
 import { Badge } from "@repo/ui/badge";
 import { NewsCover } from "@repo/brand/cover";
-import { RELEASES_URL, type PostItem, type ReleaseItem } from "@repo/brand/news-feeds";
+import type { PostItem } from "@repo/brand/news-feeds";
+import Link from "next/link";
+import { ActionLink } from "@/components/landing/editorial";
+import { ComponentChips, GoalBar, GRID_BACKDROP, InlineText, Numeral, nextReleaseCount } from "@/components/releases/release-parts";
+import { releaseDate, type Release } from "@/lib/releases";
+import type { NextRelease } from "@/lib/releases/goals";
 
 /**
- * The home page, editorial: one statement, the film, the latest releases, four posts. Nothing
+ * The home page, editorial: one statement, the film, the official releases, four posts. Nothing
  * else — the header carries the actions and the footer carries the rest of the site.
  *
- * Every section here is a server component with no client JavaScript. The feed sections render
- * nothing when their feed is empty (GitHub or News unreachable), so the page degrades to
- * statement + film instead of showing an error.
+ * Every section here is a server component with no client JavaScript. The releases come from this
+ * app's own content; the News section renders nothing when its feed is empty (News unreachable), so
+ * the page degrades to statement + film + releases instead of showing an error.
  */
 
 /** Dates are pinned to UTC so a server render and a client hydration can never disagree. */
@@ -101,51 +106,139 @@ export function Film({ src }: { src?: string }) {
 	);
 }
 
-/** A thin row inside a card: a label and an arrow, the whole row a link. */
-function CardRow({ label, href, external }: { label: string; href: string; external?: boolean }) {
+/** The latest release, as the large card that opens the Releases block. */
+function LatestRelease({ release }: { release: Release }) {
 	return (
-		<a
-			href={href}
-			target={external ? "_blank" : undefined}
-			rel={external ? "noreferrer" : undefined}
-			className="flex items-center justify-between py-3 text-text-secondary transition-colors hover:text-text-primary"
-			style={{ borderTop: "1px solid var(--border-faint)", textDecoration: "none", fontSize: 14 }}
-		>
-			<span>{label}</span>
-			<span aria-hidden="true">→</span>
-		</a>
+		<article className="flex flex-wrap" style={{ border: "1px solid var(--border)", background: "var(--surface)" }}>
+			<Link
+				href={release.permalink}
+				aria-label={`Read Alethia ${release.number}`}
+				className="relative block min-h-[300px] flex-[1_1_420px] overflow-hidden no-underline md:min-h-[380px]"
+				style={{ ...GRID_BACKDROP, borderRight: "1px solid var(--border)" }}
+			>
+				<span className="absolute top-7 left-8" style={{ ...eyebrow, color: "var(--text-secondary)" }}>
+					Alethia
+				</span>
+				<span className="absolute top-7 right-7">
+					<ComponentChips components={release.components} console onSurface vertical />
+				</span>
+				<span className="absolute bottom-1.5 left-6">
+					<Numeral number={release.number} size="clamp(140px, 20vw, 260px)" />
+				</span>
+			</Link>
+			<div className="flex min-w-0 flex-[1_1_420px] flex-col gap-[18px] px-9 py-8 max-[640px]:px-5 max-[640px]:py-6">
+				<p className="flex flex-wrap items-center gap-3" style={eyebrow}>
+					<span style={{ background: "var(--ink)", color: "var(--ink-foreground)", padding: "3px 8px" }}>Latest</span>
+					<span>Alethia {release.number}</span>
+					<span aria-hidden="true">·</span>
+					<span>{releaseDate(release.date)}</span>
+				</p>
+				<h3
+					className="text-display-sm"
+					style={{ ...disp, fontWeight: 600, lineHeight: 1.08, letterSpacing: "var(--tracking-display)", margin: 0, textWrap: "balance" }}
+				>
+					<Link href={release.permalink} className="text-text-primary no-underline hover:underline" style={{ textUnderlineOffset: 4 }}>
+						{release.title}
+					</Link>
+				</h3>
+				<p className="m-0 max-w-[52ch] text-text-secondary" style={{ lineHeight: 1.6 }}>
+					{release.summary}
+				</p>
+				<ol className="m-0 flex list-none flex-col gap-2.5 p-0">
+					{release.highlights.map((line, i) => (
+						<li key={line} className="flex gap-3 text-text-primary">
+							<span className="text-ui-md text-text-tertiary" style={mono}>
+								{String(i + 1).padStart(2, "0")}
+							</span>
+							<span>
+								<InlineText value={line} />
+							</span>
+						</li>
+					))}
+				</ol>
+				<div className="mt-auto pt-2">
+					<ActionLink link={{ label: "Read the release", href: release.permalink }} />
+				</div>
+			</div>
+		</article>
 	);
 }
 
-/** The latest releases, three cards in a row: what shipped, when, and the first change it lists. */
-export function Latest({ releases }: { releases: ReleaseItem[] }) {
-	if (releases.length === 0) return null;
+/** The releases before the latest one, one ruled row each. */
+function EarlierReleases({ releases }: { releases: Release[] }) {
 	return (
-		<section className="pb-20 max-[640px]:pb-12">
-			<Wrap>
-				<div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-					{releases.map((r) => (
-						<article
-							key={r.url}
-							className="flex flex-col"
-							style={{ border: "1px solid var(--border)", background: "var(--surface)", padding: "20px 20px 18px", minWidth: 0 }}
-						>
-							<div className="flex items-center gap-3" style={{ ...eyebrow, fontSize: 10.5 }}>
-								<span style={{ border: "1px solid var(--border-strong)", padding: "2px 7px", color: "var(--text-secondary)" }}>Release</span>
-								<span>{day(r.date)}</span>
-							</div>
-							<h2 style={{ ...disp, fontSize: 22, fontWeight: 600, letterSpacing: "var(--tracking-display)", lineHeight: 1.15, margin: "16px 0 8px", color: "var(--text-primary)" }}>
+		<ol aria-label="Earlier releases" className="m-0 min-w-0 flex-[999_1_560px] list-none p-0" style={{ borderTop: "1px solid var(--border)" }}>
+			{releases.map((r) => (
+				<li key={r.number} style={{ borderBottom: "1px solid var(--border)" }}>
+					<Link href={r.permalink} className="group flex flex-wrap items-baseline gap-x-6 gap-y-2 px-1 py-5 no-underline">
+						<span className="w-16 text-display-xs text-text-primary" style={{ ...disp, fontWeight: 500 }}>
+							{r.number}
+						</span>
+						<span className="flex min-w-0 flex-[1_1_320px] flex-col gap-1">
+							<span
+								className="text-ui-xl text-text-primary group-hover:underline"
+								style={{ ...disp, fontWeight: 600, textUnderlineOffset: 4 }}
+							>
 								{r.title}
-							</h2>
-							<p className="text-text-secondary" style={{ fontSize: 14, lineHeight: 1.55, margin: 0, flex: 1 }}>
-								{r.summary || "Maintenance release."}
-							</p>
-							<div style={{ marginTop: 20 }}>
-								<CardRow label="Release notes" href={r.url} external />
-								<CardRow label="Every release" href={RELEASES_URL} external />
-							</div>
-						</article>
-					))}
+							</span>
+							<span className="text-ui-lg text-text-secondary">{r.summary}</span>
+						</span>
+						<span className="text-ui-sm text-text-tertiary uppercase" style={{ ...mono, letterSpacing: "0.08em" }}>
+							{releaseDate(r.date)} →
+						</span>
+					</Link>
+				</li>
+			))}
+		</ol>
+	);
+}
+
+/** The release being worked toward: its goals as a bar and a count, never a date. */
+function WorkingToward({ next }: { next: NextRelease }) {
+	return (
+		<aside
+			aria-labelledby="home-next-release"
+			className="flex flex-[1_1_320px] flex-col gap-3.5 p-6"
+			style={{ border: "1px solid var(--border)", background: "var(--surface)" }}
+		>
+			<p style={eyebrow}>Working toward</p>
+			<h3 id="home-next-release" className="text-display-xs" style={{ ...disp, fontWeight: 600, margin: 0, color: "var(--text-primary)" }}>
+				Alethia {next.number}: {next.title}
+			</h3>
+			<GoalBar goals={next.goals} height={6} />
+			<p className="m-0 text-ui-md text-text-secondary">
+				{nextReleaseCount(next)}. Released when all {next.goals.length} are met, not on a date.
+			</p>
+			<Link href="/releases" className="text-ui-lg text-text-primary underline-offset-4 hover:underline">
+				See the goals →
+			</Link>
+		</aside>
+	);
+}
+
+/**
+ * The Releases block: the latest official release as a large card, the earlier ones as rows, and
+ * the goals of the next one. It reads the release posts in content/releases, so it never depends
+ * on GitHub being reachable; with no release published it renders nothing.
+ */
+export function Releases({ releases, next }: { releases: Release[]; next: NextRelease }) {
+	const [latest, ...earlier] = releases;
+	if (!latest) return null;
+	return (
+		<section aria-labelledby="home-releases" className="pb-24 max-[640px]:pb-14">
+			<Wrap>
+				<div className="flex flex-wrap items-baseline justify-between gap-4 pt-3.5 pb-7" style={{ borderTop: "1px solid var(--text-primary)" }}>
+					<h2 id="home-releases" className="text-ui-lg" style={{ ...disp, fontWeight: 600, margin: 0, color: "var(--text-primary)" }}>
+						Releases
+					</h2>
+					<Link href="/releases" className="text-ui-lg text-text-secondary no-underline hover:text-text-primary">
+						Every release, and what is next →
+					</Link>
+				</div>
+				<LatestRelease release={latest} />
+				<div className="mt-6 flex flex-wrap gap-6">
+					{earlier.length > 0 && <EarlierReleases releases={earlier} />}
+					<WorkingToward next={next} />
 				</div>
 			</Wrap>
 		</section>
