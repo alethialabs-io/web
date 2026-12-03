@@ -51,6 +51,8 @@ export interface ReleaseAnnouncementEmailProps {
 	nextNumber: string;
 	/** Where the goals for the next release are, `https://alethialabs.io/releases`. */
 	followUrl: string;
+	/** The Privacy Policy, which says why this email is sent and how to stop it. */
+	privacyUrl: string;
 	/** The unsubscribe link. Defaults to SES's placeholder. */
 	unsubscribeUrl?: string;
 }
@@ -75,6 +77,7 @@ export function ReleaseAnnouncementEmail({
 	postUrl,
 	nextNumber,
 	followUrl,
+	privacyUrl,
 	unsubscribeUrl = SES_UNSUBSCRIBE_URL,
 }: ReleaseAnnouncementEmailProps) {
 	return (
@@ -167,7 +170,12 @@ export function ReleaseAnnouncementEmail({
 
 					<Section style={{ padding: "20px 32px", borderTop: `1px solid ${C.border}`, backgroundColor: C.footer }}>
 						<Text style={{ margin: 0, fontSize: "12px", lineHeight: "1.6", color: C.faint }}>
-							You get this because you turned on release emails. One email per release.
+							You get this because you have an Alethia account or subscribed on our Releases page.
+							One email per release. Our{" "}
+							<Link href={privacyUrl} style={{ color: C.muted, textDecoration: "underline" }}>
+								Privacy Policy
+							</Link>{" "}
+							covers release emails since 4 December 2026.
 							<br />
 							<Link href={unsubscribeUrl} style={{ color: C.muted, textDecoration: "underline" }}>
 								Unsubscribe
