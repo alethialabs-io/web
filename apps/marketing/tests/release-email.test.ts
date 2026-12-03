@@ -133,3 +133,15 @@ describe("the release email", () => {
 		expect(email.html).not.toMatch(/runners are on/i);
 	});
 });
+
+// The email workflow reads the same posts the site renders, with its own small frontmatter reader.
+// Every published post must parse there too, or `release-email.yml` fails on the day of a release.
+describe("the real release posts", () => {
+	const dir = path.join(import.meta.dirname, "..", "content", "releases");
+
+	it.each(["0.1", "0.2", "0.3"])("Alethia %s parses with the email reader", async (number) => {
+		const release = await readRelease(number, dir);
+		expect(release.number).toBe(number);
+		expect(release.highlights.length).toBeGreaterThan(0);
+	});
+});

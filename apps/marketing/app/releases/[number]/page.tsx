@@ -8,6 +8,7 @@ import { SiteShell } from "@repo/brand/site-shell";
 import { disp, eyebrow, mono } from "@repo/brand/site-primitives";
 import { ReleaseMdx } from "@/components/releases/release-mdx";
 import { GRID_BACKDROP, InlineText, Numeral } from "@/components/releases/release-parts";
+import { ReleaseSubscribe } from "@/components/releases/release-subscribe";
 import { NEXT_RELEASE } from "@/content/releases/next";
 import {
 	changelogHref,
@@ -215,7 +216,7 @@ function ReleaseGoals({ release }: { release: Release }) {
 /**
  * One release post: the header band, the "In this release" strip, the post body, the link to the
  * monthly changelog it covers and what comes next. The sidebar holds the release's goals when it
- * has them; the release-subscribe box is wired into it separately.
+ * has them, then the box that subscribes a reader to the next release by email.
  */
 export default async function ReleasePage(props: { params: Promise<{ number: string }> }) {
 	const { number } = await props.params;
@@ -231,8 +232,9 @@ export default async function ReleasePage(props: { params: Promise<{ number: str
 					<FullList covers={release.covers} />
 					<Next release={release} />
 				</article>
-				<aside aria-label={`About Alethia ${release.number}`} className="flex flex-[1_1_260px] flex-col gap-6 self-start py-12 empty:hidden">
+				<aside aria-label={`About Alethia ${release.number}`} className="flex flex-[1_1_260px] flex-col gap-6 self-start py-12">
 					<ReleaseGoals release={release} />
+					<ReleaseSubscribe />
 				</aside>
 			</div>
 		</SiteShell>

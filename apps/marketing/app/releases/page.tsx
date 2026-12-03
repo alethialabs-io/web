@@ -7,6 +7,7 @@ import { SiteShell } from "@repo/brand/site-shell";
 import { disp, eyebrow, mono, Wrap } from "@repo/brand/site-primitives";
 import { EditorialStatement } from "@/components/landing/editorial";
 import { ComponentChips, GoalBar, GoalList, Numeral, nextReleaseCount } from "@/components/releases/release-parts";
+import { ReleaseSubscribe } from "@/components/releases/release-subscribe";
 import { NEXT_RELEASE } from "@/content/releases/next";
 import { getReleases, releaseDate, type Release } from "@/lib/releases";
 
@@ -107,6 +108,7 @@ export default function ReleasesPage() {
 							<ReleaseRow key={r.number} release={r} latest={i === 0} />
 						))}
 					</ol>
+					<ReleaseSubscribe style={{ marginTop: 48, maxWidth: 420 }} />
 				</Wrap>
 			</section>
 		</SiteShell>
