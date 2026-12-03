@@ -18,24 +18,28 @@ import {
 	getRelease,
 	getReleases,
 	releaseDate,
+	releaseLabel,
 	type Release,
 } from "@/lib/releases";
 
-/** Only the published releases have a page; any other number is a 404. */
+/**
+ * Only the published releases have a page; any other version is a 404. The old major.minor URLs
+ * (/releases/0.1 … /releases/0.3) are permanent redirects in next.config.ts.
+ */
 export const dynamicParams = false;
 
 /** One page per published release, built at build time. */
 export function generateStaticParams() {
-	return getReleases().map((r) => ({ number: r.number }));
+	return getReleases().map((r) => ({ version: r.version }));
 }
 
 /** The page title is the release's full name; its summary is the description. */
-export async function generateMetadata(props: { params: Promise<{ number: string }> }): Promise<Metadata> {
-	const { number } = await props.params;
-	const release = getRelease(number);
+export async function generateMetadata(props: { params: Promise<{ version: string }> }): Promise<Metadata> {
+	const { version } = await props.params;
+	const release = getRelease(version);
 	if (!release) return {};
 	return {
-		title: `Alethia ${release.number}: ${release.title}`,
+		title: `${releaseLabel(release.version).full}: ${release.title}`,
 		description: release.summary,
 		openGraph: { type: "article", publishedTime: release.date },
 		alternates: { canonical: release.permalink, types: { "application/rss+xml": "/releases/feed.xml" } },
@@ -44,6 +48,7 @@ export async function generateMetadata(props: { params: Promise<{ number: string
 
 /** The header band: back link, the meta line, the title and summary, and the numeral. */
 function PostHeader({ release }: { release: Release }) {
+	const label = releaseLabel(release.version);
 	return (
 		<header style={{ ...GRID_BACKDROP, borderBottom: "1px solid var(--border)" }}>
 			<div className="vx-wrap flex flex-wrap items-end gap-10 pt-14 max-[640px]:pt-10">
@@ -52,7 +57,7 @@ function PostHeader({ release }: { release: Release }) {
 						← All releases
 					</Link>
 					<p className="flex flex-wrap gap-3" style={{ ...eyebrow, color: "var(--text-secondary)" }}>
-						<span>Alethia {release.number}</span>
+						<span>{label.full}</span>
 						<span aria-hidden="true">·</span>
 						<time dateTime={release.date}>{releaseDate(release.date)}</time>
 						{release.goals && (
@@ -68,7 +73,7 @@ function PostHeader({ release }: { release: Release }) {
 						className="text-display-lg text-text-primary"
 						style={{ ...disp, fontWeight: 600, lineHeight: 1, letterSpacing: "-0.035em", margin: 0, maxWidth: "18ch", textWrap: "balance" }}
 					>
-						<span className="sr-only">Alethia {release.number}: </span>
+						<span className="sr-only">{label.full}: </span>
 						{release.title}
 					</h1>
 					<p className="m-0 max-w-[56ch] text-ui-xl text-text-secondary" style={{ lineHeight: 1.55 }}>
@@ -76,7 +81,7 @@ function PostHeader({ release }: { release: Release }) {
 					</p>
 				</div>
 				<div className="flex flex-[1_1_260px] justify-end overflow-hidden max-[640px]:hidden">
-					<Numeral number={release.number} size="clamp(140px, 17vw, 240px)" />
+					<Numeral version={release.version} size="clamp(140px, 17vw, 240px)" />
 				</div>
 			</div>
 		</header>
@@ -163,7 +168,7 @@ function FullList({ covers }: { covers: string[] }) {
 
 /** The foot of the post: the newer release when there is one, otherwise the release being worked toward. */
 function Next({ release }: { release: Release }) {
-	const newer = getNewerRelease(release.number);
+	const newer = getNewerRelease(release.version);
 	// The latest release points at the next one only once its goals are published.
 	if (!newer && !NEXT_RELEASE.published) return null;
 	return (
@@ -171,22 +176,22 @@ function Next({ release }: { release: Release }) {
 			{newer ? (
 				<>
 					<h2 id="next" className="m-0 mb-2 text-display-xs text-text-primary" style={{ ...disp, fontWeight: 600 }}>
-						Next: Alethia {newer.number}, {newer.title}
+						Next: {releaseLabel(newer.version).full}, {newer.title}
 					</h2>
 					<p className="m-0 text-ui-lg text-text-secondary">
 						{newer.summary}{" "}
 						<Link href={newer.permalink} className="text-text-primary underline-offset-4 hover:underline">
-							Read Alethia {newer.number} →
+							Read {releaseLabel(newer.version).full} →
 						</Link>
 					</p>
 				</>
 			) : (
 				<>
 					<h2 id="next" className="m-0 mb-2 text-display-xs text-text-primary" style={{ ...disp, fontWeight: 600 }}>
-						Next: Alethia {NEXT_RELEASE.number}, {NEXT_RELEASE.title}
+						Next: {releaseLabel(NEXT_RELEASE.version).full}, {NEXT_RELEASE.title}
 					</h2>
 					<p className="m-0 text-ui-lg text-text-secondary">
-						It ships when its goals are met, not on a date.{" "}
+						It ships when all {NEXT_RELEASE.goals.length} of its goals are met.{" "}
 						<Link href="/releases" className="text-text-primary underline-offset-4 hover:underline">
 							See the goals and how far along they are →
 						</Link>
@@ -202,7 +207,7 @@ function ReleaseGoals({ release }: { release: Release }) {
 	if (!release.goals) return null;
 	return (
 		<div className="flex flex-col gap-3 p-5" style={{ border: "1px solid var(--border)", background: "var(--surface)" }}>
-			<p style={eyebrow}>Goals for {release.number}</p>
+			<p style={eyebrow}>Goals for {releaseLabel(release.version).short}</p>
 			<ul className="m-0 flex list-none flex-col gap-2 p-0 text-ui-lg text-text-primary">
 				{release.goals.map((g) => (
 					<li key={g}>
@@ -220,9 +225,9 @@ function ReleaseGoals({ release }: { release: Release }) {
  * monthly changelog it covers and what comes next. The sidebar holds the release's goals when it
  * has them, then the box that subscribes a reader to the next release by email.
  */
-export default async function ReleasePage(props: { params: Promise<{ number: string }> }) {
-	const { number } = await props.params;
-	const release = getRelease(number);
+export default async function ReleasePage(props: { params: Promise<{ version: string }> }) {
+	const { version } = await props.params;
+	const release = getRelease(version);
 	if (!release) notFound();
 	return (
 		<SiteShell>
@@ -234,7 +239,7 @@ export default async function ReleasePage(props: { params: Promise<{ number: str
 					<FullList covers={release.covers} />
 					<Next release={release} />
 				</article>
-				<aside aria-label={`About Alethia ${release.number}`} className="flex flex-[1_1_260px] flex-col gap-6 self-start py-12">
+				<aside aria-label={`About ${releaseLabel(release.version).full}`} className="flex flex-[1_1_260px] flex-col gap-6 self-start py-12">
 					<ReleaseGoals release={release} />
 					<ReleaseSubscribe />
 				</aside>

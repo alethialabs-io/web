@@ -1,0 +1,42 @@
+{
+  "snapshotAt": "2026-12-03T10:43:10Z",
+  "source": "https://raw.githubusercontent.com/alethialabs-io/alethialabs/main/PROGRAMME.md",
+  "goals": [
+    {
+      "id": "B1",
+      "state": "met"
+    },
+    {
+      "id": "B2",
+      "state": "not-met"
+    },
+    {
+      "id": "B3",
+      "state": "not-met"
+    },
+    {
+      "id": "B4",
+      "state": "not-met"
+    },
+    {
+      "id": "B5",
+      "state": "not-met"
+    },
+    {
+      "id": "B6",
+      "state": "not-measured"
+    },
+    {
+      "id": "B7",
+      "state": "met"
+    },
+    {
+      "id": "B8",
+      "state": "not-met"
+    },
+    {
+      "id": "B9",
+      "state": "not-measured"
+    }
+  ]
+}

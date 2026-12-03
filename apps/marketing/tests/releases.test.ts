@@ -5,65 +5,211 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { NEXT_RELEASE } from "../content/releases/next";
+import { BETA_GOAL_COPY } from "../content/releases/beta-goals-copy";
+import betaGoalsJson from "../content/releases/beta-goals.json";
 import { changelogHref, changelogMonth, componentChips, getNewerRelease, getRelease, getReleases } from "../lib/releases";
+import { BETA_IDS, parseBetaPredicates, readBetaGoalsFile } from "../lib/releases/beta-goals";
 import { releasesRss } from "../lib/releases/feed";
-import { countGoals, goalCountLabel, type ReleaseGoal } from "../lib/releases/goals";
-import { compareReleaseNumbers, newerRelease, newestFirst, parseReleaseNumber } from "../lib/releases/order";
+import { countGoals, goalCountLabel, GOAL_STATE_LABELS, type GoalState } from "../lib/releases/goals";
+import { LEGACY_RELEASE_VERSIONS, legacyReleaseRedirects } from "../lib/releases/legacy";
+import { newerRelease, newestFirst } from "../lib/releases/order";
 import { inlineRuns, plainText } from "../lib/releases/text";
+import { compareVersions, isReleaseVersion, numeralScale, parseSemVer, releaseLabel } from "../lib/releases/version";
 
-describe("release numbers", () => {
-	it("parse as major.minor and nothing else", () => {
-		expect(parseReleaseNumber("0.3")).toEqual([0, 3]);
-		expect(parseReleaseNumber("12.04")).toEqual([12, 4]);
-		for (const bad of ["0", "0.3.1", "v0.3", " 0.3", "0.x"]) {
-			expect(() => parseReleaseNumber(bad)).toThrow();
+describe("release versions", () => {
+	it("parse as strict SemVer and nothing else", () => {
+		expect(parseSemVer("1.0.0-alpha.3")).toEqual({ major: 1, minor: 0, patch: 0, prerelease: ["alpha", 3] });
+		expect(parseSemVer("1.0.0")).toEqual({ major: 1, minor: 0, patch: 0, prerelease: [] });
+		for (const bad of ["0.3", "1.0", "v1.0.0", " 1.0.0", "01.0.0", "1.0.0-", "1.0.0-alpha..1", "1.0.0-01"]) {
+			expect(() => parseSemVer(bad), bad).toThrow();
 		}
 	});
 
-	it("compare as two integers, not as text or a decimal", () => {
-		expect(compareReleaseNumbers("0.10", "0.9")).toBeGreaterThan(0);
-		expect(compareReleaseNumbers("1.0", "0.12")).toBeGreaterThan(0);
-		expect(compareReleaseNumbers("0.2", "0.3")).toBeLessThan(0);
-		expect(compareReleaseNumbers("0.3", "0.3")).toBe(0);
+	it("order by SemVer precedence: alpha.10 after alpha.9, every pre-release before 1.0.0", () => {
+		const shuffled = ["1.0.0", "1.0.0-alpha.10", "1.0.0-rc.1", "1.0.0-alpha.9", "1.0.0-beta.1", "1.0.0-alpha.1", "1.0.0-beta.10", "1.0.0-beta.2", "0.9.0", "1.0.1"];
+		expect([...shuffled].sort(compareVersions)).toEqual([
+			"0.9.0",
+			"1.0.0-alpha.1",
+			"1.0.0-alpha.9",
+			"1.0.0-alpha.10",
+			"1.0.0-beta.1",
+			"1.0.0-beta.2",
+			"1.0.0-beta.10",
+			"1.0.0-rc.1",
+			"1.0.0",
+			"1.0.1",
+		]);
+		expect(compareVersions("1.0.0-alpha.3", "1.0.0-alpha.3")).toBe(0);
+		// SemVer §11.4: a shorter identifier list is older, numbers sort before text, build metadata is ignored.
+		expect(compareVersions("1.0.0-alpha", "1.0.0-alpha.1")).toBeLessThan(0);
+		expect(compareVersions("1.0.0-alpha.1", "1.0.0-alpha.beta")).toBeLessThan(0);
+		expect(compareVersions("1.0.0+build.1", "1.0.0+build.2")).toBe(0);
+	});
+
+	it("accept only the shapes a release takes", () => {
+		for (const ok of ["1.0.0-alpha.1", "1.0.0-beta.12", "1.0.0-rc.1", "1.0.0", "1.0.1", "2.0.0-alpha.1"]) expect(isReleaseVersion(ok), ok).toBe(true);
+		for (const bad of ["0.3", "1.0.0-ea.1", "1.0.0-alpha", "1.0.0-alpha.0", "1.0.0-alpha.1.2", "1.0.0+sha", "1.0.0-beta.x"]) {
+			expect(isReleaseVersion(bad), bad).toBe(false);
+		}
 	});
 
 	it("order newest first without changing the input", () => {
-		const input = [{ number: "0.9" }, { number: "0.10" }, { number: "0.1" }];
-		expect(newestFirst(input).map((r) => r.number)).toEqual(["0.10", "0.9", "0.1"]);
-		expect(input.map((r) => r.number)).toEqual(["0.9", "0.10", "0.1"]);
+		const input = [{ version: "1.0.0-alpha.9" }, { version: "1.0.0-alpha.10" }, { version: "1.0.0-alpha.1" }];
+		expect(newestFirst(input).map((r) => r.version)).toEqual(["1.0.0-alpha.10", "1.0.0-alpha.9", "1.0.0-alpha.1"]);
+		expect(input.map((r) => r.version)).toEqual(["1.0.0-alpha.9", "1.0.0-alpha.10", "1.0.0-alpha.1"]);
 	});
 
 	it("find the release right after a given one, and none after the newest", () => {
-		const list = [{ number: "0.1" }, { number: "0.3" }, { number: "0.2" }];
-		expect(newerRelease(list, "0.1")?.number).toBe("0.2");
-		expect(newerRelease(list, "0.2")?.number).toBe("0.3");
-		expect(newerRelease(list, "0.3")).toBeUndefined();
+		const list = [{ version: "1.0.0-alpha.1" }, { version: "1.0.0-beta.1" }, { version: "1.0.0-alpha.2" }];
+		expect(newerRelease(list, "1.0.0-alpha.1")?.version).toBe("1.0.0-alpha.2");
+		expect(newerRelease(list, "1.0.0-alpha.2")?.version).toBe("1.0.0-beta.1");
+		expect(newerRelease(list, "1.0.0-beta.1")).toBeUndefined();
+	});
+});
+
+describe("release labels", () => {
+	it("show alpha as Early Access, in one full and one short form", () => {
+		expect(releaseLabel("1.0.0-alpha.3")).toEqual({ full: "Alethia 1.0 Early Access 3", short: "EA 3", stage: "Early Access" });
+		expect(releaseLabel("1.0.0-beta.1")).toEqual({ full: "Alethia 1.0 Beta 1", short: "Beta 1", stage: "Beta" });
+		expect(releaseLabel("1.0.0-beta.12")).toEqual({ full: "Alethia 1.0 Beta 12", short: "Beta 12", stage: "Beta" });
+		expect(releaseLabel("1.0.0-rc.2")).toEqual({ full: "Alethia 1.0 Release Candidate 2", short: "RC 2", stage: "Release Candidate" });
+		expect(releaseLabel("1.0.0")).toEqual({ full: "Alethia 1.0", short: "1.0", stage: "Release" });
+		expect(releaseLabel("1.0.1")).toEqual({ full: "Alethia 1.0.1", short: "1.0.1", stage: "Release" });
+	});
+
+	it("carry the line in the short form for any line but 1.0, so two lines never share a label", () => {
+		expect(releaseLabel("2.0.0-alpha.1").short).toBe("2.0 EA 1");
+	});
+
+	it("refuse a version a release may not take", () => {
+		expect(() => releaseLabel("0.3")).toThrow(/not a release version/);
+		expect(() => releaseLabel("1.0.0-ea.1")).toThrow(/not a release version/);
+	});
+
+	it("draw a longer short form smaller, never larger", () => {
+		expect(numeralScale(3)).toBe(1);
+		expect(numeralScale("Beta 1".length)).toBeLessThan(numeralScale("EA 3".length));
+		expect(numeralScale(0)).toBe(1);
 	});
 });
 
 describe("goal counting", () => {
-	const goal = (state: ReleaseGoal["state"]): ReleaseGoal => ({ title: state, detail: "", state });
+	const goal = (state: GoalState) => ({ state });
 
-	it("counts only goals marked met; in progress is not met", () => {
-		expect(countGoals([goal("met"), goal("in-progress"), goal("not-started"), goal("met")])).toEqual({ met: 2, total: 4 });
+	it("counts only goals that are met; not measured is not met", () => {
+		expect(countGoals([goal("met"), goal("not-met"), goal("not-measured"), goal("met")])).toEqual({ met: 2, total: 4 });
 		expect(countGoals([])).toEqual({ met: 0, total: 0 });
+		expect(GOAL_STATE_LABELS["not-measured"]).toBe(GOAL_STATE_LABELS["not-met"]);
 	});
 
 	it("labels the count in words", () => {
-		expect(goalCountLabel({ met: 3, total: 6 })).toBe("3 of 6 goals met");
+		expect(goalCountLabel({ met: 2, total: 9 })).toBe("2 of 9 goals met");
 		expect(goalCountLabel({ met: 0, total: 1 })).toBe("0 of 1 goal met");
 	});
+});
 
-	it("the next release's goals are the six drafted ones, each with a known state", () => {
-		expect(NEXT_RELEASE.number).toBe("0.4");
-		// The drafts stay off the site until the real goals are set (ruling 2026-12-03).
-		expect(NEXT_RELEASE.published).toBe(false);
-		expect(NEXT_RELEASE.goals).toHaveLength(6);
-		for (const g of NEXT_RELEASE.goals) {
-			expect(["met", "in-progress", "not-started"]).toContain(g.state);
-			expect(g.title.length).toBeGreaterThan(0);
-			expect(g.detail.length).toBeGreaterThan(0);
+/** A beta section shaped as the public repo's PROGRAMME.md writes it, with the per-cloud table after it. */
+const PROGRAMME = `# Programme
+
+## Something before
+
+| # | predicate | state |
+|---|---|:---:|
+| B1 | not this table | ❌ not met |
+
+## Beta predicates — B1 to B9
+
+**2 of 9 beta predicates are met.** 5 not met · 2 not measured. Evaluated on this tree at the snapshot instant **2026-12-03T10:43:10Z**, over the 4 scored clouds.
+
+| # | predicate | state |
+|---|---|:---:|
+| B1 | Exactly four clouds are offered | ✅ met |
+| B2 | Golden path observed on production | ❌ not met |
+| B3 | Same path from the CLI and through an outside agent | ❌ not met |
+| B4 | A full-bar real-apply proof | ❌ not met |
+| B5 | Paid plans are open, with live evidence | ❌ not met |
+| B6 | Legal set published at sealed versions, including beta terms | ? not measured |
+| B7 | Operations: backup, restore drill, public hosts | ✅ met |
+| B8 | Editions meet their own predicates | ❌ not met |
+| B9 | Nothing left standing; nightly green | ? not measured |
+
+| cloud | B2 | B3 | B4 | B9 |
+|---|:---:|:---:|:---:|:---:|
+| **aws** | ✅ met | ❌ not met | ❌ not met | ? not measured |
+
+## After
+`;
+
+describe("the beta predicates", () => {
+	it("are read from the beta section's table and snapshot line only", () => {
+		const { snapshotAt, goals } = parseBetaPredicates(PROGRAMME);
+		expect(snapshotAt).toBe("2026-12-03T10:43:10Z");
+		expect(goals).toEqual([
+			{ id: "B1", state: "met" },
+			{ id: "B2", state: "not-met" },
+			{ id: "B3", state: "not-met" },
+			{ id: "B4", state: "not-met" },
+			{ id: "B5", state: "not-met" },
+			{ id: "B6", state: "not-measured" },
+			{ id: "B7", state: "met" },
+			{ id: "B8", state: "not-met" },
+			{ id: "B9", state: "not-measured" },
+		]);
+	});
+
+	it("refuse anything unexpected instead of guessing", () => {
+		expect(() => parseBetaPredicates(PROGRAMME.replace("## Beta predicates — B1 to B9", "## Beta"))).toThrow(/section/);
+		expect(() => parseBetaPredicates(PROGRAMME.replace(/Evaluated on this tree[^*]*\*\*[^*]*\*\*/, "Evaluated."))).toThrow(/snapshot/);
+		expect(() => parseBetaPredicates(PROGRAMME.replace("**2026-12-03T10:43:10Z**", "**2026-13-03T10:43:10Z**"))).toThrow(/real UTC instant/);
+		expect(() => parseBetaPredicates(PROGRAMME.replace(/\| B9 \|[^\n]*\n/, ""))).toThrow(/9 predicate rows, found 8/);
+		expect(() => parseBetaPredicates(PROGRAMME.replace("| B4 |", "| B10 |"))).toThrow(/expected B4/);
+		expect(() => parseBetaPredicates(PROGRAMME.replace("| B7 | Operations: backup, restore drill, public hosts | ✅ met |", "| B7 | Operations | 🟡 partly |"))).toThrow(/B7: state/);
+		expect(() => parseBetaPredicates(PROGRAMME.replace("| # | predicate | state |\n|---|---|:---:|\n| B1 | Exactly", "| # | predicate |\n|---|---|\n| B1 | Exactly"))).toThrow(/table/);
+	});
+
+	it("the committed beta-goals.json is valid, B1..B9 in order", () => {
+		const file = readBetaGoalsFile(betaGoalsJson);
+		expect(file.goals.map((g) => g.id)).toEqual([...BETA_IDS]);
+		expect(() => readBetaGoalsFile({ ...file, goals: file.goals.slice(1) })).toThrow(/goals/);
+		expect(() => readBetaGoalsFile({ ...file, snapshotAt: "yesterday" })).toThrow(/snapshotAt/);
+		expect(() => readBetaGoalsFile({ ...file, goals: file.goals.map((g) => ({ ...g, state: "in-progress" })) })).toThrow(/unknown state/);
+	});
+
+	it("each have plain-English copy, which is not the predicate text", () => {
+		for (const id of BETA_IDS) {
+			expect(BETA_GOAL_COPY[id].title.length, id).toBeGreaterThan(0);
+			expect(BETA_GOAL_COPY[id].detail.length, id).toBeGreaterThan(0);
 		}
+		expect(BETA_GOAL_COPY.B1.title).toBe("Four clouds");
+	});
+});
+
+describe("the next release", () => {
+	it("is Alethia 1.0 Beta 1, published, with B1–B9 as its goals and their states from the JSON", () => {
+		expect(NEXT_RELEASE.version).toBe("1.0.0-beta.1");
+		expect(releaseLabel(NEXT_RELEASE.version).full).toBe("Alethia 1.0 Beta 1");
+		expect(NEXT_RELEASE.title).toBe("the public beta");
+		expect(NEXT_RELEASE.published).toBe(true);
+		const file = readBetaGoalsFile(betaGoalsJson);
+		expect(NEXT_RELEASE.goals.map((g) => [g.id, g.state])).toEqual(file.goals.map((g) => [g.id, g.state]));
+		expect(NEXT_RELEASE.goals.map((g) => g.title)).toEqual(BETA_IDS.map((id) => BETA_GOAL_COPY[id].title));
+		expect(NEXT_RELEASE.checkedAt).toBe(file.snapshotAt);
+		expect(NEXT_RELEASE.evidenceUrl).toMatch(/^https:\/\/github\.com\/alethialabs-io\/alethialabs\/blob\/main\/PROGRAMME\.md#beta-predicates/);
+	});
+
+	it("names no date: a check date is not a launch date", () => {
+		expect(JSON.stringify({ ...NEXT_RELEASE, checkedAt: "" })).not.toMatch(/\b20\d\d\b|January|December/);
+	});
+});
+
+describe("the old release URLs", () => {
+	it("redirect permanently to their SemVer versions", () => {
+		expect(LEGACY_RELEASE_VERSIONS).toEqual({ "0.1": "1.0.0-alpha.1", "0.2": "1.0.0-alpha.2", "0.3": "1.0.0-alpha.3" });
+		expect(legacyReleaseRedirects()).toContainEqual({ source: "/releases/0.3", destination: "/releases/1.0.0-alpha.3", permanent: true });
+	});
+
+	it("point at releases that exist", () => {
+		for (const version of Object.values(LEGACY_RELEASE_VERSIONS)) expect(getRelease(version), version).toBeDefined();
 	});
 });
 
@@ -90,44 +236,49 @@ describe("the feed", () => {
 	it("escapes text, links each release and lists them in the order given", () => {
 		const xml = releasesRss(
 			[
-				{ number: "0.2", title: "Plans & <diffs>", date: "2026-10-31T00:00:00.000Z", summary: "Run `x`.", permalink: "/releases/0.2" },
-				{ number: "0.1", title: "First", date: "2026-09-30T00:00:00.000Z", summary: "One.", permalink: "/releases/0.1" },
+				{ version: "1.0.0-alpha.2", title: "Plans & <diffs>", date: "2026-10-31T00:00:00.000Z", summary: "Run `x`.", permalink: "/releases/1.0.0-alpha.2" },
+				{ version: "1.0.0-alpha.1", title: "First", date: "2026-09-30T00:00:00.000Z", summary: "One.", permalink: "/releases/1.0.0-alpha.1" },
 			],
 			"https://example.test/",
 		);
-		expect(xml).toContain("<title>Alethia 0.2: Plans &amp; &lt;diffs&gt;</title>");
-		expect(xml).toContain("<link>https://example.test/releases/0.2</link>");
+		expect(xml).toContain("<title>Alethia 1.0 Early Access 2: Plans &amp; &lt;diffs&gt;</title>");
+		expect(xml).toContain("<link>https://example.test/releases/1.0.0-alpha.2</link>");
 		expect(xml).toContain("<description>Run x.</description>");
 		expect(xml).toContain("<lastBuildDate>Sat, 31 Oct 2026 00:00:00 GMT</lastBuildDate>");
-		expect(xml.indexOf("Alethia 0.2")).toBeLessThan(xml.indexOf("Alethia 0.1"));
+		expect(xml.indexOf("Early Access 2")).toBeLessThan(xml.indexOf("Early Access 1"));
 	});
 });
 
 /**
  * The release posts in content/releases, as velite parsed them. velite validates the frontmatter
- * against velite.config.ts at build time; these check what a schema cannot: the numbers are unique
+ * against velite.config.ts at build time; these check what a schema cannot: the versions are unique
  * and dated in order, each post covers News changelog posts that exist, and the backfilled
  * component versions are the ones recorded on GitHub.
  */
 describe("the release posts", () => {
 	const releases = getReleases();
 
-	it("are the three backfilled releases, newest first", () => {
-		expect(releases.map((r) => r.number)).toEqual(["0.3", "0.2", "0.1"]);
-		expect(releases.map((r) => r.permalink)).toEqual(["/releases/0.3", "/releases/0.2", "/releases/0.1"]);
+	it("are the three Early Access releases, newest first", () => {
+		expect(releases.map((r) => r.version)).toEqual(["1.0.0-alpha.3", "1.0.0-alpha.2", "1.0.0-alpha.1"]);
+		expect(releases.map((r) => r.permalink)).toEqual(["/releases/1.0.0-alpha.3", "/releases/1.0.0-alpha.2", "/releases/1.0.0-alpha.1"]);
+		expect(releases.map((r) => releaseLabel(r.version).short)).toEqual(["EA 3", "EA 2", "EA 1"]);
 	});
 
-	it("are dated in the same order as their numbers", () => {
+	it("are each in a file named for their version", () => {
+		for (const r of releases) expect(r.path, r.version).toMatch(new RegExp(`${r.version.replace(/\./g, "\\.")}(\\.mdx)?$`));
+	});
+
+	it("are dated in the same order as their versions", () => {
 		const dates = releases.map((r) => Date.parse(r.date));
 		expect([...dates].sort((a, b) => b - a)).toEqual(dates);
 		expect(releases.map((r) => r.date.slice(0, 10))).toEqual(["2026-11-30", "2026-10-31", "2026-09-30"]);
 	});
 
 	it("name the CLI and runner versions that were current on their date", () => {
-		expect(Object.fromEntries(releases.map((r) => [r.number, r.components]))).toEqual({
-			"0.3": { cli: "0.15.0", runner: "0.15.0" },
-			"0.2": { cli: "0.8.0", runner: "0.8.0" },
-			"0.1": { cli: "0.7.0", runner: "0.7.0" },
+		expect(Object.fromEntries(releases.map((r) => [r.version, r.components]))).toEqual({
+			"1.0.0-alpha.3": { cli: "0.15.0", runner: "0.15.0" },
+			"1.0.0-alpha.2": { cli: "0.8.0", runner: "0.8.0" },
+			"1.0.0-alpha.1": { cli: "0.7.0", runner: "0.7.0" },
 		});
 		expect(componentChips({ cli: "0.15.0", runner: "v0.15.0" }).map((c) => `${c.name} ${c.version}`)).toEqual([
 			"CLI v0.15.0",
@@ -147,25 +298,25 @@ describe("the release posts", () => {
 
 	it("cover News changelog posts that exist", () => {
 		const blogPosts = join(import.meta.dirname, "../../blog/content/posts");
-		expect(releases.find((r) => r.number === "0.1")?.covers).toEqual(["changelog-2026-08", "changelog-2026-09"]);
+		expect(releases.find((r) => r.version === "1.0.0-alpha.1")?.covers).toEqual(["changelog-2026-08", "changelog-2026-09"]);
 		for (const r of releases) {
 			for (const slug of r.covers) {
-				expect(existsSync(join(blogPosts, `${slug}.mdx`)), `${r.number} covers ${slug}`).toBe(true);
+				expect(existsSync(join(blogPosts, `${slug}.mdx`)), `${r.version} covers ${slug}`).toBe(true);
 				expect(changelogHref(slug)).toBe(`/news/${slug}`);
 			}
 		}
 		expect(changelogMonth("changelog-2026-11")).toBe("November 2026");
 	});
 
-	it("are found by number, and each links to the next newer one", () => {
-		expect(getRelease("0.2")?.title).toBe("A kubeconfig in one click, and pages that update by themselves");
-		expect(getRelease("0.9")).toBeUndefined();
-		expect(getNewerRelease("0.1")?.number).toBe("0.2");
-		expect(getNewerRelease("0.3")).toBeUndefined();
+	it("are found by version, and each links to the next newer one", () => {
+		expect(getRelease("1.0.0-alpha.2")?.title).toBe("A kubeconfig in one click, and pages that update by themselves");
+		expect(getRelease("0.2")).toBeUndefined();
+		expect(getNewerRelease("1.0.0-alpha.1")?.version).toBe("1.0.0-alpha.2");
+		expect(getNewerRelease("1.0.0-alpha.3")).toBeUndefined();
 	});
 
-	it("number the next release after the newest one", () => {
-		expect(compareReleaseNumbers(NEXT_RELEASE.number, releases[0].number)).toBeGreaterThan(0);
+	it("version the next release after the newest one", () => {
+		expect(compareVersions(NEXT_RELEASE.version, releases[0].version)).toBeGreaterThan(0);
 	});
 
 	it("use only the MDX components the post renderer provides", () => {

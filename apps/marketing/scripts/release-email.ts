@@ -4,13 +4,13 @@
 // Renders one release's email and sends it through Amazon SES. Run by
 // .github/workflows/release-email.yml, from apps/marketing:
 //
-//   tsx scripts/release-email.ts --number 0.3 --render-only --out rendered
-//   tsx scripts/release-email.ts --number 0.3 --mode review --review-to "a@alethialabs.io"
-//   tsx scripts/release-email.ts --number 0.3 --mode send --max-recipients 500
+//   tsx scripts/release-email.ts --version 1.0.0-beta.1 --render-only --out rendered
+//   tsx scripts/release-email.ts --version 1.0.0-beta.1 --mode review --review-to "a@alethialabs.io"
+//   tsx scripts/release-email.ts --version 1.0.0-beta.1 --mode send --max-recipients 500
 //
 // review  sends to at most three @alethialabs.io addresses, marked [Review]. It never reads the list.
 // send    lists the contacts opted in to `releases`, refuses more than --max-recipients, claims the git
-//         tag release-email/<number> (a second send of the same release is refused), and sends, two
+//         tag release-email/<version> (a second send of the same release is refused), and sends, two
 //         per second at most, stopping at the first SES error that is not about one recipient.
 //
 // Reads ALETHIA_SES_REGION, ALETHIA_SES_ACCESS_KEY_ID, ALETHIA_SES_SECRET_ACCESS_KEY,
@@ -21,6 +21,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { z } from "zod";
+import { NEXT_RELEASE } from "../content/releases/next";
 import { readRelease, RELEASES_CONTENT_DIR } from "../lib/releases/content";
 import { renderReleaseEmail } from "../lib/releases/release-email";
 import {
@@ -56,7 +57,7 @@ function firstIssue(error: z.ZodError): string {
 async function main(): Promise<void> {
 	const { values } = parseArgs({
 		options: {
-			number: { type: "string" },
+			version: { type: "string" },
 			mode: { type: "string", default: "review" },
 			"review-to": { type: "string", default: "" },
 			"max-recipients": { type: "string", default: String(DEFAULT_MAX_RECIPIENTS) },
@@ -65,13 +66,13 @@ async function main(): Promise<void> {
 		},
 		strict: true,
 	});
-	if (!values.number) throw new Error("--number is required, e.g. --number 0.3");
+	if (!values.version) throw new Error("--version is required, e.g. --version 1.0.0-beta.1");
 	const mode = z.enum(["review", "send"]).safeParse(values.mode);
 	if (!mode.success) throw new Error("--mode is review or send");
 
-	const release = await readRelease(values.number, path.resolve(process.cwd(), RELEASES_CONTENT_DIR));
-	const email = await renderReleaseEmail(release);
-	console.log(`release ${release.number}: "${email.subject}"`);
+	const release = await readRelease(values.version, path.resolve(process.cwd(), RELEASES_CONTENT_DIR));
+	const email = await renderReleaseEmail(release, undefined, NEXT_RELEASE.version);
+	console.log(`release ${release.version}: "${email.subject}"`);
 
 	if (values.out) {
 		const dir = path.resolve(process.cwd(), values.out);
@@ -123,7 +124,7 @@ async function main(): Promise<void> {
 	}
 	if (!github || !github.success) throw new Error("GitHub settings are missing");
 	const tag = await claimReleaseTag({
-		number: release.number,
+		version: release.version,
 		repository: github.data.GITHUB_REPOSITORY,
 		sha: github.data.GITHUB_SHA,
 		token: github.data.GITHUB_TOKEN,

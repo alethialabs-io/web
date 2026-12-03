@@ -3,6 +3,7 @@
 
 import path from "node:path";
 import type { NextConfig } from "next";
+import { legacyReleaseRedirects } from "./lib/releases/legacy";
 
 const nextConfig: NextConfig = {
 	output: "standalone",
@@ -27,6 +28,11 @@ const nextConfig: NextConfig = {
 				],
 			},
 		];
+	},
+	// The releases were re-versioned to SemVer pre-releases (ruling 2026-12-03): /releases/0.3 is now
+	// /releases/1.0.0-alpha.3. Permanent (308), because the first release email links the old URL.
+	async redirects() {
+		return legacyReleaseRedirects();
 	},
 	// Monorepo: trace workspace files from the repo root so the standalone
 	// bundle is self-contained inside Docker.

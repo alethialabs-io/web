@@ -1,6 +1,6 @@
 name: Release email
 
-# Emails one official Alethia release ("Alethia 0.3 — <title>") through Amazon SES. A PERSON runs this
+# Emails one official Alethia release ("Alethia 1.0 Beta 1 — <title>") through Amazon SES. A PERSON runs this
 # when a release ships; nothing sends on a schedule.
 #
 #   1. mode=review (the default): renders the email from the release post's frontmatter
@@ -8,7 +8,7 @@ name: Release email
 #      addresses in review_to, marked [Review]. The list is not read. The rendered HTML and text are
 #      also this run's artifact.
 #   2. mode=send: lists the contacts opted in to the `releases` topic of the SES contact list, refuses
-#      more than max_recipients, creates the tag release-email/<number> in this repository, and sends.
+#      more than max_recipients, creates the tag release-email/<version> in this repository, and sends.
 #
 # THE SES ACCOUNT'S PRODUCTION ACCESS COMES FIRST (apps/marketing/lib/releases/send.ts):
 #   - at most 2 messages per second (the account allows 14);
@@ -19,9 +19,11 @@ name: Release email
 #     and the one-click List-Unsubscribe header;
 #   - the log holds counts, never addresses.
 #
-# ONCE ONLY: the tag release-email/<number> is created through the GitHub API BEFORE the first send.
+# ONCE ONLY: the tag release-email/<version> is created through the GitHub API BEFORE the first send.
 # Creating a ref is atomic, and an existing tag refuses the run. A run that stopped half-way also
 # blocks a re-run; deleting the tag is a person's deliberate decision to send to the list again.
+# Early Access 3 was sent as release-email/0.3, before the SemVer re-versioning; release-email/1.0.0-alpha.3
+# exists as its alias, so it is refused under its new version too.
 #
 # Keyless, like deploy.yml: the SES sender settings (ALETHIA_SES_*) are read from alethia/prod/env
 # through GitHub OIDC and the read-only alethia-deploy-reader role, masked, and passed only to the
@@ -30,8 +32,8 @@ name: Release email
 on:
   workflow_dispatch:
     inputs:
-      number:
-        description: "Release number, as in the post's frontmatter (e.g. 0.3)"
+      version:
+        description: "Release version, as in the post's frontmatter (e.g. 1.0.0-beta.1)"
         required: true
         type: string
       mode:
@@ -60,15 +62,15 @@ permissions:
 
 jobs:
   email:
-    name: Release ${{ inputs.number }} (${{ inputs.mode }})
+    name: Release ${{ inputs.version }} (${{ inputs.mode }})
     runs-on: ubuntu-latest
     environment: production
     permissions:
-      # write: ONLY to create the tag release-email/<number> (the once-only guard).
+      # write: ONLY to create the tag release-email/<version> (the once-only guard).
       contents: write
       id-token: write
     env:
-      NUMBER: ${{ inputs.number }}
+      VERSION: ${{ inputs.version }}
       MODE: ${{ inputs.mode }}
       REVIEW_TO: ${{ inputs.review_to }}
       MAX_RECIPIENTS: ${{ inputs.max_recipients }}
@@ -77,7 +79,7 @@ jobs:
     steps:
       - name: The inputs are what they claim
         run: |
-          [[ "$NUMBER" =~ ^[0-9]+\.[0-9]+$ ]] || { echo "::error::'$NUMBER' is not a release number like 0.3"; exit 1; }
+          [[ "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-(alpha|beta|rc)\.[1-9][0-9]*)?$ ]] || { echo "::error::'$VERSION' is not a release version like 1.0.0-beta.1"; exit 1; }
           [[ "$MAX_RECIPIENTS" =~ ^[0-9]+$ ]] || { echo "::error::max_recipients must be a whole number"; exit 1; }
       - uses: actions/checkout@v7
         with:
@@ -92,10 +94,10 @@ jobs:
       # Before any credential exists: a post that does not parse fails here, with nothing to leak.
       - name: Render the email
         working-directory: apps/marketing
-        run: pnpm dlx tsx@4.23.15 scripts/release-email.ts --number "$NUMBER" --render-only --out rendered
+        run: pnpm dlx tsx@4.23.15 scripts/release-email.ts --version "$VERSION" --render-only --out rendered
       - uses: actions/upload-artifact@v7
         with:
-          name: release-email-${{ inputs.number }}
+          name: release-email-${{ inputs.version }}
           path: apps/marketing/rendered/
           if-no-files-found: error
 
@@ -128,4 +130,4 @@ jobs:
           unset json value list configset
           # The vault reader's AWS session is not needed past this point; SES uses the sender key.
           unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
-          pnpm dlx tsx@4.23.15 scripts/release-email.ts --number "$NUMBER" --mode "$MODE" --review-to "$REVIEW_TO" --max-recipients "$MAX_RECIPIENTS"
+          pnpm dlx tsx@4.23.15 scripts/release-email.ts --version "$VERSION" --mode "$MODE" --review-to "$REVIEW_TO" --max-recipients "$MAX_RECIPIENTS"

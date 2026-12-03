@@ -6,10 +6,10 @@ import Link from "next/link";
 import { SiteShell } from "@repo/brand/site-shell";
 import { disp, eyebrow, mono, Wrap } from "@repo/brand/site-primitives";
 import { EditorialStatement } from "@/components/landing/editorial";
-import { ComponentChips, GoalBar, GoalList, Numeral, nextReleaseCount } from "@/components/releases/release-parts";
+import { ComponentChips, GoalBar, GoalList, lastChecked, Numeral, nextReleaseCount } from "@/components/releases/release-parts";
 import { ReleaseSubscribe } from "@/components/releases/release-subscribe";
 import { NEXT_RELEASE } from "@/content/releases/next";
-import { getReleases, releaseDate, type Release } from "@/lib/releases";
+import { getReleases, releaseDate, releaseLabel, type Release } from "@/lib/releases";
 
 export const metadata: Metadata = {
 	title: "Releases",
@@ -28,13 +28,13 @@ function NextReleasePanel() {
 		<section aria-labelledby="next-release" className="mb-16" style={{ border: "1px solid var(--text-primary)", background: "var(--surface)" }}>
 			<div className="flex flex-wrap items-end justify-between gap-4 px-7 py-6 max-[640px]:px-5" style={{ borderBottom: "1px solid var(--border)" }}>
 				<div className="flex flex-col gap-2">
-					<p style={eyebrow}>Working toward · no date, ships when met</p>
+					<p style={eyebrow}>Working toward · ships when every goal is met</p>
 					<h2
 						id="next-release"
 						className="text-display-sm"
 						style={{ ...disp, fontWeight: 600, letterSpacing: "var(--tracking-display)", margin: 0, color: "var(--text-primary)" }}
 					>
-						Alethia {next.number}: {next.title}
+						{releaseLabel(next.version).full}: {next.title}
 					</h2>
 				</div>
 				<div className="flex w-full max-w-[320px] min-w-[220px] flex-col gap-2">
@@ -42,31 +42,34 @@ function NextReleasePanel() {
 					<span className="text-ui-sm text-text-secondary" style={mono}>
 						{nextReleaseCount(next)}
 					</span>
+					<span className="text-ui-xs text-text-tertiary" style={mono}>
+						{lastChecked(next)}
+					</span>
 				</div>
 			</div>
-			<GoalList goals={next.goals} />
+			<GoalList goals={next.goals} evidenceUrl={next.evidenceUrl} />
 		</section>
 	);
 }
 
 /** One release in the list: its numeral, date, title, summary and component versions. */
 function ReleaseRow({ release, latest }: { release: Release; latest: boolean }) {
+	const label = releaseLabel(release.version);
 	return (
 		<li style={{ borderBottom: "1px solid var(--border)" }}>
 			<Link href={release.permalink} className="group flex flex-wrap gap-x-8 gap-y-4 py-8 no-underline">
 				<span className="w-[180px] max-[640px]:w-auto">
-					<Numeral number={release.number} size="clamp(64px, 9vw, 88px)" muted={!latest} />
+					<Numeral version={release.version} size="clamp(64px, 9vw, 88px)" muted={!latest} />
 				</span>
 				<span className="flex min-w-0 flex-[1_1_420px] flex-col gap-2.5">
 					<span style={eyebrow}>
-						{releaseDate(release.date)}
+						{label.full} · {releaseDate(release.date)}
 						{latest ? " · Latest" : ""}
 					</span>
 					<span
 						className="text-display-xs text-text-primary group-hover:underline"
 						style={{ ...disp, fontWeight: 600, letterSpacing: "var(--tracking-display)", textUnderlineOffset: 4 }}
 					>
-						<span className="sr-only">Alethia {release.number}: </span>
 						{release.title}
 					</span>
 					<span className="max-w-[62ch] text-text-secondary">{release.summary}</span>
@@ -86,8 +89,8 @@ export default function ReleasesPage() {
 	return (
 		<SiteShell>
 			<EditorialStatement
-				lead="Every month has goals."
-				rest="When all of them are met, Alethia gets a new number and a release post. The CLI and the runner keep their own versions, and each release lists exactly which ones it contains."
+				lead="Every release has goals."
+				rest="When all of them are met, Alethia gets a new version and a release post. On the way to 1.0 the versions are Early Access, then Beta. The CLI and the runner keep their own versions, and each release lists exactly which ones it contains."
 			/>
 			<section aria-label="Releases" className="pb-24 max-[640px]:pb-14">
 				<Wrap>
@@ -108,7 +111,7 @@ export default function ReleasesPage() {
 					</div>
 					<ol className="m-0 list-none p-0">
 						{releases.map((r, i) => (
-							<ReleaseRow key={r.number} release={r} latest={i === 0} />
+							<ReleaseRow key={r.version} release={r} latest={i === 0} />
 						))}
 					</ol>
 					<ReleaseSubscribe style={{ marginTop: 48, maxWidth: 420 }} />
