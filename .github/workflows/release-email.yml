@@ -113,13 +113,19 @@ jobs:
         run: |
           set -euo pipefail
           json="$(aws secretsmanager get-secret-value --secret-id "$ASM_SECRET_ID" --region "$ASM_REGION" --query SecretString --output text)"
-          for key in ALETHIA_SES_REGION ALETHIA_SES_ACCESS_KEY_ID ALETHIA_SES_SECRET_ACCESS_KEY ALETHIA_SES_CONTACT_LIST ALETHIA_SES_RELEASES_CONFIG_SET; do
+          for key in ALETHIA_SES_REGION ALETHIA_SES_ACCESS_KEY_ID ALETHIA_SES_SECRET_ACCESS_KEY; do
             value="$(printf '%s' "$json" | jq -r --arg k "$key" '.[$k] // empty')"
             [ -n "$value" ] || { echo "::error::$key is not in $ASM_SECRET_ID"; exit 1; }
             echo "::add-mask::$value"
             export "$key=$value"
           done
-          unset json value
+          # Fixed, non-secret names in the alethia-email account (alethialabs-io/ops), defaulted the
+          # way the console deploy defaults them; a vault value overrides.
+          list="$(printf '%s' "$json" | jq -r '.ALETHIA_SES_CONTACT_LIST // empty')"
+          configset="$(printf '%s' "$json" | jq -r '.ALETHIA_SES_RELEASES_CONFIG_SET // empty')"
+          export ALETHIA_SES_CONTACT_LIST="${list:-alethia}"
+          export ALETHIA_SES_RELEASES_CONFIG_SET="${configset:-alethia-releases}"
+          unset json value list configset
           # The vault reader's AWS session is not needed past this point; SES uses the sender key.
           unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
           pnpm dlx tsx@4.23.15 scripts/release-email.ts --number "$NUMBER" --mode "$MODE" --review-to "$REVIEW_TO" --max-recipients "$MAX_RECIPIENTS"

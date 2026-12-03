@@ -28,11 +28,13 @@ export interface ReleaseEmailSettings {
 }
 
 /**
- * Reads the settings from `env`. Null unless the contact list, the token secret and an SES region are
- * all set: the box then says sign-ups are not working, rather than email a link that cannot be confirmed.
+ * Reads the settings from `env`. Null unless the token secret and an SES region are set (the contact
+ * list defaults to `alethia`): the box then says sign-ups are not working, rather than email a link that cannot be confirmed.
  */
 export function releaseEmailSettings(env: Readonly<Record<string, string | undefined>>): ReleaseEmailSettings | null {
-	const contactList = env.ALETHIA_SES_CONTACT_LIST?.trim();
+	// `alethia` is the alethia-email account's contact list; the console deploy writes it with that
+	// default, so the fallback only matters where the variable was never written.
+	const contactList = env.ALETHIA_SES_CONTACT_LIST?.trim() || "alethia";
 	const tokenSecret = env.RELEASE_EMAILS_TOKEN_SECRET?.trim();
 	const region = (env.ALETHIA_SES_REGION || env.AWS_REGION)?.trim();
 	if (!contactList || !tokenSecret || !region) return null;

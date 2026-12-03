@@ -5,7 +5,7 @@
 // contact is created, and SES is not even reached, unless the emailed token is genuine and in date;
 // a confirmed new address becomes a contact opted in to `releases` only; a confirmed existing contact
 // has that topic set to OPT_IN and unsubscribe-all cleared (an explicit re-request), its other topics
-// and attributes kept; and the box is off unless the contact list, the token secret and a region exist.
+// and attributes kept; and the box is off unless the token secret and a region exist.
 
 import { describe, expect, it, vi } from "vitest";
 import { confirmSubscription, releaseConfirmUrl, releaseEmailSettings, subscribeContact } from "../lib/releases/confirm";
@@ -74,14 +74,17 @@ describe("subscribeContact on an existing contact", () => {
 describe("settings", () => {
 	const full = { ALETHIA_SES_CONTACT_LIST: "alethia", RELEASE_EMAILS_TOKEN_SECRET: "t", ALETHIA_SES_REGION: "eu-central-1" };
 
-	it("is on only when the contact list, the token secret and a region are set", () => {
+	it("is on only when the token secret and a region are set; the contact list defaults to alethia", () => {
 		expect(releaseEmailSettings(full)).toEqual({
 			contactList: "alethia",
 			tokenSecret: "t",
 			siteUrl: "https://alethialabs.io",
 			ses: { region: "eu-central-1" },
 		});
-		for (const missing of Object.keys(full)) expect(releaseEmailSettings({ ...full, [missing]: " " })).toBeNull();
+		for (const missing of ["RELEASE_EMAILS_TOKEN_SECRET", "ALETHIA_SES_REGION"]) {
+			expect(releaseEmailSettings({ ...full, [missing]: " " })).toBeNull();
+		}
+		expect(releaseEmailSettings({ ...full, ALETHIA_SES_CONTACT_LIST: "" })?.contactList).toBe("alethia");
 	});
 
 	it("uses the site's SES sender key when both halves are set", () => {
