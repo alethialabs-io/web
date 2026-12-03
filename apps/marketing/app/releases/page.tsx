@@ -14,13 +14,16 @@ import { getReleases, releaseDate, type Release } from "@/lib/releases";
 export const metadata: Metadata = {
 	title: "Releases",
 	description:
-		"Every official Alethia release, and the goals of the next one. A release ships when its goals are met, not on a date; the CLI and the runner keep their own versions.",
+		NEXT_RELEASE.published
+		? "Every official Alethia release, and the goals of the next one. A release ships when its goals are met, not on a date; the CLI and the runner keep their own versions."
+		: "Every official Alethia release. A release ships when its goals are met, not on a date; the CLI and the runner keep their own versions.",
 	alternates: { types: { "application/rss+xml": "/releases/feed.xml" } },
 };
 
 /** The goals of the release being worked toward, with the count of those met. */
 function NextReleasePanel() {
 	const next = NEXT_RELEASE;
+	if (!next.published) return null;
 	return (
 		<section aria-labelledby="next-release" className="mb-16" style={{ border: "1px solid var(--text-primary)", background: "var(--surface)" }}>
 			<div className="flex flex-wrap items-end justify-between gap-4 px-7 py-6 max-[640px]:px-5" style={{ borderBottom: "1px solid var(--border)" }}>

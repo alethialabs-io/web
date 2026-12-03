@@ -56,6 +56,8 @@ describe("goal counting", () => {
 
 	it("the next release's goals are the six drafted ones, each with a known state", () => {
 		expect(NEXT_RELEASE.number).toBe("0.4");
+		// The drafts stay off the site until the real goals are set (ruling 2026-12-03).
+		expect(NEXT_RELEASE.published).toBe(false);
 		expect(NEXT_RELEASE.goals).toHaveLength(6);
 		for (const g of NEXT_RELEASE.goals) {
 			expect(["met", "in-progress", "not-started"]).toContain(g.state);
