@@ -8,21 +8,22 @@ import { disp, eyebrow, mono, Wrap } from "@repo/brand/site-primitives";
 import { EditorialStatement } from "@/components/landing/editorial";
 import { ComponentChips, GoalBar, GoalList, lastChecked, Numeral, nextReleaseCount } from "@/components/releases/release-parts";
 import { ReleaseSubscribe } from "@/components/releases/release-subscribe";
-import { NEXT_RELEASE } from "@/content/releases/next";
+import { NEXT_RELEASE_PLAN } from "@/content/releases/next";
 import { getReleases, releaseDate, releaseLabel, type Release } from "@/lib/releases";
+import type { NextRelease } from "@/lib/releases/goals";
+import { getNextRelease } from "@/lib/releases/live-goals";
 
 export const metadata: Metadata = {
 	title: "Releases",
 	description:
-		NEXT_RELEASE.published
+		NEXT_RELEASE_PLAN.published
 		? "Every official Alethia release, and the goals of the next one. A release ships when its goals are met, not on a date; the CLI and the runner keep their own versions."
 		: "Every official Alethia release. A release ships when its goals are met, not on a date; the CLI and the runner keep their own versions.",
 	alternates: { types: { "application/rss+xml": "/releases/feed.xml" } },
 };
 
 /** The goals of the release being worked toward, with the count of those met. */
-function NextReleasePanel() {
-	const next = NEXT_RELEASE;
+function NextReleasePanel({ next }: { next: NextRelease }) {
 	if (!next.published) return null;
 	return (
 		<section aria-labelledby="next-release" className="mb-16" style={{ border: "1px solid var(--text-primary)", background: "var(--surface)" }}>
@@ -84,8 +85,9 @@ function ReleaseRow({ release, latest }: { release: Release; latest: boolean }) 
  * /releases: what the next release is waiting on, then every official release, newest first.
  * Served by the marketing zone; the detailed monthly log stays in News.
  */
-export default function ReleasesPage() {
+export default async function ReleasesPage() {
 	const releases = getReleases();
+	const next = await getNextRelease();
 	return (
 		<SiteShell>
 			<EditorialStatement
@@ -94,7 +96,7 @@ export default function ReleasesPage() {
 			/>
 			<section aria-label="Releases" className="pb-24 max-[640px]:pb-14">
 				<Wrap>
-					<NextReleasePanel />
+					<NextReleasePanel next={next} />
 					<div className="flex flex-wrap items-baseline justify-between gap-3 pt-3.5 pb-2" style={{ borderTop: "1px solid var(--text-primary)" }}>
 						<h2 className="text-ui-lg" style={{ ...disp, fontWeight: 600, margin: 0, color: "var(--text-primary)" }}>
 							Every release

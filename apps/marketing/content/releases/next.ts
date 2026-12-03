@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Alethia Labs <legal@alethialabs.io>
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { BETA_PREDICATES_EVIDENCE_URL, readBetaGoalsFile } from "../../lib/releases/beta-goals";
+import { BETA_PREDICATES_EVIDENCE_URL, readBetaGoalsFile, type BetaGoalsFile } from "../../lib/releases/beta-goals";
 import type { NextRelease } from "../../lib/releases/goals";
 import { BETA_GOAL_COPY } from "./beta-goals-copy";
 import betaGoalsJson from "./beta-goals.json";
@@ -12,17 +12,26 @@ import betaGoalsJson from "./beta-goals.json";
  *
  * Alethia 1.0 Beta 1, the public beta: the December and January work, shipped together (founder
  * ruling 2026-12-03). Its goals are the beta predicates B1–B9. Their states are NOT written here:
- * beta-goals.json is generated from the public repo's PROGRAMME.md by scripts/sync-beta-goals.ts
- * (daily, .github/workflows/sync-beta-goals.yml), and the words a reader sees are curated in
+ * the site reads them live from the public repo's generated PROGRAMME.md (getNextRelease() in
+ * lib/releases/live-goals.ts, cached for an hour), and falls back to beta-goals.json, the last
+ * snapshot refreshed by hand with scripts/sync-beta-goals.ts. The words a reader sees are curated in
  * beta-goals-copy.ts. No date appears anywhere: it ships when all nine are met.
  */
-const betaGoals = readBetaGoalsFile(betaGoalsJson);
-
-export const NEXT_RELEASE = {
+export const NEXT_RELEASE_PLAN = {
 	version: "1.0.0-beta.1",
 	title: "the public beta",
 	published: true,
-	goals: betaGoals.goals.map(({ id, state }) => ({ id, state, ...BETA_GOAL_COPY[id] })),
-	checkedAt: betaGoals.snapshotAt,
-	evidenceUrl: BETA_PREDICATES_EVIDENCE_URL,
-} satisfies NextRelease;
+} satisfies Pick<NextRelease, "version" | "title" | "published">;
+
+/** The committed snapshot of the B1–B9 states: the fallback when the live read fails. */
+export const FALLBACK_BETA_GOALS: BetaGoalsFile = readBetaGoalsFile(betaGoalsJson);
+
+/** The release being worked toward, with its goals' states taken from `goals`. */
+export function nextReleaseFrom(goals: BetaGoalsFile): NextRelease {
+	return {
+		...NEXT_RELEASE_PLAN,
+		goals: goals.goals.map(({ id, state }) => ({ id, state, ...BETA_GOAL_COPY[id] })),
+		checkedAt: goals.snapshotAt,
+		evidenceUrl: BETA_PREDICATES_EVIDENCE_URL,
+	};
+}

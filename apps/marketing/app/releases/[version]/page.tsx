@@ -9,7 +9,6 @@ import { disp, eyebrow, mono } from "@repo/brand/site-primitives";
 import { ReleaseMdx } from "@/components/releases/release-mdx";
 import { GRID_BACKDROP, InlineText, Numeral } from "@/components/releases/release-parts";
 import { ReleaseSubscribe } from "@/components/releases/release-subscribe";
-import { NEXT_RELEASE } from "@/content/releases/next";
 import {
 	changelogHref,
 	changelogMonth,
@@ -21,6 +20,8 @@ import {
 	releaseLabel,
 	type Release,
 } from "@/lib/releases";
+import type { NextRelease } from "@/lib/releases/goals";
+import { getNextRelease } from "@/lib/releases/live-goals";
 
 /**
  * Only the published releases have a page; any other version is a 404. The old major.minor URLs
@@ -167,10 +168,10 @@ function FullList({ covers }: { covers: string[] }) {
 }
 
 /** The foot of the post: the newer release when there is one, otherwise the release being worked toward. */
-function Next({ release }: { release: Release }) {
+function Next({ release, next }: { release: Release; next: NextRelease }) {
 	const newer = getNewerRelease(release.version);
 	// The latest release points at the next one only once its goals are published.
-	if (!newer && !NEXT_RELEASE.published) return null;
+	if (!newer && !next.published) return null;
 	return (
 		<section aria-labelledby="next" className="pt-6" style={{ borderTop: "1px solid var(--text-primary)" }}>
 			{newer ? (
@@ -188,10 +189,10 @@ function Next({ release }: { release: Release }) {
 			) : (
 				<>
 					<h2 id="next" className="m-0 mb-2 text-display-xs text-text-primary" style={{ ...disp, fontWeight: 600 }}>
-						Next: {releaseLabel(NEXT_RELEASE.version).full}, {NEXT_RELEASE.title}
+						Next: {releaseLabel(next.version).full}, {next.title}
 					</h2>
 					<p className="m-0 text-ui-lg text-text-secondary">
-						It ships when all {NEXT_RELEASE.goals.length} of its goals are met.{" "}
+						It ships when all {next.goals.length} of its goals are met.{" "}
 						<Link href="/releases" className="text-text-primary underline-offset-4 hover:underline">
 							See the goals and how far along they are →
 						</Link>
@@ -229,6 +230,7 @@ export default async function ReleasePage(props: { params: Promise<{ version: st
 	const { version } = await props.params;
 	const release = getRelease(version);
 	if (!release) notFound();
+	const next = await getNextRelease();
 	return (
 		<SiteShell>
 			<PostHeader release={release} />
@@ -237,7 +239,7 @@ export default async function ReleasePage(props: { params: Promise<{ version: st
 					<InThisRelease release={release} />
 					<ReleaseMdx code={release.code} />
 					<FullList covers={release.covers} />
-					<Next release={release} />
+					<Next release={release} next={next} />
 				</article>
 				<aside aria-label={`About ${releaseLabel(release.version).full}`} className="flex flex-[1_1_260px] flex-col gap-6 self-start py-12">
 					<ReleaseGoals release={release} />
