@@ -44,17 +44,17 @@ importers:
   apps/admin:
     dependencies:
       '@aws-sdk/client-s3':
-        specifier: ^3.1180.0
-        version: 3.1180.0
+        specifier: ^3.1181.0
+        version: 3.1181.0
       '@hookform/resolvers':
         specifier: ^5.9.2
         version: 5.9.2(@standard-schema/spec@1.1.0)(react-hook-form@7.92.0(@types/react@19.3.0)(react@19.3.1))(zod@4.6.7)
       '@repo/brand':
         specifier: npm:@alethialabs/brand@^0.4.0
-        version: '@alethialabs/brand@0.4.0(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)'
+        version: '@alethialabs/brand@0.4.0(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)'
       '@repo/email':
         specifier: npm:@alethialabs/email@^0.1.1
-        version: '@alethialabs/email@0.1.1(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)'
+        version: '@alethialabs/email@0.1.1(next@16.4.6(@babel/core@7.29.7)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)'
       '@repo/format':
         specifier: npm:@alethialabs/format@^0.1.1
         version: '@alethialabs/format@0.1.1'
@@ -80,8 +80,8 @@ importers:
         specifier: ^0.45.4
         version: 0.45.4(postgres@3.4.9(patch_hash=tvkhi2gcifqks2umxny5hj6dwm))
       jose:
-        specifier: ^6.2.17
-        version: 6.2.18
+        specifier: ^6.2.19
+        version: 6.2.19
       lucide-react:
         specifier: ^0.577.0
         version: 0.577.0(react@19.3.1)
@@ -90,7 +90,7 @@ importers:
         version: 16.4.6(@babel/core@7.29.7)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       next-runtime-env:
         specifier: ^3.3.0
-        version: 3.3.0(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+        version: 3.3.0(next@16.4.6(@babel/core@7.29.7)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       next-themes:
         specifier: ^0.4.6
         version: 0.4.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -223,8 +223,8 @@ importers:
   apps/marketing:
     dependencies:
       '@aws-sdk/client-sesv2':
-        specifier: ^3.1178.0
-        version: 3.1178.0
+        specifier: ^3.1181.0
+        version: 3.1181.0
       '@hookform/resolvers':
         specifier: ^5.9.2
         version: 5.9.2(@standard-schema/spec@1.1.0)(react-hook-form@7.92.0(@types/react@19.3.0)(react@19.3.1))(zod@4.6.7)
@@ -337,7 +337,7 @@ importers:
         version: 9.39.5
       '@repo/brand':
         specifier: npm:@alethialabs/brand@^0.3.1
-        version: '@alethialabs/brand@0.3.1(@types/react@19.3.0)(next@16.4.6(@types/node@22.20.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)'
+        version: '@alethialabs/brand@0.3.1(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.4.6(@types/node@22.20.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)'
       '@types/node':
         specifier: 22.20.1
         version: 22.20.1
@@ -469,12 +469,16 @@ packages:
     resolution: {integrity: sha512-J2L1/AdkQOyAEt440r+U4vdh3UcyDk+ybwGd0hWLTNCbS+t2TykGcp3/tNK2H8zHjIzsrsF2B/5YiGCt5tl5yA==}
     engines: {node: '>=20.0.0'}
 
-  '@aws-sdk/client-s3@3.1180.0':
-    resolution: {integrity: sha512-74/DcPCDr/NpGRJHWla93haIwZsj2GXuDAE/4gXyTON64vISsjFsGWJSGdVkE10njSqmcK+Oas83Kg+/PMQJhA==}
+  '@aws-sdk/client-s3@3.1181.0':
+    resolution: {integrity: sha512-otQi/BLgF+hG9wZk9A+Q7pjAs1Di8SiqL+Epnbg5vZa17iVLe4SafM/iabRXwQZPVxLQcNNkuW7KzvMPbJtzOQ==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/client-sesv2@3.1178.0':
     resolution: {integrity: sha512-gkQfd/n4QUgunUfGVfgbXIJIbOFOG7nRYw9ET1OW8jxtIISHWMDkAQpbJ6xSXB/pqmqhDhXy5w7FUuSpMmNG0g==}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/client-sesv2@3.1181.0':
+    resolution: {integrity: sha512-sLaqGKPURDOrTIsW3z7oyjodG7gPIqWgBOP+lqKSRrVCLra3AfAS2LvOmOL7ga++HkbicylijFKNn+v7jBbQBg==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/core@3.981.2':
@@ -3057,8 +3061,8 @@ packages:
     resolution: {integrity: sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ==}
     hasBin: true
 
-  jose@6.2.18:
-    resolution: {integrity: sha512-doV4thUwgkrycJH4yLeqwTGIIZphHl+pk7CPReuMIhYhncmgzdko85MaCG4YQFTxqMFr1/oEH32tZuKKovcDEg==}
+  jose@6.2.19:
+    resolution: {integrity: sha512-NnThKzdK4dJTUQOBoMB0bF3Xmw4EtbFTo4xzeLaoBwcuOdBVDQcKB3/86DUTWjVMXkZOdaqZVo2OU6DllhS+9Q==}
 
   js-tokens@10.0.2:
     resolution: {integrity: sha512-DXL98F5NsFBwDz7kcb4UUlrg9ePDgBCPjK4inUYi5gahxsTrKNW8Oh6F3WAuh7hntbP41EL/DkUYccRsDfLQLQ==}
@@ -4133,7 +4137,7 @@ snapshots:
 
   '@alethialabs/assets@0.1.0': {}
 
-  '@alethialabs/brand@0.3.1(@types/react@19.3.0)(next@16.4.6(@types/node@22.20.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@alethialabs/brand@0.3.1(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.4.6(@types/node@22.20.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@alethialabs/legal': 0.1.2
       '@alethialabs/privacy': 0.1.1(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(react@19.3.1)
@@ -4168,9 +4172,9 @@ snapshots:
       - vest
       - yup
 
-  '@alethialabs/brand@0.4.0(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@alethialabs/brand@0.4.0(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@alethialabs/legal': 0.7.3(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      '@alethialabs/legal': 0.7.3(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@alethialabs/privacy': 0.1.2(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(react@19.3.1)
       '@alethialabs/ui': 0.4.3(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       lucide-react: 0.577.0(react@19.3.1)
@@ -4203,9 +4207,55 @@ snapshots:
       - vest
       - yup
 
+  '@alethialabs/brand@0.4.0(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@alethialabs/legal': 0.7.3(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      '@alethialabs/privacy': 0.1.2(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(react@19.3.1)
+      '@alethialabs/ui': 0.4.3(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      lucide-react: 0.577.0(react@19.3.1)
+      next: 16.4.6(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+    transitivePeerDependencies:
+      - '@sinclair/typebox'
+      - '@standard-schema/spec'
+      - '@types/react'
+      - '@typeschema/main'
+      - '@vinejs/vine'
+      - ajv
+      - ajv-errors
+      - ajv-formats
+      - arktype
+      - ata-validator
+      - class-transformer
+      - class-validator
+      - computed-types
+      - effect
+      - fluentvalidation-ts
+      - fp-ts
+      - io-ts
+      - joi
+      - nope-validator
+      - superstruct
+      - typanion
+      - valibot
+      - vest
+      - yup
+
   '@alethialabs/cloud-catalog@0.1.0': {}
 
   '@alethialabs/cloud-catalog@0.1.1': {}
+
+  '@alethialabs/email@0.1.1(next@16.4.6(@babel/core@7.29.7)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@aws-sdk/client-sesv2': 3.1178.0
+      '@react-email/components': 1.0.12(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      next-runtime-env: 3.3.0(next@16.4.6(@babel/core@7.29.7)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      nodemailer: 10.6.0
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+    transitivePeerDependencies:
+      - next
 
   '@alethialabs/email@0.1.1(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
@@ -4228,7 +4278,7 @@ snapshots:
 
   '@alethialabs/legal@0.1.2': {}
 
-  '@alethialabs/legal@0.7.3(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
+  '@alethialabs/legal@0.7.3(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@alethialabs/format': 0.2.0
       '@alethialabs/plan-catalog': 1.0.2
@@ -4261,12 +4311,45 @@ snapshots:
       - vest
       - yup
 
+  '@alethialabs/legal@0.7.3(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@alethialabs/format': 0.2.0
+      '@alethialabs/plan-catalog': 1.0.2
+      '@alethialabs/privacy': 0.1.2(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(react@19.3.1)
+      next: 16.4.6(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react: 19.3.1
+    transitivePeerDependencies:
+      - '@sinclair/typebox'
+      - '@standard-schema/spec'
+      - '@types/react'
+      - '@typeschema/main'
+      - '@vinejs/vine'
+      - ajv
+      - ajv-errors
+      - ajv-formats
+      - arktype
+      - ata-validator
+      - class-transformer
+      - class-validator
+      - computed-types
+      - effect
+      - fluentvalidation-ts
+      - fp-ts
+      - io-ts
+      - joi
+      - nope-validator
+      - superstruct
+      - typanion
+      - valibot
+      - vest
+      - yup
+
   '@alethialabs/legal@0.8.0(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@alethialabs/format': 0.2.0
       '@alethialabs/plan-catalog': 1.0.2
       '@alethialabs/privacy': 0.1.2(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(react@19.3.1)
-      next: 16.4.6(@babel/core@7.29.7)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      next: 16.4.6(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
     transitivePeerDependencies:
       - '@sinclair/typebox'
@@ -4307,7 +4390,7 @@ snapshots:
   '@alethialabs/platform@0.5.0(postgres@3.4.9(patch_hash=tvkhi2gcifqks2umxny5hj6dwm))':
     dependencies:
       drizzle-orm: 0.45.4(postgres@3.4.9(patch_hash=tvkhi2gcifqks2umxny5hj6dwm))
-      jose: 6.2.18
+      jose: 6.2.19
     transitivePeerDependencies:
       - '@aws-sdk/client-rds-data'
       - '@cloudflare/workers-types'
@@ -4408,7 +4491,7 @@ snapshots:
 
   '@alethialabs/support@0.1.1(next@16.4.6(@babel/core@7.29.7)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(postgres@3.4.9(patch_hash=tvkhi2gcifqks2umxny5hj6dwm))':
     dependencies:
-      '@alethialabs/email': 0.1.1(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@alethialabs/email': 0.1.1(next@16.4.6(@babel/core@7.29.7)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@react-email/components': 1.0.12(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       drizzle-orm: 0.45.4(postgres@3.4.9(patch_hash=tvkhi2gcifqks2umxny5hj6dwm))
       drizzle-zod: 0.8.3(drizzle-orm@0.45.4(postgres@3.4.9(patch_hash=tvkhi2gcifqks2umxny5hj6dwm)))(zod@4.6.7)
@@ -4498,7 +4581,7 @@ snapshots:
       '@smithy/types': 4.20.0
       tslib: 2.9.1
 
-  '@aws-sdk/client-s3@3.1180.0':
+  '@aws-sdk/client-s3@3.1181.0':
     dependencies:
       '@aws-sdk/checksums': 3.1002.7
       '@aws-sdk/core': 3.981.2
@@ -4513,6 +4596,18 @@ snapshots:
       tslib: 2.9.1
 
   '@aws-sdk/client-sesv2@3.1178.0':
+    dependencies:
+      '@aws-sdk/core': 3.981.2
+      '@aws-sdk/credential-provider-node': 3.972.100
+      '@aws-sdk/signature-v4-multi-region': 3.996.52
+      '@aws-sdk/types': 3.975.1
+      '@smithy/core': 3.41.1
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.20.0
+      tslib: 2.9.1
+
+  '@aws-sdk/client-sesv2@3.1181.0':
     dependencies:
       '@aws-sdk/core': 3.981.2
       '@aws-sdk/credential-provider-node': 3.972.100
@@ -7022,7 +7117,7 @@ snapshots:
 
   jiti@2.7.0: {}
 
-  jose@6.2.18: {}
+  jose@6.2.19: {}
 
   js-tokens@10.0.2: {}
 
@@ -7504,9 +7599,14 @@ snapshots:
 
   natural-compare@1.4.0: {}
 
-  next-runtime-env@3.3.0(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1):
+  next-runtime-env@3.3.0(next@16.4.6(@babel/core@7.29.7)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1):
     dependencies:
       next: 16.4.6(@babel/core@7.29.7)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react: 19.3.1
+
+  next-runtime-env@3.3.0(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1):
+    dependencies:
+      next: 16.4.6(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
 
   next-themes@0.4.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
@@ -7515,6 +7615,31 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
 
   next@16.4.6(@babel/core@7.29.7)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+    dependencies:
+      '@next/env': 16.4.6
+      '@swc/helpers': 0.5.23
+      baseline-browser-mapping: 2.11.40
+      caniuse-lite: 1.0.30001828
+      postcss: 8.5.23
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+      styled-jsx: 5.1.6(@babel/core@7.29.7)(react@19.3.1)
+    optionalDependencies:
+      '@next/swc-darwin-arm64': 16.4.6
+      '@next/swc-darwin-x64': 16.4.6
+      '@next/swc-linux-arm64-gnu': 16.4.6
+      '@next/swc-linux-arm64-musl': 16.4.6
+      '@next/swc-linux-x64-gnu': 16.4.6
+      '@next/swc-linux-x64-musl': 16.4.6
+      '@next/swc-win32-arm64-msvc': 16.4.6
+      '@next/swc-win32-x64-msvc': 16.4.6
+      sharp: 0.35.5(@types/node@20.19.43)
+    transitivePeerDependencies:
+      - '@babel/core'
+      - '@types/node'
+      - babel-plugin-macros
+
+  next@16.4.6(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@next/env': 16.4.6
       '@swc/helpers': 0.5.23

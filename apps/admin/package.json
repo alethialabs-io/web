@@ -11,7 +11,7 @@
 		"test": "vitest run"
 	},
 	"dependencies": {
-		"@aws-sdk/client-s3": "^3.1180.0",
+		"@aws-sdk/client-s3": "^3.1181.0",
 		"@hookform/resolvers": "^5.9.2",
 		"@repo/brand": "npm:@alethialabs/brand@^0.4.0",
 		"@repo/email": "npm:@alethialabs/email@^0.1.1",
@@ -23,7 +23,7 @@
 		"@repo/ui": "npm:@alethialabs/ui@^0.4.1",
 		"@tanstack/react-query": "^5.108.0",
 		"drizzle-orm": "^0.45.4",
-		"jose": "^6.2.17",
+		"jose": "^6.2.19",
 		"lucide-react": "^0.577.0",
 		"next": "16.4.6",
 		"next-runtime-env": "^3.3.0",
