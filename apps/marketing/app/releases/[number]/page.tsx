@@ -164,6 +164,8 @@ function FullList({ covers }: { covers: string[] }) {
 /** The foot of the post: the newer release when there is one, otherwise the release being worked toward. */
 function Next({ release }: { release: Release }) {
 	const newer = getNewerRelease(release.number);
+	// The latest release points at the next one only once its goals are published.
+	if (!newer && !NEXT_RELEASE.published) return null;
 	return (
 		<section aria-labelledby="next" className="pt-6" style={{ borderTop: "1px solid var(--text-primary)" }}>
 			{newer ? (

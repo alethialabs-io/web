@@ -195,6 +195,7 @@ function EarlierReleases({ releases }: { releases: Release[] }) {
 
 /** The release being worked toward: its goals as a bar and a count, never a date. */
 function WorkingToward({ next }: { next: NextRelease }) {
+	if (!next.published) return null;
 	return (
 		<aside
 			aria-labelledby="home-next-release"
@@ -232,7 +233,7 @@ export function Releases({ releases, next }: { releases: Release[]; next: NextRe
 						Releases
 					</h2>
 					<Link href="/releases" className="text-ui-lg text-text-secondary no-underline hover:text-text-primary">
-						Every release, and what is next →
+						{next.published ? "Every release, and what is next →" : "Every release →"}
 					</Link>
 				</div>
 				<LatestRelease release={latest} />
