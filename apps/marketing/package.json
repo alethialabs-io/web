@@ -12,7 +12,7 @@
 		"postinstall": "velite --silent || true"
 	},
 	"dependencies": {
-		"@aws-sdk/client-sesv2": "^3.1178.0",
+		"@aws-sdk/client-sesv2": "^3.1181.0",
 		"@repo/assets": "npm:@alethialabs/assets@^0.1.0",
 		"@repo/brand": "npm:@alethialabs/brand@^0.4.0",
 		"@repo/cloud-catalog": "npm:@alethialabs/cloud-catalog@^0.1.0",
