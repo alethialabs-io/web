@@ -1,0 +1,104 @@
+name: Release email
+
+# Emails one official Alethia release ("Alethia 0.3 — <title>") to everyone on the release list, as a
+# Resend Broadcast. A PERSON runs this, when a release ships; nothing sends on a schedule.
+#
+#   1. Run it with the release number and send=false (the default). It renders the email from the
+#      release post's frontmatter (apps/marketing/content/releases/) and creates a DRAFT broadcast in
+#      Resend. The rendered HTML and text are also uploaded as this run's artifact.
+#   2. Review the draft in Resend (send a test to yourself from there).
+#   3. Run it again with send=true. It sends THAT draft, unchanged.
+#
+# A release is emailed once. The broadcast is named alethia-release-<number>, and the script refuses
+# to create, change or send anything when a broadcast with that name is already sent, sending,
+# scheduled or cancelled (apps/marketing/lib/releases/broadcast.ts).
+#
+# Keyless, like deploy.yml: the Resend settings are read from alethia/prod/env through GitHub OIDC and
+# the read-only alethia-deploy-reader role, which trusts this repo's `production` environment. Nothing
+# is stored in this repo. The values are masked and passed to the script in its environment only.
+
+on:
+  workflow_dispatch:
+    inputs:
+      number:
+        description: "Release number, as in the post's frontmatter (e.g. 0.3)"
+        required: true
+        type: string
+      send:
+        description: "Send it. Leave off to create a draft for review."
+        required: false
+        type: boolean
+        default: false
+
+# One release email at a time, never cancelled half-way.
+concurrency:
+  group: release-email
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  email:
+    name: Release ${{ inputs.number }} (${{ inputs.send && 'send' || 'draft' }})
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      NUMBER: ${{ inputs.number }}
+      SEND: ${{ inputs.send }}
+      ASM_SECRET_ID: alethia/prod/env
+      ASM_REGION: eu-central-1
+    steps:
+      - name: The number is a release number
+        run: |
+          [[ "$NUMBER" =~ ^[0-9]+\.[0-9]+$ ]] || { echo "::error::'$NUMBER' is not a release number like 0.3"; exit 1; }
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter marketing...
+
+      # Before any credential exists: a post that does not parse fails here, with nothing to leak.
+      - name: Render the email
+        working-directory: apps/marketing
+        run: pnpm dlx tsx@4.23.15 scripts/release-email.ts --number "$NUMBER" --render-only --out rendered
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-email-${{ inputs.number }}
+          path: apps/marketing/rendered/
+          if-no-files-found: error
+
+      - name: Configure AWS credentials (OIDC, read-only vault role)
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.DEPLOY_READER_ROLE_ARN }}
+          aws-region: ${{ env.ASM_REGION }}
+      # One step, so the key lives only in this step's shell and the script it starts: it is masked,
+      # exported to that child, and never written to $GITHUB_ENV or to a file.
+      - name: Draft or send the broadcast
+        working-directory: apps/marketing
+        run: |
+          set -euo pipefail
+          json="$(aws secretsmanager get-secret-value --secret-id "$ASM_SECRET_ID" --region "$ASM_REGION" --query SecretString --output text)"
+          for key in RESEND_RELEASES_API_KEY RESEND_RELEASES_SEGMENT_ID RESEND_RELEASES_FROM RESEND_RELEASES_REPLY_TO; do
+            value="$(printf '%s' "$json" | jq -r --arg k "$key" '.[$k] // empty')"
+            if [ -z "$value" ]; then
+              [ "$key" = RESEND_RELEASES_REPLY_TO ] && continue
+              echo "::error::$key is not in $ASM_SECRET_ID"; exit 1
+            fi
+            echo "::add-mask::$value"
+            export "$key=$value"
+          done
+          unset json value
+          if [ "$SEND" = "true" ]; then
+            pnpm dlx tsx@4.23.15 scripts/release-email.ts --number "$NUMBER" --send
+          else
+            pnpm dlx tsx@4.23.15 scripts/release-email.ts --number "$NUMBER"
+          fi
