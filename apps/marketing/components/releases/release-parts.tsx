@@ -59,7 +59,7 @@ export function Numeral({ version, size, muted }: { version: string; size: strin
 				color: muted ? "var(--text-secondary)" : "var(--text-primary)",
 			}}
 		>
-			{number}
+			{short}
 		</span>
 	);
 }
