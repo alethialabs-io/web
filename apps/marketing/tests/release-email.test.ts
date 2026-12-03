@@ -121,6 +121,11 @@ describe("the release email", () => {
 		expect(email.html).toContain("Runners take only the jobs they can run.");
 		expect(email.html).not.toContain("Status shows what the console actually observed.");
 		expect(email.html).toContain('href="https://alethialabs.io/releases/0.3"');
+		// Account holders are subscribed by default, so the footer says why and points at the policy
+		// that covers it (Privacy Policy v2026-12-04).
+		expect(email.text).toContain("You get this because you have an Alethia account or subscribed on our Releases page.");
+		expect(email.html).toContain('href="https://alethialabs.io/privacy"');
+		expect(email.html).not.toContain("you turned on release emails");
 		expect(email.html).toContain("{{amazonSESUnsubscribeUrl}}");
 		expect(email.html).toContain("Next is 0.4");
 		expect(email.html).toContain("Alethia Labs, Sofia, Bulgaria");
