@@ -51,6 +51,7 @@ export function releaseEmailProps(release: ReleaseFrontmatter, siteUrl = RELEASE
 		postUrl: releasePostUrl(release.number, site),
 		nextNumber: nextReleaseNumber(release.number),
 		followUrl: `${site}/releases`,
+		privacyUrl: `${site}/privacy`,
 	};
 }
 
