@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { plainText } from "./text";
+import { releaseLabel } from "./version";
 
 /** The fields one feed item reads from a release. */
 export interface FeedRelease {
-	number: string;
+	version: string;
 	title: string;
 	date: string;
 	summary: string;
@@ -32,7 +33,7 @@ export function releasesRss(releases: readonly FeedRelease[], site: string): str
 		const url = `${origin}${r.permalink}`;
 		return [
 			"    <item>",
-			`      <title>${escapeXml(`Alethia ${r.number}: ${r.title}`)}</title>`,
+			`      <title>${escapeXml(`${releaseLabel(r.version).full}: ${r.title}`)}</title>`,
 			`      <link>${escapeXml(url)}</link>`,
 			`      <guid isPermaLink="true">${escapeXml(url)}</guid>`,
 			`      <pubDate>${new Date(r.date).toUTCString()}</pubDate>`,
