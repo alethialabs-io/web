@@ -11,7 +11,7 @@
 		"test": "vitest run"
 	},
 	"dependencies": {
-		"@aws-sdk/client-s3": "^3.1179.0",
+		"@aws-sdk/client-s3": "^3.1180.0",
 		"@hookform/resolvers": "^5.9.2",
 		"@repo/brand": "npm:@alethialabs/brand@^0.3.1",
 		"@repo/email": "npm:@alethialabs/email@^0.1.1",
