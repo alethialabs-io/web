@@ -31,8 +31,10 @@ export default defineConfig({
 		// The published @alethialabs/format@0.1.1 imports its own modules without a file extension
 		// (`./minor-units`), which Node's ESM loader refuses. Next bundles it, so the site is fine,
 		// but vitest hands node_modules to Node as-is. Inlining sends it through vite's resolver.
-		// Drop this once a format release emits `.js` extensions.
-		server: { deps: { inline: [/@alethialabs\/format/] } },
+		// Drop this once a format release emits `.js` extensions. @alethialabs/cloud-catalog@0.1.0
+		// does the same (`./generated`), and @alethialabs/plan-catalog imports it, so both catalogs
+		// are inlined for tests/enterprise-page.test.ts, which reads the plan catalog.
+		server: { deps: { inline: [/@alethialabs\/format/, /@alethialabs\/(plan|cloud)-catalog/] } },
 		coverage: {
 			provider: "v8",
 			// "json" writes coverage-final.json — the artefact scripts/ts-coverage.mjs measures. It
