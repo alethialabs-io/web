@@ -250,8 +250,8 @@ importers:
         specifier: npm:@alethialabs/legal@^0.8.0
         version: '@alethialabs/legal@0.8.0(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.4.6(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)'
       '@repo/plan-catalog':
-        specifier: npm:@alethialabs/plan-catalog@^0.1.0
-        version: '@alethialabs/plan-catalog@0.1.0'
+        specifier: npm:@alethialabs/plan-catalog@^1.0.2
+        version: '@alethialabs/plan-catalog@1.0.2'
       '@repo/privacy':
         specifier: npm:@alethialabs/privacy@^0.1.1
         version: '@alethialabs/privacy@0.1.1(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(react@19.3.1)'
@@ -423,9 +423,6 @@ packages:
 
   '@alethialabs/org-slug@0.1.1':
     resolution: {integrity: sha512-Kxd8tMElNhdRfs8eLdBHBaASw3b18eCb3y/9+vMzmGizKfRhuTjtkihtnPqSTWiOMU33ouErAqPQh9wRppYTkA==}
-
-  '@alethialabs/plan-catalog@0.1.0':
-    resolution: {integrity: sha512-y7dLj0X7mIPtU11cMx+NjJUEVQXMWgtUnD5yDG+cx1s8U3NZD4sbpJMmgNJK5cV4OeXLFRVuH2eChrpoIW1+pQ==}
 
   '@alethialabs/plan-catalog@1.0.2':
     resolution: {integrity: sha512-Q+G7XcYWU32rZrSFoanxJaAAMChEP4vWYQnL6GZa80+SR7cL7Z8Y4FmoluL6SehlNjLnCvvKtdmomlmIF7CnEw==}
@@ -4378,10 +4375,6 @@ snapshots:
       - yup
 
   '@alethialabs/org-slug@0.1.1': {}
-
-  '@alethialabs/plan-catalog@0.1.0':
-    dependencies:
-      '@alethialabs/cloud-catalog': 0.1.0
 
   '@alethialabs/plan-catalog@1.0.2':
     dependencies:
