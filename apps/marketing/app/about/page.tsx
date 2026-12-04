@@ -13,7 +13,7 @@ import { Reveal } from "@/components/landing/reveal";
 export const metadata: Metadata = {
 	title: "About",
 	description:
-		"Alethia Labs builds Alethia, the multi-cloud Kubernetes control plane, and takes on platform, cloud and AI engineering for other teams.",
+		"Alethia Labs builds Alethia, the multi-cloud Kubernetes control plane: provision and govern Kubernetes on the clouds you already run.",
 };
 
 /**
@@ -36,7 +36,7 @@ const FOUNDER_LINKS: { label: string; href: string }[] = [
 	{ label: "tovr.eu", href: "https://tovr.eu" },
 ];
 
-/** The two halves of the company, as tiles. */
+/** The product, as tiles: what it is and where its source lives. */
 const WHAT_WE_DO: { name: string; body: string; href: string; cta: string }[] = [
 	{
 		name: "Alethia",
@@ -45,10 +45,10 @@ const WHAT_WE_DO: { name: string; body: string; href: string; cta: string }[] = 
 		cta: "The product",
 	},
 	{
-		name: "Labs",
-		body: "Senior platform, cloud and AI engineering for teams that need it built properly the first time.",
-		href: "/services",
-		cta: "Services",
+		name: "Open source",
+		body: "The control plane is open source under the GNU AGPL-3.0. Read the code, and run it on your own infrastructure.",
+		href: "/open-source",
+		cta: "Open source",
 	},
 ];
 
@@ -67,7 +67,7 @@ function Hero() {
 			lines={["Built by engineers", "who run what they ship."]}
 			side={{
 				kind: "lede",
-				text: "Alethia Labs builds Alethia, the multi-cloud Kubernetes control plane, and helps other teams run platforms of their own.",
+				text: "Alethia Labs builds Alethia, the multi-cloud Kubernetes control plane. One console and one CLI to provision and govern Kubernetes across the clouds you already run.",
 			}}
 		/>
 	);
@@ -135,12 +135,12 @@ function Founder() {
 	);
 }
 
-/** Product and services, side by side. */
+/** The product: the control plane and its open-source core, side by side. */
 function WhatWeDo() {
 	return (
 		<Band
 			eyebrow="What we do"
-			lines={["One product.", "One engineering practice."]}
+			lines={["One product.", "Built in the open."]}
 			visual={
 				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 					{WHAT_WE_DO.map((tile) => (
@@ -214,7 +214,7 @@ export default function AboutPage() {
 				<Founder />
 				<WhatWeDo />
 				<Company />
-				<PageClose line="Questions, or a project in mind?" ctas={[{ label: "Contact", href: "/contact" }]} />
+				<PageClose line="Questions about Alethia?" ctas={[{ label: "Contact", href: "/contact" }]} />
 			</Reveal>
 		</SiteShell>
 	);

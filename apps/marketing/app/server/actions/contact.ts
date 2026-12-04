@@ -32,7 +32,7 @@ export type ContactLeadResult =
 
 /**
  * Public, unauthenticated handler for the contact form (every topic: product
- * demo, Enterprise trial, services project, something else). Validates the payload, drops obvious
+ * demo, something else). Validates the payload, drops obvious
  * bots via the honeypot, rate-limits per IP, and notifies the sales inbox.
  *
  * It RETURNS its failures instead of throwing them. A production Next.js build replaces the message
