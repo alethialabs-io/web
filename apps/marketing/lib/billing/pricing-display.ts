@@ -36,7 +36,7 @@ export type TeamPriceLabels = Record<SupportedCurrency, string>;
  *  is gone. USD keeps its hand-written `priceLabel` because that string is the advertised copy,
  *  not a rendering of the number beside it. */
 function fallbackLabel(currency: SupportedCurrency): string {
-	const meta = planMeta("team");
+	const meta = planMeta("pro");
 	if (currency === "usd") return meta.priceLabel;
 	const eur = meta.priceMonthly?.eur;
 	return eur != null ? formatSeatPrice(eur, "eur", "month") : meta.priceLabel;

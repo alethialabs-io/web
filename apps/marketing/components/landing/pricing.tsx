@@ -59,7 +59,7 @@ function ctaFor(plan: PlanId): Cta {
 	switch (plan) {
 		case "community":
 			return { label: "Start provisioning", href: "/signup", variant: "outline" };
-		case "team":
+		case "pro":
 			return {
 				// Solid ink, not the retired blue. Emphasis comes from the column tint
 				// and the POPULAR badge.
@@ -292,8 +292,8 @@ function TierBox({
 							<TierColumn
 								key={plan.id}
 								plan={plan}
-								priceLabel={plan.id === "team" ? teamPriceLabel : plan.priceLabel}
-								consumerPrice={plan.id === "team" ? teamConsumerPrice : eurConsumerPrice(plan.priceMonthly)}
+								priceLabel={plan.id === "pro" ? teamPriceLabel : plan.priceLabel}
+								consumerPrice={plan.id === "pro" ? teamConsumerPrice : eurConsumerPrice(plan.priceMonthly)}
 								paid={paid}
 								trial={trial}
 							/>
@@ -448,11 +448,11 @@ function Matrix({
 		: MATRIX;
 	const matchCount = groups.reduce((n, g) => n + g.rows.length, 0);
 	const colClass = (i: number): string => (i === POP_COL ? "bg-surface-muted" : "");
-	const priceFor = (id: PlanId, fallback: string): string => (id === "team" ? teamPriceLabel : fallback);
+	const priceFor = (id: PlanId, fallback: string): string => (id === "pro" ? teamPriceLabel : fallback);
 	// The header column is narrow, so the VAT-inclusive figure drops "for EU consumers" here; the
 	// tier box and its tax line, above this table, say whom it is for.
 	const consumerPriceFor = (p: (typeof PLAN_CATALOG)[number]): string | null =>
-		p.id === "team" ? teamConsumerPrice : p.paid ? eurConsumerPrice(p.priceMonthly) : null;
+		p.id === "pro" ? teamConsumerPrice : p.paid ? eurConsumerPrice(p.priceMonthly) : null;
 	return (
 		<section style={{ padding: "72px 0", borderTop: "1px solid var(--border)" }}>
 			<Wrap>
@@ -677,7 +677,7 @@ function PricingClose() {
  * price right above it, so the line is left out until the two agree again.
  */
 function proConsumerPrice(shownEurLabel: string): string | null {
-	const pro = PLAN_CATALOG.find((p) => p.id === "team");
+	const pro = PLAN_CATALOG.find((p) => p.id === "pro");
 	const eur = pro?.priceMonthly?.eur;
 	if (eur == null || shownEurLabel !== formatSeatPrice(eur, "eur", "month")) return null;
 	return eurConsumerPrice(pro?.priceMonthly);
