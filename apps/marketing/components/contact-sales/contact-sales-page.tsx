@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 // The contact-sales page (design c1), #8257: what Enterprise is for and what happens next on the left,
-// the form on the right. It is the site's one Enterprise form; /contact keeps demos, services projects
-// and everything else.
+// the form on the right. It is the site's one Enterprise form; /contact keeps demos and everything
+// else.
 
 import type { Metadata } from "next";
 import { SiteShell } from "@repo/brand/site-shell";

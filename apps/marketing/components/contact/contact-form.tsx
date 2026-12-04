@@ -41,14 +41,12 @@ import {
 /** The submit button's words for each topic, when the caller does not pass its own. */
 const SUBMIT_LABELS: Record<ContactTopic, string> = {
 	demo: "Request a demo",
-	services: "Send project details",
 	other: "Send message",
 };
 
 /** The message box's prompt for each topic — what a useful first message contains. */
 const MESSAGE_PLACEHOLDERS: Record<ContactTopic, string> = {
 	demo: "Your stack — which clouds, how many clusters, how many teams.",
-	services: "What you are running, and what you need built, audited or run.",
 	other: "What can we help with?",
 };
 

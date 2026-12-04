@@ -8,8 +8,8 @@ import { parseContactTopic } from "@/lib/validations/contact.schema";
 export const metadata = CONTACT_METADATA;
 
 /**
- * The general contact page. `?topic=demo|services|other` presets the topic field;
- * anything else opens on a product demo. `?topic=enterprise`, which older links
+ * The general contact page. `?topic=demo|other` presets the topic field;
+ * anything else — including the retired `?topic=services` — opens on a product demo. `?topic=enterprise`, which older links
  * carry, goes to the contact-sales form, the one Enterprise form (#8257).
  */
 export default async function ContactRoute({
