@@ -27,7 +27,7 @@ const NOW = new Date("2026-11-28T15:30:00.000Z");
 /** A gift exactly as the console's toStaffView serialises it. */
 const GIFT = {
 	id: "00000000-0000-4000-8000-000000000001",
-	plan: "team",
+	plan: "pro",
 	termMonths: 3,
 	seats: null,
 	note: null,
@@ -52,10 +52,10 @@ describe("toCreateGiftBody", () => {
 	const values = (over: Partial<ReturnType<typeof giftFormDefaults>> = {}) =>
 		giftFormSchema.parse({ ...giftFormDefaults(NOW), reason: "launch partner", ...over });
 
-	it("sends Pro under the id the deployed console accepts (still `team`), the numeric term, null seats and note, and the end of the chosen day", () => {
+	it("sends Pro under the id the deployed console accepts (`pro`), the numeric term, null seats and note, and the end of the chosen day", () => {
 		expect(toCreateGiftBody(values({ termMonths: "12" }))).toEqual({
 			termMonths: 12,
-			plan: "team",
+			plan: "pro",
 			seats: null,
 			note: null,
 			expiresAt: "2026-12-28T23:59:59.999Z",
@@ -114,15 +114,13 @@ describe("the console's answers", () => {
 		expect(giftPageSchema.safeParse({ gifts: [{ ...GIFT, somethingNew: 1 }], nextBefore: null }).success).toBe(true);
 	});
 
-	it.each(["team", "pro"])("reads a %j gift as Pro (`pro`), either side of the console's #7989 rename", (plan) => {
-		const page = giftPageSchema.parse({ gifts: [{ ...GIFT, plan }], nextBefore: null });
+	it("reads a `pro` gift as Pro", () => {
+		const page = giftPageSchema.parse({ gifts: [GIFT], nextBefore: null });
 		expect(page.gifts[0]?.plan).toBe("pro");
 	});
 
-	it("refuses a plan other than Pro", () => {
-		expect(giftPageSchema.safeParse({ gifts: [{ ...GIFT, plan: "enterprise" }], nextBefore: null }).success).toBe(
-			false,
-		);
+	it.each(["enterprise", "team"])("refuses %j: a gift is Pro, and the legacy `team` id is gone (#8323)", (plan) => {
+		expect(giftPageSchema.safeParse({ gifts: [{ ...GIFT, plan }], nextBefore: null }).success).toBe(false);
 	});
 });
 

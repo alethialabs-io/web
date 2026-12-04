@@ -27,9 +27,9 @@ import { getServiceDb } from "@/lib/db";
 import { organizationBilling } from "@repo/platform/console-refs";
 import { withPlatformAudit } from "@/lib/platform/audit";
 import { setOrgPlan } from "@/lib/platform/console-client";
-import { CONSOLE_PRO_PLAN_ID, PRO_PLAN_ID, toConsolePlanId } from "@/lib/platform/plan-id";
+import { CONSOLE_PRO_PLAN_ID, PRO_PLAN_ID } from "@/lib/platform/plan-id";
 import { MAX_GRANT_DAYS } from "./constants";
-import { type EarlyAccessPlan, type EarlyAccessStatus, earlyAccessPlanOf, earlyAccessRequest } from "./data";
+import { type EarlyAccessPlan, type EarlyAccessStatus, earlyAccessRequest } from "./data";
 
 const reason = z.string().trim().min(1, "A reason is required").max(2000);
 
@@ -51,8 +51,8 @@ export interface EarlyAccessActionResult {
 }
 
 /**
- * The request's organization and plan, or null when there is no such request. A stored legacy `team`
- * is read as `pro`, so a Pro request can never fall into the AI-tier branch of `grantWrite`.
+ * The request's organization and plan, or null when there is no such request. `plan_wanted` holds
+ * `pro` for Pro: the console's CHECK on it admits only `pro`, `ai_plus` and `ai_max` since #7989.
  */
 async function readRequest(
 	requestId: string,
@@ -66,7 +66,7 @@ async function readRequest(
 		.from(earlyAccessRequest)
 		.where(eq(earlyAccessRequest.id, requestId))
 		.limit(1);
-	return row ? { ...row, planWanted: earlyAccessPlanOf(row.planWanted) } : null;
+	return row ?? null;
 }
 
 /**
@@ -125,7 +125,7 @@ interface GrantWrite {
  * the AI grant re-sends that plan with the LATER of the two end dates, rather than moving the plan's
  * end silently (the console refuses that). An open-ended plan grant is refused here: attaching a
  * term end to it would time-limit a grant nobody asked to limit. Pro is sent as the id the deployed
- * console accepts (`CONSOLE_PRO_PLAN_ID`), whichever id the billing row stores.
+ * console accepts (`CONSOLE_PRO_PLAN_ID`).
  */
 async function grantWrite(orgId: string, plan: EarlyAccessPlan, end: Date): Promise<GrantWrite> {
 	if (plan === PRO_PLAN_ID) return { plan: CONSOLE_PRO_PLAN_ID, status: "active", periodEnd: end.toISOString() };
@@ -159,7 +159,7 @@ async function grantWrite(orgId: string, plan: EarlyAccessPlan, end: Date): Prom
 	const later = row.currentPeriodEnd > end ? row.currentPeriodEnd : end;
 	return {
 		...ai,
-		plan: toConsolePlanId(row.plan),
+		plan: row.plan,
 		status: row.status,
 		seats: row.seats,
 		periodEnd: later.toISOString(),

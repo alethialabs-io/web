@@ -7,7 +7,6 @@
 import { desc, eq, ilike, or, sql } from "drizzle-orm";
 import { enterpriseContract } from "@repo/platform/schema";
 import { getServiceDb } from "@/lib/db";
-import { normalizePlanId } from "@/lib/platform/plan-id";
 import {
 	member,
 	organization,
@@ -72,8 +71,7 @@ export async function searchOrgs(search?: string): Promise<OrgListRow[]> {
 		.orderBy(desc(organization.createdAt))
 		.limit(50);
 
-	// A stored legacy `team` (before the console's #7989 migration) reads as `pro`.
-	return rows.map((r) => ({ ...r, plan: normalizePlanId(r.plan) }));
+	return rows;
 }
 
 export interface OrgMember {
@@ -152,7 +150,7 @@ export async function getOrgDetail(orgId: string): Promise<OrgDetail | null> {
 		slug: org.slug,
 		billing: billing
 			? {
-					plan: normalizePlanId(billing.plan),
+					plan: billing.plan,
 					status: billing.status,
 					seats: billing.seats,
 					currentPeriodEnd: billing.currentPeriodEnd?.toISOString() ?? null,
@@ -163,7 +161,7 @@ export async function getOrgDetail(orgId: string): Promise<OrgDetail | null> {
 		members,
 		contracts: contracts.map((c) => ({
 			id: c.id,
-			plan: normalizePlanId(c.plan),
+			plan: c.plan,
 			collectionMethod: c.collectionMethod,
 			seats: c.seats,
 			termStart: c.termStart.toISOString(),

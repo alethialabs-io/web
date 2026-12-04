@@ -13,22 +13,11 @@ import { desc, eq } from "drizzle-orm";
 import { boolean, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { getServiceDb } from "@/lib/db";
 import { organization } from "@repo/platform/console-refs";
-import { LEGACY_PRO_PLAN_ID, PRO_PLAN_ID } from "@/lib/platform/plan-id";
+import { PRO_PLAN_ID } from "@/lib/platform/plan-id";
 
 /** The plans a grant can be asked for (console: EARLY_ACCESS_PLANS). */
 export const EARLY_ACCESS_PLANS = [PRO_PLAN_ID, "ai_plus", "ai_max"] as const;
 export type EarlyAccessPlan = (typeof EARLY_ACCESS_PLANS)[number];
-
-/**
- * What `plan_wanted` may hold: a request written before the console's #7989 migration still says
- * `team` for Pro until that migration has run (lib/platform/plan-id.ts).
- */
-export type StoredEarlyAccessPlan = EarlyAccessPlan | typeof LEGACY_PRO_PLAN_ID;
-
-/** The plan a stored request asks for, with the legacy Pro id read as `pro`. */
-export function earlyAccessPlanOf(stored: StoredEarlyAccessPlan): EarlyAccessPlan {
-	return stored === LEGACY_PRO_PLAN_ID ? PRO_PLAN_ID : stored;
-}
 
 /** A request's lifecycle (console: EARLY_ACCESS_REQUEST_STATUSES). */
 export const EARLY_ACCESS_STATUSES = ["open", "granted", "declined", "converted"] as const;
@@ -39,7 +28,7 @@ export const earlyAccessRequest = pgTable("early_access_request", {
 	organizationId: uuid().notNull(),
 	country: text().notNull(),
 	vatId: text().notNull(),
-	planWanted: text().$type<StoredEarlyAccessPlan>().notNull(),
+	planWanted: text().$type<EarlyAccessPlan>().notNull(),
 	status: text().$type<EarlyAccessStatus>().notNull(),
 	requesterNote: text(),
 	viesValid: boolean(),
@@ -103,7 +92,7 @@ export async function listEarlyAccessRequests(limit = 200): Promise<EarlyAccessR
 		orgSlug,
 		country: r.country,
 		vatId: r.vatId,
-		plan: earlyAccessPlanOf(r.planWanted),
+		plan: r.planWanted,
 		status: r.status,
 		note: r.requesterNote,
 		vies: verdict(r.viesValid, r.viesCheckedAt),
