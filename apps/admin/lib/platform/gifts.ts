@@ -14,7 +14,7 @@
 // Imports stay relative: the staff app's vitest runs without the `@/` alias.
 
 import { z } from "zod";
-import { CONSOLE_PRO_PLAN_ID, LEGACY_PRO_PLAN_ID, PRO_PLAN_ID } from "./plan-id";
+import { CONSOLE_PRO_PLAN_ID, PRO_PLAN_ID } from "./plan-id";
 
 /** The terms a gift may run for, in months, as the console's `GIFT_TERM_MONTHS` declares them. */
 export const GIFT_TERMS = ["1", "3", "12"] as const;
@@ -151,8 +151,8 @@ const instant = z.string().datetime({ offset: true });
  */
 export const giftViewSchema = z.object({
 	id: z.string().uuid(),
-	/** Pro under either id: a console before alethialabs#7989 answers `team`, after it `pro`. */
-	plan: z.enum([PRO_PLAN_ID, LEGACY_PRO_PLAN_ID]).transform(() => GIFT_PLAN),
+	/** Pro: the only plan a gift gives (the console's plan_gift CHECK admits only `pro`). */
+	plan: z.literal(GIFT_PLAN),
 	termMonths: z.union([z.literal(1), z.literal(3), z.literal(12)]),
 	seats: z.number().int().nullable(),
 	note: z.string().nullable(),
