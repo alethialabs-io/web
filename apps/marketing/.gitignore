@@ -32,6 +32,8 @@ next-env.d.ts
 /public/hetzner/
 /public/icons/
 /public/brand/
+# Synced from @repo/legal/static (security.txt, RFC 9116) — do not commit.
+/public/.well-known/
 
 # velite generated content (the release posts; see velite.config.ts)
 /.velite/
