@@ -32,21 +32,22 @@ function failedPaths(input: Partial<ContactLeadInput>): string[] {
 describe("parseContactTopic", () => {
 	it("accepts each known topic", () => {
 		expect(parseContactTopic("demo")).toBe("demo");
-		expect(parseContactTopic("services")).toBe("services");
 		expect(parseContactTopic("other")).toBe("other");
 	});
 
 	it("falls back on a missing, unknown or differently cased value", () => {
 		expect(parseContactTopic(undefined)).toBe("demo");
 		expect(parseContactTopic("sales")).toBe("demo");
-		expect(parseContactTopic("Services")).toBe("demo");
-		expect(parseContactTopic("nope", "services")).toBe("services");
+		// The services offering is retired: an old /contact?topic=services link opens on the default.
+		expect(parseContactTopic("services")).toBe("demo");
+		expect(parseContactTopic(["services", "other"])).toBe("demo");
+		expect(parseContactTopic("nope", "other")).toBe("other");
 		// Enterprise has its own form (/contact/sales), so it is no longer a topic here.
 		expect(parseContactTopic("enterprise")).toBe("demo");
 	});
 
 	it("reads the first value of a repeated parameter", () => {
-		expect(parseContactTopic(["services", "demo"])).toBe("services");
+		expect(parseContactTopic(["other", "demo"])).toBe("other");
 	});
 });
 
@@ -55,9 +56,9 @@ describe("contactLeadSchema topic rules", () => {
 		expect(failedPaths(lead({ topic: "other" }))).toEqual([]);
 	});
 
-	it("requires a company size, but no product interest, for a services project", () => {
-		expect(failedPaths(lead({ topic: "services" }))).toEqual(["companySize"]);
-		expect(failedPaths(lead({ topic: "services", companySize: "11–50" }))).toEqual([]);
+	it("rejects the retired services topic", () => {
+		const result = contactLeadSchema.safeParse({ ...lead({}), topic: "services" });
+		expect(result.success ? [] : result.error.issues.map((issue) => issue.path.join("."))).toEqual(["topic"]);
 	});
 
 	it("requires both company size and product interest for a demo", () => {

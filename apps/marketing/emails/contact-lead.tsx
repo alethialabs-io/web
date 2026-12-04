@@ -10,7 +10,7 @@ import { CONTACT_TOPIC_LABELS, type ContactTopic } from "@/lib/validations/conta
 
 /**
  * Inbox subject for a new lead: the topic first, then who it is from — so the
- * inbox reads "Services project — Jordan Rivera, acme.com" and can be sorted
+ * inbox reads "Product demo — Jordan Rivera, acme.com" and can be sorted
  * by conversation without opening anything.
  *
  * `name` is whatever a public form was sent, so every run of whitespace —

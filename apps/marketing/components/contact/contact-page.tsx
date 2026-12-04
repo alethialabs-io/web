@@ -16,7 +16,7 @@ import { ContactForm } from "./contact-form";
  * same `LEGAL_ENTITY` record the legal pages read.
  */
 const DIRECT_ADDRESSES: { address: string; purpose: string }[] = [
-	{ address: SALES_MAIL, purpose: "Demos, Enterprise and services projects" },
+	{ address: SALES_MAIL, purpose: "Demos and Enterprise" },
 	{ address: LEGAL_ENTITY.securityEmail, purpose: "Vulnerability reports" },
 	{ address: LEGAL_ENTITY.privacyEmail, purpose: "Data-protection requests" },
 ];
