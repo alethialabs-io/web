@@ -3,9 +3,11 @@ name: Deploy
 # Ships apps/admin, apps/marketing and apps/blog to the production box after CI passed on main.
 # Keyless end to end:
 # - the images are pushed with this run's own token (packages: write);
-# - the box's address and ssh key are read from alethia/prod/env through GitHub OIDC and the
+# - the box's address, ssh key and tunnel route are read from alethia/prod/env through GitHub OIDC and the
 #   read-only alethia-deploy-reader role (alethialabs-io/alethialabs infra/aws-oidc), which trusts
 #   exactly repo:alethialabs-io/web:environment:production; nothing is stored in this repo;
+# - ssh goes through the Cloudflare Tunnel behind an Access service token (scripts/box-ssh-route.sh):
+#   the box has no public inbound port (alethialabs-io/ops infra/cp-hetzner);
 # - the box logs in to ghcr.io with this run's token for the pull, and out again on exit.
 #
 # Each app's tag is recorded on the box, in /opt/alethia/admin.image.env, marketing.image.env and
@@ -109,6 +111,13 @@ jobs:
       - name: Tag is a commit sha
         run: |
           [[ "$TAG" =~ ^[0-9a-f]{7,40}$ ]] || { echo "::error::tag '$TAG' is not a commit sha"; exit 1; }
+      # Only the ssh route helper; nothing else in the tree is read in a job holding the key.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          sparse-checkout: scripts/box-ssh-route.sh
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - name: Configure AWS credentials (OIDC, read-only vault role)
         uses: aws-actions/configure-aws-credentials@v6
         with:
@@ -125,13 +134,20 @@ jobs:
           [ -n "$HOST" ] || { echo "::error::DEPLOY_HOST is not in $ASM_SECRET_ID"; exit 1; }
           umask 077; mkdir -p ~/.ssh
           val DEPLOY_SSH_PRIVATE_KEY > ~/.ssh/deploy_key
-          unset json
-          SSHOPTS="-i $HOME/.ssh/deploy_key -o StrictHostKeyChecking=accept-new"
+          id="$(val DEPLOY_SSH_ACCESS_CLIENT_ID)"; secret="$(val DEPLOY_SSH_ACCESS_CLIENT_SECRET)"
+          [ -n "$id" ] && echo "::add-mask::$id"
+          [ -n "$secret" ] && echo "::add-mask::$secret"
+          BOX_SSH=(-i "$HOME/.ssh/deploy_key" -o StrictHostKeyChecking=accept-new)
+          # Over the Cloudflare Tunnel: the box has no public ssh port (scripts/box-ssh-route.sh).
+          # shellcheck source=/dev/null
+          . scripts/box-ssh-route.sh
+          box_route "$HOST" "$(val DEPLOY_SSH_TUNNEL_HOST)" "$id" "$secret"
+          unset json id secret
 
-          printf '%s' "$GHCR_PULL_TOKEN" | ssh $SSHOPTS "root@${HOST}" 'docker login ghcr.io -u github-actions --password-stdin >/dev/null'
-          trap 'ssh $SSHOPTS "root@${HOST}" "docker logout ghcr.io >/dev/null 2>&1" || true; rm -f ~/.ssh/deploy_key' EXIT
+          printf '%s' "$GHCR_PULL_TOKEN" | ssh "${BOX_SSH[@]}" "root@${BOX_TARGET}" 'docker login ghcr.io -u github-actions --password-stdin >/dev/null'
+          trap 'ssh "${BOX_SSH[@]}" "root@${BOX_TARGET}" "docker logout ghcr.io >/dev/null 2>&1" || true; rm -f ~/.ssh/deploy_key' EXIT
 
-          ssh $SSHOPTS "root@${HOST}" "TAG='${TAG}' bash -s" <<'REMOTE'
+          ssh "${BOX_SSH[@]}" "root@${BOX_TARGET}" "TAG='${TAG}' bash -s" <<'REMOTE'
           set -euo pipefail
           cd /opt/alethia
           cf="-f docker-compose.yml -f deploy/prod/docker-compose.prod.yml -f deploy/prod/docker-compose.tunnel.yml"
@@ -232,7 +248,9 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
-          sparse-checkout: scripts/roll-site.sh
+          sparse-checkout: |
+            scripts/roll-site.sh
+            scripts/box-ssh-route.sh
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - name: Configure AWS credentials (OIDC, read-only vault role)
@@ -251,16 +269,23 @@ jobs:
           [ -n "$HOST" ] || { echo "::error::DEPLOY_HOST is not in $ASM_SECRET_ID"; exit 1; }
           umask 077; mkdir -p ~/.ssh
           val DEPLOY_SSH_PRIVATE_KEY > ~/.ssh/deploy_key
-          unset json
-          SSHOPTS="-i $HOME/.ssh/deploy_key -o StrictHostKeyChecking=accept-new"
+          id="$(val DEPLOY_SSH_ACCESS_CLIENT_ID)"; secret="$(val DEPLOY_SSH_ACCESS_CLIENT_SECRET)"
+          [ -n "$id" ] && echo "::add-mask::$id"
+          [ -n "$secret" ] && echo "::add-mask::$secret"
+          BOX_SSH=(-i "$HOME/.ssh/deploy_key" -o StrictHostKeyChecking=accept-new)
+          # Over the Cloudflare Tunnel: the box has no public ssh port (scripts/box-ssh-route.sh).
+          # shellcheck source=/dev/null
+          . scripts/box-ssh-route.sh
+          box_route "$HOST" "$(val DEPLOY_SSH_TUNNEL_HOST)" "$id" "$secret"
+          unset json id secret
 
-          printf '%s' "$GHCR_PULL_TOKEN" | ssh $SSHOPTS "root@${HOST}" 'docker login ghcr.io -u github-actions --password-stdin >/dev/null'
-          trap 'ssh $SSHOPTS "root@${HOST}" "docker logout ghcr.io >/dev/null 2>&1" || true; rm -f ~/.ssh/deploy_key' EXIT
+          printf '%s' "$GHCR_PULL_TOKEN" | ssh "${BOX_SSH[@]}" "root@${BOX_TARGET}" 'docker login ghcr.io -u github-actions --password-stdin >/dev/null'
+          trap 'ssh "${BOX_SSH[@]}" "root@${BOX_TARGET}" "docker logout ghcr.io >/dev/null 2>&1" || true; rm -f ~/.ssh/deploy_key' EXIT
 
           # Pulls, records the tags, recreates marketing and blog only, checks they stay up from the
           # new images and that /, /news and /news/feed.xml serve through the edge; on any failure it
           # restores the previous tags and tag files and exits 1.
-          ssh $SSHOPTS "root@${HOST}" "bash -s -- '${TAG}'" < scripts/roll-site.sh
+          ssh "${BOX_SSH[@]}" "root@${BOX_TARGET}" "bash -s -- '${TAG}'" < scripts/roll-site.sh
       # The same routes again, from outside the box, so the verdict does not rest on the box's own view.
       - name: The public site answers
         run: |
