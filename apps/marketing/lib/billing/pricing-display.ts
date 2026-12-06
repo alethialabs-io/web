@@ -51,11 +51,7 @@ export const getTeamPrice = unstable_cache(
 	async (): Promise<TeamPriceLabels> => {
 		const fallback: TeamPriceLabels = { usd: fallbackLabel("usd"), eur: fallbackLabel("eur") };
 		const stripe = getStripe();
-		// TEMPORARY fallback: alethialabs-io/alethialabs#8880 renamed the paid plan team -> pro, and
-		// the box's .env (written by the console deploy's assembler) now carries STRIPE_PRICE_PRO.
-		// STRIPE_PRICE_TEAM is read only so a box whose .env predates that rename keeps showing the
-		// live price. Delete the fallback once the *_TEAM keys are gone from alethia/prod/env.
-		const priceId = process.env.STRIPE_PRICE_PRO || process.env.STRIPE_PRICE_TEAM;
+		const priceId = process.env.STRIPE_PRICE_PRO;
 		if (!stripe || !priceId) return fallback;
 		try {
 			const price = await stripe.prices.retrieve(priceId, { expand: ["currency_options"] });
