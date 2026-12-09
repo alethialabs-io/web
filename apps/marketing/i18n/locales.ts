@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 /**
- * The marketing site's interface languages — the same two, the same cookie and the same rules as the
- * console's `apps/console/i18n/locales.ts` in the app repository.
+ * The marketing site's interface languages — the same two as the console's
+ * `apps/console/i18n/locales.ts` in the app repository.
  *
  * English is the source language: every message is written in English first and `messages/en/`
  * is the catalogue the types are derived from. Bulgarian is there because a buyer in Bulgaria
@@ -20,24 +20,29 @@ export type Locale = (typeof LOCALES)[number];
 const DEFAULT_LOCALE: Locale = "en";
 
 /**
- * The cookie that remembers the visitor's choice. `NEXT_LOCALE` is next-intl's own default name,
- * and it is the SAME cookie the console writes: both apps are served from one origin (the
- * console's `marketing-zones.json`), so a buyer who picks Bulgarian on the pricing page arrives at
- * sign-up already in Bulgarian, and a choice made in the console carries back to the site.
+ * The ONLY routes a visitor may see in Bulgarian — each one fully and reliably translated, and each
+ * one a Bulgarian buyer needs. Every other route is English, whatever the browser asks for (founder
+ * ruling, 2026-12-09: English by default; a page becomes Bulgarian only once it is fully translated;
+ * no language switch on the site). A route joins this list in the PR that finishes its translation.
+ *
+ * - `/pricing` — the page and its catalogue are translated in full.
+ * - The legal documents with a Bulgarian text in `@alethialabs/legal`: Terms, Refunds and Consumer
+ *   rights carry it inside their own sealed file; Privacy, Cookies and Acceptable use have a
+ *   separate translation module. On these the Bulgarian text is rendered AS the page
+ *   (`components/legal/legal-shell.tsx`).
+ *
+ * `/imprint` is NOT here: its body exists in English only, so in Bulgarian it would be a Bulgarian
+ * frame around an English page.
  */
-export const LOCALE_COOKIE = "NEXT_LOCALE";
-
-/** One year, in seconds — the choice is a preference, not a session. */
-const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
-
-/**
- * The `document.cookie` string that stores a language choice: the whole origin (`path=/`, so the
- * marketing routes see it too), a year, `SameSite=Lax`, and `Secure` on https. Not HttpOnly by
- * nature — the browser sets it — and it carries nothing but the two-letter code.
- */
-export function localeCookie(locale: Locale, secure: boolean): string {
-	return `${LOCALE_COOKIE}=${locale}; path=/; max-age=${LOCALE_COOKIE_MAX_AGE}; samesite=lax${secure ? "; secure" : ""}`;
-}
+export const LOCALIZED_ROUTES: readonly string[] = [
+	"/pricing",
+	"/terms",
+	"/privacy",
+	"/cookies",
+	"/acceptable-use",
+	"/refunds",
+	"/consumer-rights",
+];
 
 /** Narrows an untrusted value (a cookie, a header) to a supported locale. */
 export function isLocale(value: unknown): value is Locale {
@@ -45,15 +50,15 @@ export function isLocale(value: unknown): value is Locale {
 }
 
 /**
- * The language for a request: an explicit choice (the cookie) wins; with none, the first
- * supported language in `Accept-Language`, by its stated order of preference; else English.
+ * The language for a request: Bulgarian only when `path` is in {@link LOCALIZED_ROUTES} AND the
+ * browser's `Accept-Language` prefers Bulgarian over English; else English. No cookie is read: the
+ * site offers no language choice to remember.
  *
  * Only the primary subtag is read (`bg-BG` → `bg`), and a `q=0` entry is a refusal, not a
  * preference.
  */
-export function resolveLocale(cookieValue: string | undefined, acceptLanguage: string | null): Locale {
-	if (isLocale(cookieValue)) return cookieValue;
-	if (!acceptLanguage) return DEFAULT_LOCALE;
+export function resolveLocale(acceptLanguage: string | null, path: string | null): Locale {
+	if (!acceptLanguage || path === null || !LOCALIZED_ROUTES.includes(path)) return DEFAULT_LOCALE;
 	const ranked = acceptLanguage
 		.split(",")
 		.map((part, index) => {

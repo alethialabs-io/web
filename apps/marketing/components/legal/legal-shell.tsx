@@ -3,10 +3,10 @@
 
 import { BULGARIAN_TRANSLATIONS } from "@repo/legal/pages/bulgarian-translations";
 import { SiteShell } from "@/components/site/site-shell";
-import type { ReactNode } from "react";
+import { Children, isValidElement, type ReactNode } from "react";
 import Link from "next/link";
+import { formatDate } from "@repo/format";
 import { getLocale, getTranslations } from "next-intl/server";
-import { BulgarianVersionNotice } from "@/components/legal/bulgarian-version-notice";
 
 interface LegalShellProps {
 	/** Document title rendered as the page heading. */
@@ -89,6 +89,31 @@ function hasDocumentKey(href: string): href is keyof typeof DOCUMENT_KEYS {
 	return href in DOCUMENT_KEYS;
 }
 
+/**
+ * The catalogue key of each document that has a Bulgarian text, by the English title its page gives
+ * this shell — so a Bulgarian page is headed by its Bulgarian name, not the sealed English title.
+ */
+const BULGARIAN_TITLE_KEYS: Readonly<Partial<Record<string, "terms" | "refunds" | "consumerRights" | "privacy" | "cookies" | "acceptableUse">>> = {
+	"Terms of Service": "terms",
+	"Refund policy": "refunds",
+	"Consumer rights": "consumerRights",
+	"Privacy Policy": "privacy",
+	"Cookie Notice": "cookies",
+	"Acceptable Use Policy": "acceptableUse",
+};
+
+/** The sealed "last updated" date (`December 7, 2026`) in Bulgarian, or as written if it does not parse. */
+function bulgarianDate(lastUpdated: string): string {
+	const at = Date.parse(`${lastUpdated} UTC`);
+	return Number.isNaN(at) ? lastUpdated : formatDate(at, "date", "UTC", "bg-BG");
+}
+
+/** Whether a top-level child of a sealed document is its Bulgarian text (`<section id="bg">`). */
+function isBulgarianSection(node: ReactNode): boolean {
+	if (!isValidElement<{ id?: unknown }>(node)) return false;
+	return node.props.id === "bg";
+}
+
 /** The documents in one `/legal` group, in list order. */
 export function legalDocumentsIn(group: LegalGroup): LegalDocumentLink[] {
 	return DOCUMENTS.filter((doc) => doc.group === group);
@@ -108,14 +133,20 @@ export function legalDocumentsIn(group: LegalGroup): LegalDocumentLink[] {
  * them one click apart instead of orphaned. `DOCUMENTS` above is exported so
  * the `/legal` index reads the same list rather than a copy.
  *
- * In Bulgarian, the frame's own words are Bulgarian and a line above the document points at its
- * Bulgarian section — the sealed text itself (`title`, `lastUpdated`, the body) is rendered exactly
- * as `@alethialabs/legal` ships it.
+ * ONE LANGUAGE PER PAGE, never side by side, and no switch (ruling 2026-12-09). English is the page
+ * for everyone, except on a route in `LOCALIZED_ROUTES` (`i18n/locales.ts`) for a browser that
+ * prefers Bulgarian — the request's locale already says which. The sealed documents
+ * (`@alethialabs/legal`) are rendered from their bytes exactly as shipped; this frame only chooses
+ * WHICH part of them to show, so the content hashes still name what a reader sees:
  *
- * A document with no Bulgarian text inside its own sealed file (Privacy, Cookies, Acceptable use)
- * may have a translation in `BULGARIAN_TRANSLATIONS`, keyed by the English title this shell is
- * given. It is rendered after the English body, in every language, as that page's `#bg` section —
- * the same place the bilingual pages keep theirs — so the sealed English bytes never change.
+ * - Terms, Refunds and Consumer rights carry their Bulgarian text inside their own sealed file, as
+ *   one top-level `<section id="bg">`. English shows everything but that section; Bulgarian shows
+ *   only it.
+ * - Privacy, Cookies and Acceptable use have their Bulgarian translation in a separate module
+ *   (`BULGARIAN_TRANSLATIONS`, keyed by the English title this shell is given). English shows the
+ *   sealed body; Bulgarian shows the translation in its place.
+ *
+ * A Bulgarian request for a document with neither falls back to English rather than to nothing.
  */
 export async function LegalShell({ title, lastUpdated, children }: LegalShellProps) {
 	const [t, tDocs, locale] = await Promise.all([
@@ -124,21 +155,25 @@ export async function LegalShell({ title, lastUpdated, children }: LegalShellPro
 		getLocale(),
 	]);
 	const Translation = BULGARIAN_TRANSLATIONS[title];
+	const parts = Children.toArray(children);
+	const english = parts.filter((part) => !isBulgarianSection(part));
+	const bulgarian = parts.filter(isBulgarianSection);
+	const inBulgarian = locale === "bg" && (Translation !== undefined || bulgarian.length > 0);
+	const body = !inBulgarian ? english : Translation ? <Translation /> : bulgarian;
+	const titleKey = BULGARIAN_TITLE_KEYS[title];
+	const heading = inBulgarian && titleKey ? tDocs(titleKey) : title;
+	const updated = inBulgarian ? bulgarianDate(lastUpdated) : lastUpdated;
 	return (
 		<SiteShell>
 			<div className="w-full max-w-2xl mx-auto px-6 pt-20 pb-24">
 				<header className="mb-10">
 					<h1 className="text-3xl font-semibold tracking-tight text-foreground">
-						{title}
+						{heading}
 					</h1>
-					<p className="vx-eyebrow mt-3">{t("lastUpdated", { date: lastUpdated })}</p>
-					{locale === "bg" ? <BulgarianVersionNotice /> : null}
+					<p className="vx-eyebrow mt-3">{t("lastUpdated", { date: updated })}</p>
 				</header>
 
-				<div className="vx-prose">
-					{children}
-					{Translation ? <Translation /> : null}
-				</div>
+				<div className="vx-prose">{body}</div>
 
 				<nav
 					aria-label={t("navLabel")}

@@ -53,11 +53,14 @@ describe("message catalogues", () => {
 });
 
 describe("resolveLocale", () => {
-	it("prefers the stored choice, then the browser, then English", () => {
-		expect(resolveLocale("bg", "en-US")).toBe("bg");
-		expect(resolveLocale(undefined, "bg-BG,bg;q=0.9")).toBe("bg");
-		expect(resolveLocale(undefined, "de-DE,bg;q=0.7,en;q=0.9")).toBe("en");
-		expect(resolveLocale("fr", null)).toBe("en");
-		expect(resolveLocale(undefined, "bg;q=0")).toBe("en");
+	it("is English on every News route, whatever the browser prefers", () => {
+		expect(resolveLocale("bg-BG,bg;q=0.9", "/news")).toBe("en");
+		expect(resolveLocale("bg-BG,bg;q=0.9", null)).toBe("en");
+	});
+
+	it("follows a Bulgarian browser only on a localized route (the marketing site's list)", () => {
+		expect(resolveLocale("bg-BG,bg;q=0.9", "/pricing")).toBe("bg");
+		expect(resolveLocale("de-DE,bg;q=0.7,en;q=0.9", "/pricing")).toBe("en");
+		expect(resolveLocale("bg;q=0", "/pricing")).toBe("en");
 	});
 });

@@ -13,7 +13,7 @@ import { brandFontVariables } from "@repo/brand/fonts";
 import { AlethiaMark } from "@repo/brand/lockup";
 import { Button } from "@repo/ui/button";
 import { ErrorState } from "@repo/ui/error-state";
-import { LOCALE_COOKIE, type Locale, resolveLocale } from "@/i18n/locales";
+import type { Locale } from "@/i18n/locales";
 import bgErrors from "@/i18n/messages/bg/errors.json";
 import enErrors from "@/i18n/messages/en/errors.json";
 import "./global.css";
@@ -21,13 +21,9 @@ import "./global.css";
 /** This page replaces the root layout, so the message provider is gone: it carries its own words. */
 const TEXT: Readonly<Record<Locale, typeof enErrors.error>> = { en: enErrors.error, bg: bgErrors.error };
 
-/** The reader's language as the server would resolve it: the `NEXT_LOCALE` cookie, else the browser's. */
+/** News is English (i18n/request.ts), in the browser as on the server. */
 function browserLocale(): Locale {
-	const cookie = document.cookie
-		.split(";")
-		.map((part) => part.trim().split("="))
-		.find(([name]) => name === LOCALE_COOKIE)?.[1];
-	return resolveLocale(cookie, navigator.languages.join(","));
+	return "en";
 }
 
 /** The language never changes while this page is up, so there is nothing to subscribe to. */

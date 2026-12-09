@@ -12,7 +12,6 @@ import { Chrome } from "@repo/brand/site-chrome";
 import { ConsentProvider } from "@repo/brand/site-consent";
 import { SiteFooter } from "@repo/brand/site-footer";
 import { Header as SiteHeader } from "@repo/brand/site-header";
-import { LanguageSwitch } from "@/components/i18n/language-switch";
 
 /** News's title and description in the reader's language (`i18n/request.ts` resolves it). */
 export async function generateMetadata(): Promise<Metadata> {
@@ -55,12 +54,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
 				    them by those alias names, which only a direct dependency provides. */}
 				<ThemeProvider attribute="class" defaultTheme="light" enableSystem>
 					<ConsentProvider>
-						{/* The header, footer and every page read the same language: the NEXT_LOCALE
-						    cookie the marketing site and the console share, else Accept-Language. The
-						    switch writes that cookie, so a choice made here follows the reader back. */}
+						{/* The header, footer and every page read the same language (i18n/request.ts).
+						    There is no language switch. */}
 						<NextIntlClientProvider>
 							<Chrome />
-							<SiteHeader locale={locale} languageSwitch={<LanguageSwitch />} />
+							<SiteHeader locale={locale} />
 							<main className="flex-1">{children}</main>
 							<SiteFooter locale={locale} />
 						</NextIntlClientProvider>
