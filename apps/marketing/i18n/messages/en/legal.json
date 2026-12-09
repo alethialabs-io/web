@@ -4,11 +4,6 @@
 		"allDocuments": "All legal documents",
 		"navLabel": "Legal documents"
 	},
-	"bgNotice": {
-		"hasBulgarian": "This document also has a Bulgarian version on this page.",
-		"toBulgarian": "Go to the Bulgarian text",
-		"englishOnly": "This document is currently available in English only."
-	},
 	"documents": {
 		"privacy": "Privacy",
 		"privacyRequests": "Privacy requests",

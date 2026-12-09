@@ -5,12 +5,12 @@
 // The marketing app's catastrophic boundary: it renders only when the ROOT layout itself fails, so it
 // supplies its own <html>/<body>, re-declares the brand fonts and imports the stylesheet, and relies
 // on no provider (no theme class: the light token set applies). Same copy as `error.tsx`, in the
-// visitor's language: with no intl provider above it, the language is read in the browser from the
-// NEXT_LOCALE cookie, else the browser's languages, the way i18n/request.ts reads them on the server.
+// page's language: with no intl provider above it, the language is read in the browser from the path
+// and the browser's languages, the way i18n/request.ts reads them on the server.
 
 import { useEffect, useSyncExternalStore } from "react";
 import { createTranslator } from "next-intl";
-import { type Locale, LOCALE_COOKIE, resolveLocale } from "@/i18n/locales";
+import { type Locale, resolveLocale } from "@/i18n/locales";
 import { MESSAGES } from "@/i18n/messages";
 import Link from "next/link";
 import { brandFontVariables } from "@repo/brand/fonts";
@@ -19,16 +19,12 @@ import { Button } from "@repo/ui/button";
 import { ErrorState } from "@repo/ui/error-state";
 import "./globals.css";
 
-/** The visitor's language as the browser knows it: the stored choice, else its preferred languages. */
+/** The page's language as the browser can tell it: its path and its preferred languages. */
 function browserLocale(): Locale {
-	const cookie = document.cookie
-		.split("; ")
-		.find((part) => part.startsWith(`${LOCALE_COOKIE}=`))
-		?.slice(LOCALE_COOKIE.length + 1);
-	return resolveLocale(cookie, navigator.languages.join(","));
+	return resolveLocale(navigator.languages.join(","), window.location.pathname);
 }
 
-/** The server cannot see the browser's choice; it renders English, as i18n/request.ts would with none. */
+/** The server render has no browser to read; it renders English. */
 function serverLocale(): Locale {
 	return "en";
 }

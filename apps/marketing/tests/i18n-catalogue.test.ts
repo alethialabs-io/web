@@ -6,7 +6,7 @@
 
 import { describe, expect, it } from "vitest";
 import { EN_MESSAGES, MESSAGES } from "@/i18n/messages";
-import { resolveLocale } from "@/i18n/locales";
+import { LOCALIZED_ROUTES, resolveLocale } from "@/i18n/locales";
 
 type Tree = { readonly [key: string]: string | Tree };
 
@@ -48,11 +48,20 @@ describe("message catalogues", () => {
 });
 
 describe("resolveLocale", () => {
-	it("prefers the stored choice, then the browser, then English", () => {
-		expect(resolveLocale("bg", "en-US")).toBe("bg");
-		expect(resolveLocale(undefined, "bg-BG,bg;q=0.9")).toBe("bg");
-		expect(resolveLocale(undefined, "de-DE,bg;q=0.7,en;q=0.9")).toBe("en");
-		expect(resolveLocale("fr", null)).toBe("en");
-		expect(resolveLocale(undefined, "bg;q=0")).toBe("en");
+	it("is English on every route outside LOCALIZED_ROUTES, whatever the browser prefers", () => {
+		expect(resolveLocale("bg-BG,bg;q=0.9", "/")).toBe("en");
+		expect(resolveLocale("bg-BG,bg;q=0.9", "/home")).toBe("en");
+		expect(resolveLocale("bg-BG,bg;q=0.9", "/imprint")).toBe("en");
+		expect(resolveLocale("bg-BG,bg;q=0.9", "/pricing/extra")).toBe("en");
+		expect(resolveLocale("bg-BG,bg;q=0.9", null)).toBe("en");
+	});
+
+	it("follows a Bulgarian browser on a localized route, and only a Bulgarian one", () => {
+		for (const path of LOCALIZED_ROUTES) expect(resolveLocale("bg-BG,bg;q=0.9", path)).toBe("bg");
+		expect(resolveLocale("en-US", "/pricing")).toBe("en");
+		expect(resolveLocale("de-DE,bg;q=0.7,en;q=0.9", "/pricing")).toBe("en");
+		expect(resolveLocale("de-DE,bg;q=0.7", "/terms")).toBe("bg");
+		expect(resolveLocale("bg;q=0", "/pricing")).toBe("en");
+		expect(resolveLocale(null, "/pricing")).toBe("en");
 	});
 });

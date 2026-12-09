@@ -38,4 +38,11 @@ describe("marketing proxy", () => {
 		const response = proxy(request("/home", true));
 		expect(response.headers.get("x-middleware-next")).toBe("1");
 	});
+
+	it("publishes the page's path, replacing any the client sent", () => {
+		const forged = new NextRequest("https://alethialabs.io/pricing", { headers: { "x-marketing-path": "/terms" } });
+		const response = proxy(forged);
+		expect(response.headers.get("x-middleware-next")).toBe("1");
+		expect(response.headers.get("x-middleware-request-x-marketing-path")).toBe("/pricing");
+	});
 });

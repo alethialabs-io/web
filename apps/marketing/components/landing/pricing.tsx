@@ -9,7 +9,6 @@ import { Button } from "@repo/ui/button";
 import { Badge } from "@repo/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@repo/ui/table";
 import { Accordion, AccordionContent, AccordionHeader, AccordionItem, AccordionTrigger } from "@repo/ui/accordion";
-import { SegmentedControl } from "@repo/ui/segmented-control";
 import { Input } from "@repo/ui/input";
 import { cn } from "@repo/ui/utils";
 import {
@@ -32,6 +31,7 @@ import {
 	PLAN_CATALOG,
 	type LaunchWording,
 	type PlanId,
+	type PriceByCurrency,
 	type SupportedCurrency,
 } from "@repo/plan-catalog";
 import { formatDate } from "@repo/format";
@@ -285,14 +285,12 @@ function TierBox({
 	teamPriceLabel,
 	teamConsumerPrice,
 	currency,
-	onCurrency,
 	paid,
 	trial,
 }: {
 	teamPriceLabel: string;
 	teamConsumerPrice: string | null;
 	currency: SupportedCurrency;
-	onCurrency: (c: SupportedCurrency) => void;
 	paid: PaidAvailabilityCopy;
 	trial: PaidAvailabilityCopy;
 }) {
@@ -301,18 +299,6 @@ function TierBox({
 	return (
 		<section className="pb-[96px]">
 			<Wrap>
-				<div className="mb-4 flex flex-wrap justify-end gap-3">
-					<SegmentedControl
-						label={t("tier.currency")}
-						mono
-						options={[
-							{ value: "usd" as SupportedCurrency, label: "usd" },
-							{ value: "eur" as SupportedCurrency, label: "eur" },
-						]}
-						value={currency}
-						onChange={onCurrency}
-					/>
-				</div>
 				<div style={{ border: "1px solid var(--border)", background: "var(--surface)" }}>
 					<div className="grid grid-cols-1 divide-y divide-border md:grid-cols-3 md:divide-x md:divide-y-0">
 						{plans.map((plan) => (
@@ -321,7 +307,7 @@ function TierBox({
 								plan={plan}
 								plans={plans}
 								priceLabel={plan.id === "pro" ? teamPriceLabel : plan.priceLabel}
-								consumerPrice={plan.id === "pro" ? teamConsumerPrice : eurConsumerPrice(plan.priceMonthly)}
+								consumerPrice={plan.id === "pro" ? teamConsumerPrice : consumerPriceIn(currency, plan.priceMonthly)}
 								paid={paid}
 								trial={trial}
 							/>
@@ -339,7 +325,7 @@ function TierBox({
 }
 
 /**
- * The AI add-ons, priced from `AI_PLAN_CATALOG` in the selected currency. AI is a separate
+ * The AI add-ons, priced from `AI_PLAN_CATALOG` in the page's one currency. AI is a separate
  * product from the workspace plan, so it is one line under the tier box rather than a fourth
  * column, and it carries the same launch notice as Pro: it is sold behind the same gate.
  */
@@ -360,7 +346,7 @@ function AiAddOns({
 			<span style={{ ...eyebrow, fontSize: 9 }}>{t("label")}</span>
 			{PAID_AI_PLANS.map((entry) => {
 				const tier = localizeAiPlan(entry, locale);
-				const consumerPrice = eurConsumerPrice(tier.priceMonthly);
+				const consumerPrice = consumerPriceIn(currency, tier.priceMonthly);
 				return (
 				<span key={tier.id} className="flex items-baseline gap-2">
 					<span className="text-ui-md font-semibold text-text-primary">{tier.name}</span>
@@ -473,11 +459,13 @@ function MatrixCell({ value, head }: { value: MatrixValue; head: boolean }) {
 function Matrix({
 	teamPriceLabel,
 	teamConsumerPrice,
+	currency,
 	query,
 	onQuery,
 }: {
 	teamPriceLabel: string;
 	teamConsumerPrice: string | null;
+	currency: SupportedCurrency;
 	query: string;
 	onQuery: (q: string) => void;
 }) {
@@ -496,7 +484,7 @@ function Matrix({
 	// The header column is narrow, so the VAT-inclusive figure drops "for EU consumers" here; the
 	// tier box and its tax line, above this table, say whom it is for.
 	const consumerPriceFor = (p: (typeof PLAN_CATALOG)[number]): string | null =>
-		p.id === "pro" ? teamConsumerPrice : p.paid ? eurConsumerPrice(p.priceMonthly) : null;
+		p.id === "pro" ? teamConsumerPrice : p.paid ? consumerPriceIn(currency, p.priceMonthly) : null;
 	return (
 		<section style={{ padding: "72px 0", borderTop: "1px solid var(--border)" }}>
 			<Wrap>
@@ -733,11 +721,23 @@ function proConsumerPrice(shownEurLabel: string, locale: CatalogLocale): string 
 	return eurConsumerPrice(pro?.priceMonthly);
 }
 
+/**
+ * The VAT-inclusive price an EU consumer pays, in the page's currency — EUR only. A USD page is
+ * shown to visitors outside the EU/EEA, who are not EU consumers, and a EUR figure beside a USD
+ * price would put two currencies on the page.
+ */
+function consumerPriceIn(currency: SupportedCurrency, price: PriceByCurrency | undefined): string | null {
+	return currency === "eur" ? eurConsumerPrice(price) : null;
+}
+
 interface PricingProps {
 	/** Pro (id `team`) per-seat label per currency, read live from Stripe (catalog fallback). */
 	teamPrice: Record<SupportedCurrency, string>;
-	/** Currency to show first (from the visitor's region); the toggle overrides. */
-	initialCurrency: SupportedCurrency;
+	/**
+	 * The ONE currency the page shows, from the visitor's country (`pageCurrency` on the server):
+	 * the same currency checkout charges. There is no currency switch.
+	 */
+	currency: SupportedCurrency;
 	/**
 	 * Whether paid plans and the trial can be started, and who can buy, from `paidAvailability()`.
 	 * Computed on the SERVER and passed in: it reads the deployment's checkout switch, which a
@@ -750,20 +750,19 @@ interface PricingProps {
 /**
  * Public pricing page body (between Header/Footer). Tiers come from PLAN_CATALOG — the
  * same source of truth as the in-app billing picker — so marketing never drifts from the
- * enforced entitlement ladder. The EUR/USD toggle (defaulted from the visitor's region)
- * switches the Pro per-seat label and the AI add-on prices.
+ * enforced entitlement ladder. Every price is in one currency, chosen from the visitor's region on
+ * the server; there is no currency switch.
  *
  * Whether any of it can be bought is `paidAvailability()` (#6906): open, announced for a date, or
  * closed — open once the console's live checkout switch is on and the go-live day has come. The notice beside a paid price, the trial button's state, the billing footnote and the
  * FAQ's billing answer all come from `paidAvailabilityCopy`, so this page cannot word it
  * differently from the console's upgrade sheet.
  */
-export function Pricing({ teamPrice, initialCurrency, launch }: PricingProps) {
-	const [currency, setCurrency] = useState<SupportedCurrency>(initialCurrency);
+export function Pricing({ teamPrice, currency, launch }: PricingProps) {
 	const [query, setQuery] = useState("");
 	const teamPriceLabel = teamPrice[currency];
 	const locale = catalogLocale(useLocale());
-	const teamConsumerPrice = proConsumerPrice(teamPrice.eur, locale);
+	const teamConsumerPrice = currency === "eur" ? proConsumerPrice(teamPrice.eur, locale) : null;
 	const wording = launchWording(locale, launch.openCells);
 	const paid = paidAvailabilityCopy(launch.paid, formatLaunchDay(locale), wording, locale);
 	const trial = paidAvailabilityCopy(launch.trial, formatLaunchDay(locale), wording, locale);
@@ -775,13 +774,13 @@ export function Pricing({ teamPrice, initialCurrency, launch }: PricingProps) {
 				teamPriceLabel={teamPriceLabel}
 				teamConsumerPrice={teamConsumerPrice}
 				currency={currency}
-				onCurrency={setCurrency}
 				paid={paid}
 				trial={trial}
 			/>
 			<Matrix
 				teamPriceLabel={teamPriceLabel}
 				teamConsumerPrice={teamConsumerPrice}
+				currency={currency}
 				query={query}
 				onQuery={setQuery}
 			/>

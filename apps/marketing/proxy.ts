@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { NextResponse, type NextRequest } from "next/server";
+import { PATH_HEADER } from "@/lib/path-header";
 
 // Better Auth's default session cookie (no custom cookiePrefix in the console
 // config). Prefixed with `__Secure-` once served over HTTPS.
@@ -15,6 +16,9 @@ const SESSION_COOKIE_SECURE = "__Secure-better-auth.session_token";
  * off to the console-owned `/dashboard`, which resolves the active org and
  * redirects to `/{org}`. `/home` is the inverse alias: session-bearing visitors
  * see the marketing homepage there, while anonymous visitors return to `/`.
+ *
+ * Every other page request passes through with its pathname in `PATH_HEADER` (replacing any value
+ * the client sent), which the request config reads to decide the page's language.
  */
 export function proxy(req: NextRequest) {
 	const hasSession =
@@ -25,7 +29,12 @@ export function proxy(req: NextRequest) {
 	if (req.nextUrl.pathname === "/home" && !hasSession) {
 		return NextResponse.redirect(new URL("/", req.url));
 	}
-	return NextResponse.next();
+	const forwarded = new Headers(req.headers);
+	forwarded.set(PATH_HEADER, req.nextUrl.pathname);
+	return NextResponse.next({ request: { headers: forwarded } });
 }
 
-export const config = { matcher: ["/", "/home"] };
+export const config = {
+	// Every page; not static assets, the image optimizer or files with an extension.
+	matcher: ["/((?!_next/static|_next/image|.*\\.[a-z0-9]+$).*)"],
+};
