@@ -21,7 +21,7 @@
 		"@repo/platform": "npm:@alethialabs/platform@^0.5.0",
 		"@repo/support": "npm:@alethialabs/support@^0.1.1",
 		"@repo/ui": "npm:@alethialabs/ui@^0.4.1",
-		"@tanstack/react-query": "^5.108.5",
+		"@tanstack/react-query": "^5.108.6",
 		"drizzle-orm": "^0.45.4",
 		"jose": "^6.3.0",
 		"lucide-react": "^0.577.0",
@@ -31,7 +31,7 @@
 		"postgres": "^3.4.9",
 		"react": "19.3.1",
 		"react-dom": "19.3.1",
-		"react-hook-form": "^7.92.0",
+		"react-hook-form": "^7.93.0",
 		"sonner": "^2.0.8",
 		"stripe": "^22.6.2",
 		"zod": "^4.6.7"
