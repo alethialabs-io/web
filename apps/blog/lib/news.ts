@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Alethia Labs <legal@alethialabs.io>
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { formatDate } from "@repo/format";
+import { type DateLocale, formatDate } from "@repo/format";
+import type { Locale } from "@/i18n/locales";
 import type { Post } from "@/lib/posts";
 
 /** The tier a news item belongs to; the union comes from the velite schema's `kind` enum. */
@@ -10,7 +11,11 @@ export type NewsKind = Post["kind"];
 /** The fields the index logic reads, so it can be tested without a velite build. */
 export type NewsItem = Pick<Post, "slug" | "kind" | "date" | "featured">;
 
-/** The singular label shown on a card, the hero and the post page. */
+/**
+ * The English label of each kind: the category the RSS feed writes (the marketing home page reads it
+ * back as the kind, so it must stay this word) and the kicker of the English OG image. What a reader
+ * sees on a page comes from the message catalogue (`news.kinds`), in their language.
+ */
 export const KIND_LABELS: Record<NewsKind, string> = {
 	announcement: "Announcement",
 	product: "Product",
@@ -21,15 +26,16 @@ export const KIND_LABELS: Record<NewsKind, string> = {
 
 /**
  * The filter chips, in order. `null` is "All". Every kind has a chip, so a reader can see that a
- * tier exists even while it is empty; the empty state says so.
+ * tier exists even while it is empty; the empty state says so. The chip's words are
+ * `news.filters.<kind>` (`news.filters.all` for `null`).
  */
-export const KIND_FILTERS: { kind: NewsKind | null; label: string }[] = [
-	{ kind: null, label: "All" },
-	{ kind: "announcement", label: "Announcements" },
-	{ kind: "product", label: "Product" },
-	{ kind: "engineering", label: "Engineering" },
-	{ kind: "changelog", label: "Changelog" },
-	{ kind: "company", label: "Company" },
+export const KIND_FILTERS: { kind: NewsKind | null }[] = [
+	{ kind: null },
+	{ kind: "announcement" },
+	{ kind: "product" },
+	{ kind: "engineering" },
+	{ kind: "changelog" },
+	{ kind: "company" },
 ];
 
 /** Narrows a string to a `NewsKind` without a cast. */
@@ -118,10 +124,16 @@ export function coverSrc(cover: string | undefined): string | undefined {
 	return cover.startsWith("/") ? cover : `https://assets.alethialabs.io/news/${cover}`;
 }
 
+/** The `@repo/format` date language for a page language. */
+export function dateLocaleOf(locale: Locale): DateLocale {
+	return locale === "bg" ? "bg-BG" : "en-GB";
+}
+
 /**
- * "15 Jul 2026". Pinned to UTC: a post's date is a calendar day stored as midnight UTC, and in the
- * server's zone west of Greenwich it would render as the day before.
+ * "15 Jul 2026" ("15.07.2026 г." in Bulgarian, as `@repo/format` words it). Pinned to UTC: a post's
+ * date is a calendar day stored as midnight UTC, and in the server's zone west of Greenwich it would
+ * render as the day before.
  */
-export function newsDate(iso: string): string {
-	return formatDate(iso, "date", "UTC");
+export function newsDate(iso: string, locale: Locale = "en"): string {
+	return formatDate(iso, "date", "UTC", dateLocaleOf(locale));
 }

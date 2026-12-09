@@ -9,6 +9,7 @@ import {
 	KIND_LABELS,
 	type NewsItem,
 	type NewsKind,
+	newsDate,
 	paginate,
 	parseKindFilter,
 	parsePage,
@@ -111,5 +112,12 @@ describe("coverSrc", () => {
 		expect(coverSrc("/news/static/launch.jpg")).toBe("/news/static/launch.jpg");
 		expect(coverSrc("2026/launch.jpg")).toBe("https://assets.alethialabs.io/news/2026/launch.jpg");
 		expect(coverSrc(undefined)).toBeUndefined();
+	});
+});
+
+describe("newsDate", () => {
+	it("prints a post's day in the page's language, pinned to UTC", () => {
+		expect(newsDate("2026-11-30T00:00:00.000Z")).toBe("30 Nov 2026");
+		expect(newsDate("2026-11-30T00:00:00.000Z", "bg")).toBe("30.11.2026 г.");
 	});
 });

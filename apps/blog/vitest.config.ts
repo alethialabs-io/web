@@ -6,9 +6,15 @@
 // joining the ratchet is its own recorded step (scripts/ts-coverage-sweep.json, a ci.yml step and
 // floors), not a side effect of adding tests.
 
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
+const here = path.dirname(fileURLToPath(import.meta.url));
+
 export default defineConfig({
+	// The app's own `@/` imports, as tsconfig.json maps them.
+	resolve: { alias: { "@": here } },
 	// Opt out of PostCSS config discovery: postcss.config.mjs names `@tailwindcss/postcss`, which
 	// vitest cannot load as a classic plugin (apps/marketing/vitest.config.ts records the error).
 	css: { postcss: {} },

@@ -1,0 +1,87 @@
+---
+title: "Целият процес – от твоя shell"
+description: "CLI-ят alethia пуска същите plan и apply като конзолата. Един файл описва проекта, а две команди го превръщат в работещ клъстер. Ето как."
+excerpt: "CLI-ят alethia пуска същите plan и apply като конзолата. Един файл описва проекта, а две команди го превръщат в работещ клъстер."
+---
+
+Това е третият пост от launch седмицата ни. Вчера минахме през конзолата. Днес правим същото от
+терминала, с CLI-я `alethia`.
+
+CLI-ят не пуска OpenTofu на твоята машина. Праща job-ове към control plane-а и runner ги изпълнява –
+точно както когато натиснеш **Plan** в конзолата. Затова конзолата и CLI-ят винаги показват един и същ
+проект.
+
+## Инсталирай и влез
+
+На macOS или Linux, с Homebrew:
+
+```bash
+brew install alethialabs-io/tap/alethia
+alethia login
+```
+
+`alethia login` отваря браузъра ти, за да одобриш входа. CLI-ят го има и за Windows, като Linux пакети
+и като Docker image; виж [Инсталация](/docs/get-started/install-the-cli).
+
+## Свържи облачен акаунт
+
+Всеки облак има своя команда за свързване. В AWS, GCP и Azure акаунтът се доверява на Alethia чрез
+федерация, така че няма ключ за поставяне. За Hetzner подаваш токен с обхват само върху проекта през
+стандартния вход:
+
+```bash
+alethia connector aws
+echo "$HCLOUD_TOKEN" | alethia connector hetzner --no-input --token-stdin
+```
+
+## Опиши проекта в един файл
+
+`alethia.yaml` съдържа цялата форма на проекта: къде върви, средите му и компонентите на всяка от тях.
+
+```yaml
+project: boutique
+cloud:
+  account: prod-account   # the label of the connected account
+  region: nbg1
+environments:
+  - name: prod
+    stage: production
+    components:
+      cluster:
+        node_min_size: 2
+        node_max_size: 3
+```
+
+## Plan, после apply
+
+```bash
+alethia plan    # what would change; writes nothing
+alethia apply   # shows the plan, asks, then deploys
+```
+
+`alethia plan` не записва нищо и не слага job на опашката. `alethia apply` показва същия plan и пита,
+преди да промени каквото и да е. В pipeline `alethia apply --yes --no-input` прескача въпроса.
+
+Два детайла правят `apply` безопасен за пускане отново и отново:
+
+- **Не трие нищо.** Среда или компонент, които ги има на сървъра, но не и във файла, се показват като
+  неуправлявани и не се пипат. Махането на нещо винаги е отделна, изрична команда.
+- **Отказва лош вход, преди да прати каквото и да е.** Грешно изписан ключ или непознат вид компонент
+  се съобщава веднага, с всички проблеми в един списък.
+
+За да следиш деплой, пусни `alethia jobs logs --latest --follow`. Командата излиза с резултата на
+job-а, така че скрипт може да реагира на него.
+
+## Какво сме тествали
+
+На всеки от четирите облака сме вдигнали клъстер през истинския бинарен файл `alethia`, не през тестов
+пряк път. Няколко стъпки по настройката още стават извън Alethia, защото облакът няма API за тях.
+Делегирането на DNS зона при регистратора ти е една от тях.
+
+## Прочети още
+
+- [Plan & Apply](/docs/reference/cli/plan-and-apply)
+- [Команди за connector](/docs/reference/cli/connector)
+- [Справочник на командите](/docs/reference/cli)
+
+Утре: какво върви на всеки клъстер след apply.

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { PostCover } from "@/components/news/post-cover";
 import { PostMeta } from "@/components/news/post-meta";
 import { NewsCard } from "@/components/news/news-card";
@@ -14,7 +15,8 @@ import type { Post } from "@/lib/posts";
  * has one, and otherwise its generated grayscale art (@repo/brand/cover) — never a colour photo.
  */
 export function FeaturedStory({ post }: { post: Post }) {
-	const cta = post.kind === "announcement" ? "Read the announcement" : "Read the post";
+	const t = useTranslations("news.featured");
+	const cta = post.kind === "announcement" ? t("readAnnouncement") : t("readPost");
 	return (
 		<article className="grid gap-6 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:items-end md:gap-10">
 			<Link href={`/${post.slug}`} tabIndex={-1} aria-hidden className="block">
@@ -41,9 +43,10 @@ export function FeaturedStory({ post }: { post: Post }) {
 
 /** The secondary featured row: up to three cards under the hero, ruled off from the list below. */
 export function FeaturedRow({ posts }: { posts: Post[] }) {
+	const t = useTranslations("news.index");
 	if (posts.length === 0) return null;
 	return (
-		<section aria-label="More featured stories" className="mt-12 border-t border-border pt-8">
+		<section aria-label={t("moreFeatured")} className="mt-12 border-t border-border pt-8">
 			<ul className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
 				{posts.map((post) => (
 					<li key={post.slug} className="min-w-0">

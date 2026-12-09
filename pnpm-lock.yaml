@@ -150,14 +150,14 @@ importers:
   apps/blog:
     dependencies:
       '@repo/brand':
-        specifier: npm:@alethialabs/brand@^0.4.0
-        version: '@alethialabs/brand@0.4.0(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.5.0(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)'
+        specifier: npm:@alethialabs/brand@^0.5.1
+        version: '@alethialabs/brand@0.5.1(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.5.0(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)'
       '@repo/cloud-catalog':
         specifier: npm:@alethialabs/cloud-catalog@^0.1.0
         version: '@alethialabs/cloud-catalog@0.1.0'
       '@repo/format':
-        specifier: npm:@alethialabs/format@^0.1.1
-        version: '@alethialabs/format@0.1.1'
+        specifier: npm:@alethialabs/format@^0.2.0
+        version: '@alethialabs/format@0.2.0'
       '@repo/legal':
         specifier: npm:@alethialabs/legal@^0.1.2
         version: '@alethialabs/legal@0.1.2'
@@ -176,6 +176,9 @@ importers:
       next:
         specifier: 16.5.0
         version: 16.5.0(@babel/core@7.29.7)(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      next-intl:
+        specifier: ^4.17.1
+        version: 4.17.1(@swc/helpers@0.5.24)(@types/react@19.3.0)(next@16.5.0(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       next-themes:
         specifier: ^0.4.6
         version: 0.4.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

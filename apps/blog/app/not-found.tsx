@@ -9,28 +9,34 @@
 
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { Button } from "@repo/ui/button";
 import { ErrorState } from "@repo/ui/error-state";
 
-export const metadata: Metadata = { title: "Not found" };
+/** The 404 page's title in the reader's language. */
+export async function generateMetadata(): Promise<Metadata> {
+	const t = await getTranslations("errors.notFound");
+	return { title: t("title") };
+}
 
 /** The blog app's 404 for unmatched URLs and any notFound(). */
-export default function NotFound() {
+export default async function NotFound() {
+	const t = await getTranslations("errors.notFound");
 	return (
 		<ErrorState
 			fullPage
 			code="404"
 			codeVariant="bracketed"
-			title="Nothing here."
-			description="There's no post at this address. The link may be out of date, or the post has moved."
+			title={t("heading")}
+			description={t("description")}
 			actions={
 				<>
 					<Button size="sm" nativeButton={false} render={<Link href="/" />}>
-						Back to news
+						{t("back")}
 					</Button>
 					{/* eslint-disable-next-line @next/next/no-html-link-for-pages -- another zone: `next/link` would prefix /news */}
 					<Button size="sm" variant="outline" nativeButton={false} render={<a href="/contact" />}>
-						Contact
+						{t("contact")}
 					</Button>
 				</>
 			}
