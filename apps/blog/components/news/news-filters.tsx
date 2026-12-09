@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { KIND_FILTERS, type NewsKind } from "@/lib/news";
 
 /**
@@ -10,13 +11,15 @@ import { KIND_FILTERS, type NewsKind } from "@/lib/news";
  * the active chip carries `aria-current`.
  */
 export function NewsFilters({ active }: { active: NewsKind | null }) {
+	const t = useTranslations("news.filters");
+	const tIndex = useTranslations("news.index");
 	return (
-		<nav aria-label="Filter news" className="flex flex-wrap gap-1.5">
-			{KIND_FILTERS.map(({ kind, label }) => {
+		<nav aria-label={tIndex("filterLabel")} className="flex flex-wrap gap-1.5">
+			{KIND_FILTERS.map(({ kind }) => {
 				const current = kind === active;
 				return (
 					<Link
-						key={label}
+						key={kind ?? "all"}
 						href={kind === null ? "/" : { pathname: "/", query: { kind } }}
 						aria-current={current ? "page" : undefined}
 						scroll={false}
@@ -26,7 +29,7 @@ export function NewsFilters({ active }: { active: NewsKind | null }) {
 								: "border border-border px-3 py-1.5 font-mono text-ui-sm text-text-secondary no-underline transition-colors hover:border-border-strong hover:text-text-primary"
 						}
 					>
-						{label}
+						{t(kind ?? "all")}
 					</Link>
 				);
 			})}

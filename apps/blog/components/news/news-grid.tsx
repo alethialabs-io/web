@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { NewsCard } from "@/components/news/news-card";
 import type { NewsKind } from "@/lib/news";
 import type { Post } from "@/lib/posts";
@@ -12,6 +13,7 @@ import type { Post } from "@/lib/posts";
  * the same list.
  */
 export function NewsGrid({ posts, kind, page, hasMore }: { posts: Post[]; kind: NewsKind | null; page: number; hasMore: boolean }) {
+	const t = useTranslations("news.index");
 	return (
 		<>
 			<ul className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
@@ -28,7 +30,7 @@ export function NewsGrid({ posts, kind, page, hasMore }: { posts: Post[]; kind: 
 						scroll={false}
 						className="border border-border px-5 py-2 text-sm text-text-primary no-underline transition-colors hover:border-border-strong"
 					>
-						Load more
+						{t("loadMore")}
 					</Link>
 				</div>
 			)}

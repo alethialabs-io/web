@@ -1,0 +1,66 @@
+{
+	"meta": {
+		"siteTitle": "Alethia News",
+		"titleTemplate": "%s · Alethia News",
+		"description": "Announcements, the changelog and engineering deep dives from Alethia Labs: a multi-cloud control plane you run in your own cloud.",
+		"rssTitle": "Alethia News",
+		"changelogRssTitle": "Alethia Changelog"
+	},
+	"index": {
+		"heading": "News",
+		"fullChangelog": "Full changelog →",
+		"filterLabel": "Filter news",
+		"moreFeatured": "More featured stories",
+		"loadMore": "Load more",
+		"emptyAll": "Nothing more to show",
+		"emptyDescription": "Announcements, changelog entries and engineering notes will appear here.",
+		"rss": "RSS",
+		"changelogRss": "Changelog RSS"
+	},
+	"kinds": {
+		"announcement": "Announcement",
+		"product": "Product",
+		"changelog": "Changelog",
+		"engineering": "Engineering",
+		"company": "Company"
+	},
+	"filters": {
+		"all": "All",
+		"announcement": "Announcements",
+		"product": "Product",
+		"engineering": "Engineering",
+		"changelog": "Changelog",
+		"company": "Company"
+	},
+	"emptyKind": {
+		"announcement": "No announcements yet",
+		"product": "No product posts yet",
+		"changelog": "No changelog posts yet",
+		"engineering": "No engineering posts yet",
+		"company": "No company posts yet"
+	},
+	"featured": {
+		"readAnnouncement": "Read the announcement",
+		"readPost": "Read the post"
+	},
+	"post": {
+		"allNews": "All news",
+		"changelog": "Changelog",
+		"readingTime": "{minutes} min read",
+		"edit": "Edit this post on GitHub",
+		"related": "Related",
+		"versions": "Versions in this entry",
+		"opensGitHub": "(opens GitHub in a new tab)"
+	},
+	"changelog": {
+		"title": "Changelog",
+		"description": "What changed in the Alethia console, CLI and runner, written for the people who use them.",
+		"allNews": "All news",
+		"intro": "What changed in the console, the CLI and the runner, roughly once a month and written for the people who use them.",
+		"emptyTitle": "No changelog entries yet",
+		"emptyDescription": "Entries appear here as they are published.",
+		"loadOlder": "Load older entries",
+		"rss": "RSS",
+		"releaseNotes": "Release notes on GitHub ↗"
+	}
+}

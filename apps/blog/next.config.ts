@@ -4,6 +4,10 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
+
+/** next-intl reads the request's language through `i18n/request.ts` (cookie, else Accept-Language). */
+const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
 const repoRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), "../../");
 
@@ -47,4 +51,4 @@ const config: NextConfig = {
 	transpilePackages: ["@repo/brand", "@repo/format", "@repo/ui"],
 };
 
-export default config;
+export default withNextIntl(config);

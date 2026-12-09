@@ -7,7 +7,7 @@ import { defineCollection, defineConfig, s } from "velite";
 // is compiled to a function-body string (`code`) rendered by components/mdx-content.
 const posts = defineCollection({
 	name: "Post",
-	pattern: "posts/**/*.mdx",
+	pattern: "posts/*.mdx",
 	schema: s
 		.object({
 			title: s.string().max(140),
@@ -56,9 +56,35 @@ const posts = defineCollection({
 		}),
 });
 
+/**
+ * The Bulgarian text of the posts: one MDX file per post under content/posts/bg/, named by the
+ * English post's slug, carrying only the words a reader sees (title, description, summary, excerpt
+ * and the body). The facts (date, author, kind, tags, versions, cover, draft) are the English
+ * post's, so a translation cannot drift from them. `lib/posts` overlays these on the English posts
+ * for a Bulgarian reader (`localizedPost`), and tests/posts-bg.test.ts fails when a post has no
+ * Bulgarian file or a Bulgarian file has no post.
+ *
+ * The RSS feeds stay English; /news/feed.bg.json serves these words to the marketing home page.
+ */
+const postsBg = defineCollection({
+	name: "PostBg",
+	pattern: "posts/bg/*.mdx",
+	schema: s
+		.object({
+			title: s.string().max(140),
+			description: s.string(),
+			summary: s.string().max(280).optional(),
+			excerpt: s.string().optional(),
+			path: s.path(),
+			code: s.mdx(),
+			metadata: s.metadata(),
+		})
+		.transform((data) => ({ ...data, slug: data.path.replace(/^posts\/bg\//, "") })),
+});
+
 export default defineConfig({
 	root: "content",
-	collections: { posts },
+	collections: { posts, postsBg },
 	mdx: {
 		// Keep output portable: no remark/rehype extras for now.
 	},
