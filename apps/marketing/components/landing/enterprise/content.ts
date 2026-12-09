@@ -2,10 +2,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { planMeta, type PlanCatalogEntry } from "@repo/plan-catalog";
+import copy from "@/i18n/messages/en/enterprise.json";
 
 /**
  * Everything the enterprise page SAYS, kept apart from how it looks so a test can hold it to the
  * plan catalog (`tests/enterprise-page.test.ts`).
+ *
+ * The words live in the `enterprise` message catalogue (`i18n/messages/{en,bg}/enterprise.json`);
+ * the page renders them in the visitor's language by key. The constants below read the ENGLISH
+ * catalogue, so the test holds the source copy, and the parity test holds Bulgarian to its keys.
  *
  * The rule for every line here: it is narrower than the design mock wherever the mock claimed
  * something nothing in the product enforces.
@@ -31,6 +36,8 @@ export const ACCESS_DOCS = "/docs/guides/access/organizations";
 export interface TraceStep {
 	/** The step's marker: a number, or `=` for the decision. */
 	n: string;
+	/** The step's key in `enterprise.trace.steps`. */
+	key: "identity" | "role" | "grant" | "policy";
 	label: string;
 	/** The value in full ink. */
 	value: string;
@@ -47,35 +54,28 @@ export const TRACE_REQUEST: { who: string; action: string; target: string } = {
 
 /** The four steps before the decision. */
 export const TRACE_STEPS: TraceStep[] = [
-	{ n: "1", label: "Identity", value: "ext-contractors", note: "SAML group from your IdP" },
-	{ n: "2", label: "Role", value: "operator", note: "mapped from the group" },
-	{ n: "3", label: "Grant", value: "● allow", note: "project:staging" },
-	{ n: "4", label: "Policy", value: "○ deny", note: "project:* · destroy" },
+	{ n: "1", key: "identity", label: copy.trace.steps.identity.label, value: "ext-contractors", note: copy.trace.steps.identity.note },
+	{ n: "2", key: "role", label: copy.trace.steps.role.label, value: "operator", note: copy.trace.steps.role.note },
+	{ n: "3", key: "grant", label: copy.trace.steps.grant.label, value: "● allow", note: "project:staging" },
+	{ n: "4", key: "policy", label: copy.trace.steps.policy.label, value: "○ deny", note: "project:* · destroy" },
 ];
 
 /** The verdict the trace ends on. */
-export const TRACE_DECISION = "Denied: a deny always wins";
+export const TRACE_DECISION: string = copy.trace.verdict;
 
 /** One auditor's question and the answer Enterprise gives. */
 export interface Question {
+	/** The question's key in `enterprise.why.questions`. */
+	key: "who" | "changed" | "keys";
 	q: string;
 	a: string;
 }
 
 /** Why it matters, told as the three questions an auditor asks. */
 export const QUESTIONS: Question[] = [
-	{
-		q: "“Who can touch production?”",
-		a: "Without Enterprise, the answer is a spreadsheet. With it, the answer is your identity provider's groups, mapped to roles, with every grant written down in one place.",
-	},
-	{
-		q: "“Who changed it, and why?”",
-		a: "Every apply, every approval and every refused attempt is on the record. Each apply carries a signed receipt you can check without us, and the log exports to your SIEM.",
-	},
-	{
-		q: "“Where do our keys live?”",
-		a: "Not with us. On AWS, GCP and Azure the runner mints short-lived credentials for each job, and Enterprise adds a zero-key attestation you can hand to your security review.",
-	},
+	{ key: "who", ...copy.why.questions.who },
+	{ key: "changed", ...copy.why.questions.changed },
+	{ key: "keys", ...copy.why.questions.keys },
 ];
 
 /** The four pillars: what Enterprise adds, each with its own small visual. */
@@ -89,34 +89,10 @@ export interface Pillar {
 
 /** The pillars, in the order the page tells them. */
 export const PILLARS: Pillar[] = [
-	{
-		n: "01",
-		key: "identity",
-		label: "Identity",
-		title: "One sign-in, set once",
-		body: "Single sign-on with OIDC or SAML 2.0. Map your identity provider's groups to roles, so who gets in is decided where your teams already live. SCIM provisioning is coming soon.",
-	},
-	{
-		n: "02",
-		key: "access",
-		label: "Access",
-		title: "Roles you define, down to one action",
-		body: "Custom roles and fine-grained policies, down to one action on one project. A deny always wins, so one rule takes destroy away from a contractor, whatever else they were granted.",
-	},
-	{
-		n: "03",
-		key: "record",
-		label: "Record",
-		title: "An audit trail you can hand over",
-		body: "Every change and every refused attempt, with who asked and what for. Each apply carries a signed receipt. Export the log to your SIEM, and give your auditors the SOC 2-aligned compliance package.",
-	},
-	{
-		n: "04",
-		key: "deployment",
-		label: "Deployment",
-		title: "Hosted, or inside your walls",
-		body: "Use the hosted control plane, or run a single-tenant one inside your own perimeter under a self-managed license. Your data stays where your rules say it must.",
-	},
+	{ n: "01", key: "identity", ...copy.pillars.identity },
+	{ n: "02", key: "access", ...copy.pillars.access },
+	{ n: "03", key: "record", ...copy.pillars.record },
+	{ n: "04", key: "deployment", ...copy.pillars.deployment },
 ];
 
 /** One example grant in the Access pillar. */
@@ -151,11 +127,11 @@ export const LOG: LogLine[] = [
 	{ time: "13:51:02", action: "role.edit", target: "operator", who: "admin@acme", outcome: "recorded" },
 ];
 
-/** How a pilot runs, in three steps. */
-export const PILOT: { title: string; body: string }[] = [
-	{ title: "Tell us your shape", body: "Your identity provider, your teams, and where your data has to live." },
-	{ title: "Pilot on one team", body: "We set it up with you on real infrastructure, keyless from day one." },
-	{ title: "Roll out", body: "Bring the other teams in. Your grants and audit trail come with them." },
+/** How a pilot runs, in three steps, each with its key in `enterprise.pilot.steps`. */
+export const PILOT: { key: "shape" | "pilot" | "rollout"; title: string; body: string }[] = [
+	{ key: "shape", ...copy.pilot.steps.shape },
+	{ key: "pilot", ...copy.pilot.steps.pilot },
+	{ key: "rollout", ...copy.pilot.steps.rollout },
 ];
 
 /* ---------- Pro vs Enterprise, from the plan catalog ---------- */
@@ -181,29 +157,42 @@ export function catalogItems(plan: PlanCatalogEntry | null): string[] {
  * page's comparison matrix.
  */
 export interface CompareRow {
+	/** The row's key in `enterprise.compare.areas`. */
+	key: CompareKey;
 	area: string;
 	/** Catalog lines from Pro's entry, shown in the Pro column. */
 	proItems?: string[];
 	/** Page copy for the Pro column, when the catalog has no line for it. */
 	pro?: string;
+	/** The key of `pro` in `enterprise.compare.pro`; set exactly when `pro` is. */
+	proKey?: ProCopyKey;
 	/** Catalog lines from Enterprise's entry, shown in the Enterprise column. */
 	enterprise: string[];
 }
 
+/** A row of the Pro vs Enterprise table, by its key in `enterprise.compare.areas`. */
+export type CompareKey = keyof typeof copy.compare.areas;
+
+/** A Pro-column line the page writes itself, by its key in `enterprise.compare.pro`. */
+export type ProCopyKey = keyof typeof copy.compare.pro;
+
 /** The table's rows, in the order of the pillars above it. */
 export const COMPARE: CompareRow[] = [
-	{ area: "Sign-in", pro: "Email and social sign-in", enterprise: ["SSO / SAML", "IdP group → role mapping", "SCIM provisioning (coming soon)"] },
-	{ area: "Roles", proItems: ["Built-in roles (owner / admin / operator / viewer)"], enterprise: ["Custom roles (granular RBAC)", "Fine-grained access policies"] },
-	{ area: "Record", pro: "No audit log export", enterprise: ["Audit log + export", "Activity history", "Compliance package (SOC2-aligned)"] },
-	{ area: "Keys", pro: "Keyless on AWS, GCP and Azure", enterprise: ["Zero-key attestation"] },
-	{ area: "Where it runs", pro: "Hosted", enterprise: ["Self-managed license option"] },
-	{ area: "Support", pro: "Standard support", enterprise: ["Priority support", "SLA + dedicated support"] },
+	{ key: "signIn", area: copy.compare.areas.signIn, pro: copy.compare.pro.signIn, proKey: "signIn", enterprise: ["SSO / SAML", "IdP group → role mapping", "SCIM provisioning (coming soon)"] },
+	{ key: "roles", area: copy.compare.areas.roles, proItems: ["Built-in roles (owner / admin / operator / viewer)"], enterprise: ["Custom roles (granular RBAC)", "Fine-grained access policies"] },
+	{ key: "record", area: copy.compare.areas.record, pro: copy.compare.pro.record, proKey: "record", enterprise: ["Audit log + export", "Activity history", "Compliance package (SOC2-aligned)"] },
+	{ key: "keys", area: copy.compare.areas.keys, pro: copy.compare.pro.keys, proKey: "keys", enterprise: ["Zero-key attestation"] },
+	{ key: "where", area: copy.compare.areas.where, pro: copy.compare.pro.where, proKey: "where", enterprise: ["Self-managed license option"] },
+	{ key: "support", area: copy.compare.areas.support, pro: copy.compare.pro.support, proKey: "support", enterprise: ["Priority support", "SLA + dedicated support"] },
 ];
 
 /** A row as the page renders it: only lines the catalog still lists survive. */
 export interface ResolvedRow {
+	key: CompareKey;
 	area: string;
 	pro: string[];
+	/** Set when the Pro cell is the page's own copy, so the page can render it in the visitor's language. */
+	proKey: ProCopyKey | null;
 	enterprise: string[];
 }
 
@@ -216,8 +205,10 @@ export function compareRows(pro: PlanCatalogEntry | null = PRO, enterprise: Plan
 	const proLines = new Set(catalogItems(pro));
 	const entLines = new Set(catalogItems(enterprise));
 	return COMPARE.map((row) => ({
+		key: row.key,
 		area: row.area,
 		pro: row.proItems ? row.proItems.filter((l) => proLines.has(l)) : row.pro ? [row.pro] : [],
+		proKey: row.proItems ? null : (row.proKey ?? null),
 		enterprise: row.enterprise.filter((l) => entLines.has(l)),
 	})).filter((row) => row.enterprise.length > 0);
 }

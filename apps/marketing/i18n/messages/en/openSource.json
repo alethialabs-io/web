@@ -1,0 +1,48 @@
+{
+	"meta": {
+		"title": "Open source",
+		"description": "The Alethia control plane is open source under the GNU AGPL-3.0. Run it on your own infrastructure with Docker Compose, OpenTofu, Helm or a one-click template; the commercial code lives in one directory, ee/."
+	},
+	"opening": {
+		"lead": "The control plane is open source.",
+		"rest": "Run it on your own infrastructure, read every line of it, and keep it for as long as you like.",
+		"guide": "Self-hosting guide ↗",
+		"github": "View on GitHub ↗"
+	},
+	"open": {
+		"title": "What is open, and what is not",
+		"editions": "Editions ↗",
+		"caption": "What is open source and what is commercial, part by part",
+		"part": "Part",
+		"openColumn": "Open source (AGPL-3.0)",
+		"enterpriseColumn": "Enterprise (ee/, commercial)",
+		"nothing": "Nothing extra",
+		"parts": {
+			"console": { "name": "Console", "open": "Full control plane, project designer, GitOps", "enterprise": "Organizations with many members" },
+			"cli": { "name": "alethia CLI", "open": "Every command" },
+			"runner": { "name": "Runner", "open": "The runner and multi-cloud provisioning", "enterprise": "The managed runner pool" },
+			"identity": { "name": "Identity", "open": "Sign-in, built-in roles", "enterprise": "SSO (OIDC, SAML), custom roles" },
+			"record": { "name": "Record", "open": "Activity log", "enterprise": "Audit export, alerting" }
+		},
+		"boundary": "The commercial code lives in one directory, <mono>ee/</mono>, and a CI check fails any change that lets the open core depend on it."
+	},
+	"ways": {
+		"title": "Ways to run it",
+		"allGuides": "All guides ↗",
+		"rows": {
+			"compose": { "d": "One VM", "t": "The whole bundle behind Caddy, one command" },
+			"tofu": { "d": "Per cloud", "t": "Version-controlled, closed-origin behind a tunnel" },
+			"helm": { "d": "Existing cluster", "t": "The same bundle on Kubernetes you already run" },
+			"oneClick": { "d": "AWS · Azure", "t": "Launch from a prefilled template" }
+		}
+	},
+	"licence": {
+		"blockLabel": "Licence and hosted service",
+		"label": "Licence",
+		"body": "OSI-approved open source, not source-available. Use it, change it, run it commercially; share changes you serve to others.",
+		"hostedLabel": "Rather not run it?",
+		"hostedTitle": "Use the hosted service",
+		"hostedBody": "The same product, operated by us on our infrastructure.",
+		"pricing": "See pricing"
+	}
+}

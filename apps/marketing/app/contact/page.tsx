@@ -1,11 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Alethia Labs <legal@alethialabs.io>
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { CONTACT_METADATA, ContactPage } from "@/components/contact/contact-page";
+import { ContactPage, contactMetadata } from "@/components/contact/contact-page";
 import { parseContactTopic } from "@/lib/validations/contact.schema";
 
-export const metadata = CONTACT_METADATA;
+/** The contact page's title and description, in the visitor's language. */
+export function generateMetadata(): Promise<Metadata> {
+	return contactMetadata();
+}
 
 /**
  * The general contact page. `?topic=demo|other` presets the topic field;

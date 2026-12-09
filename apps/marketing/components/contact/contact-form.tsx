@@ -4,11 +4,12 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { Button } from "@repo/ui/button";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@repo/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel } from "@repo/ui/form";
 import { Input } from "@repo/ui/input";
 import { Textarea } from "@repo/ui/textarea";
 import {
@@ -21,9 +22,9 @@ import {
 import { CountrySelect } from "@repo/ui/country-select";
 import { isPhoneCountry, PhoneInput } from "@repo/ui/phone-input";
 import { submitContactLead } from "@/app/server/actions/contact";
+import { TranslatedFormMessage, useFormErrorText } from "@/components/i18n/form-message";
 import { disp, Icon, mono } from "@repo/brand/site-primitives";
 import {
-	CONTACT_TOPIC_LABELS,
 	CONTACT_TOPICS,
 	contactLeadSchema,
 	DEFAULT_CONTACT_TOPIC,
@@ -38,16 +39,18 @@ import {
 	type ContactTopic,
 } from "@/lib/validations/contact.schema";
 
-/** The submit button's words for each topic, when the caller does not pass its own. */
-const SUBMIT_LABELS: Record<ContactTopic, string> = {
-	demo: "Request a demo",
-	other: "Send message",
-};
-
-/** The message box's prompt for each topic — what a useful first message contains. */
-const MESSAGE_PLACEHOLDERS: Record<ContactTopic, string> = {
-	demo: "Your stack — which clouds, how many clusters, how many teams.",
-	other: "What can we help with?",
+/**
+ * Each product-interest option's key in the `contact.form.interests` catalogue. The option's VALUE
+ * stays the English enum the schema and the sales email use; only the words on screen change.
+ */
+const INTEREST_KEYS: Record<(typeof INTERESTS)[number], "governance" | "console" | "cli" | "runners" | "ai" | "selfManaged" | "other"> = {
+	"Enterprise governance": "governance",
+	"Console — control plane": "console",
+	"alethia CLI": "cli",
+	"Runners & jobs": "runners",
+	"AI agent & MCP": "ai",
+	"Self-managed deployment": "selfManaged",
+	"Something else": "other",
 };
 
 /** The words of a field label plus its "optional" tag, shared by {@link FieldLabel} and the topic legend. */
@@ -58,6 +61,7 @@ function LabelText({
 	children: React.ReactNode;
 	optional?: boolean;
 }) {
+	const t = useTranslations("contact.form");
 	return (
 		<span style={{ display: "flex", alignItems: "center" }}>
 			<span style={{ fontSize: 12.5, fontWeight: 500, color: "var(--text-secondary)" }}>
@@ -74,7 +78,7 @@ function LabelText({
 						marginLeft: 8,
 					}}
 				>
-					optional
+					{t("optional")}
 				</span>
 			)}
 		</span>
@@ -139,6 +143,8 @@ export function ContactForm({ topic, submitLabel, showTopic = false, defaultCoun
 	const formRef = useRef<HTMLFormElement>(null);
 	const thanksRef = useRef<HTMLHeadingElement>(null);
 	const initialTopic = topic ?? DEFAULT_CONTACT_TOPIC;
+	const t = useTranslations("contact.form");
+	const errorText = useFormErrorText();
 
 	const form = useForm<ContactLeadInput>({
 		resolver: zodResolver(contactLeadSchema),
@@ -195,7 +201,7 @@ export function ContactForm({ topic, submitLabel, showTopic = false, defaultCoun
 				focusFirstInvalid();
 			} catch {
 				// A network drop or a deploy mid-submit: nothing the server said, so say what to do.
-				toast.error(`We could not reach the server. Check your connection, or email ${SALES_MAIL}.`);
+				toast.error(t("network", { email: SALES_MAIL }));
 			}
 		});
 	}
@@ -266,7 +272,7 @@ export function ContactForm({ topic, submitLabel, showTopic = false, defaultCoun
 						color: "var(--text-primary)",
 					}}
 				>
-					Thanks{firstName ? `, ${firstName}` : ""}.
+					{firstName ? t("thanksNamed", { name: firstName }) : t("thanks")}
 				</h3>
 				<p
 					style={{
@@ -277,7 +283,7 @@ export function ContactForm({ topic, submitLabel, showTopic = false, defaultCoun
 						lineHeight: 1.6,
 					}}
 				>
-					Your message is in. We reply by email, to the address you gave.
+					{t("thanksText")}
 				</p>
 				<div
 					style={{
@@ -290,7 +296,7 @@ export function ContactForm({ topic, submitLabel, showTopic = false, defaultCoun
 					}}
 				>
 					<Icon k="lock" size={13} sw={1.7} />
-					Prefer email?{" "}
+					{t("preferEmail")}{" "}
 					<a href={`mailto:${SALES_MAIL}`} style={{ color: "var(--text-secondary)" }}>
 						{SALES_MAIL}
 					</a>
@@ -325,10 +331,10 @@ export function ContactForm({ topic, submitLabel, showTopic = false, defaultCoun
 				>
 					<Icon k="building" size={15} />
 					<span style={{ ...disp, fontSize: 14, fontWeight: 600, color: "var(--text-primary)" }}>
-						Tell us about your team
+						{t("header")}
 					</span>
 					<span style={{ ...mono, fontSize: 10, color: "var(--text-tertiary)", marginLeft: "auto" }}>
-						2 min
+						{t("duration")}
 					</span>
 				</div>
 
@@ -354,7 +360,7 @@ export function ContactForm({ topic, submitLabel, showTopic = false, defaultCoun
 									    four options, which is past what that control is for. */}
 									<fieldset style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
 										<legend style={{ padding: 0, marginBottom: 8 }}>
-											<LabelText>What is this about?</LabelText>
+											<LabelText>{t("topicLegend")}</LabelText>
 										</legend>
 										<div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
 											{CONTACT_TOPICS.map((option) => {
@@ -379,23 +385,25 @@ export function ContactForm({ topic, submitLabel, showTopic = false, defaultCoun
 															onBlur={field.onBlur}
 															style={{ accentColor: "var(--text-primary)", margin: 0, flexShrink: 0 }}
 														/>
-														{CONTACT_TOPIC_LABELS[option]}
+														{t(`topics.${option}`)}
 													</label>
 												);
 											})}
 										</div>
 									</fieldset>
 									<p style={{ margin: "8px 0 0", fontSize: 12, color: "var(--text-tertiary)" }}>
-										Asking about Enterprise or a pilot?{" "}
-										<Link
-											href="/contact/sales"
-											style={{ color: "var(--text-secondary)", textDecoration: "underline", textUnderlineOffset: 2 }}
-										>
-											Talk to sales
-										</Link>
-										.
+										{t.rich("enterpriseHint", {
+											sales: (chunks) => (
+												<Link
+													href="/contact/sales"
+													style={{ color: "var(--text-secondary)", textDecoration: "underline", textUnderlineOffset: 2 }}
+												>
+													{chunks}
+												</Link>
+											),
+										})}
 									</p>
-									<FormMessage className="text-[11px]" />
+									<TranslatedFormMessage className="text-destructive text-[11px]" />
 								</FormItem>
 							)}
 						/>
@@ -406,7 +414,7 @@ export function ContactForm({ topic, submitLabel, showTopic = false, defaultCoun
 						name="email"
 						render={({ field }) => (
 							<FormItem>
-								<FieldLabel>Company email</FieldLabel>
+								<FieldLabel>{t("email")}</FieldLabel>
 								<FormControl>
 									<Input
 										type="email"
@@ -415,7 +423,7 @@ export function ContactForm({ topic, submitLabel, showTopic = false, defaultCoun
 										{...field}
 									/>
 								</FormControl>
-								<FormMessage className="text-[11px]" />
+								<TranslatedFormMessage className="text-destructive text-[11px]" />
 							</FormItem>
 						)}
 					/>
@@ -425,16 +433,16 @@ export function ContactForm({ topic, submitLabel, showTopic = false, defaultCoun
 						name="name"
 						render={({ field }) => (
 							<FormItem>
-								<FieldLabel>Your name</FieldLabel>
+								<FieldLabel>{t("name")}</FieldLabel>
 								<FormControl>
 									<Input
 										type="text"
-										placeholder="Jordan Rivera"
+										placeholder={t("namePlaceholder")}
 										autoComplete="name"
 										{...field}
 									/>
 								</FormControl>
-								<FormMessage className="text-[11px]" />
+								<TranslatedFormMessage className="text-destructive text-[11px]" />
 							</FormItem>
 						)}
 					/>
@@ -444,7 +452,7 @@ export function ContactForm({ topic, submitLabel, showTopic = false, defaultCoun
 						name="company"
 						render={({ field }) => (
 							<FormItem>
-								<FieldLabel optional>Company</FieldLabel>
+								<FieldLabel optional>{t("company")}</FieldLabel>
 								<FormControl>
 									<Input
 										type="text"
@@ -453,7 +461,7 @@ export function ContactForm({ topic, submitLabel, showTopic = false, defaultCoun
 										{...field}
 									/>
 								</FormControl>
-								<FormMessage className="text-[11px]" />
+								<TranslatedFormMessage className="text-destructive text-[11px]" />
 							</FormItem>
 						)}
 					/>
@@ -463,7 +471,7 @@ export function ContactForm({ topic, submitLabel, showTopic = false, defaultCoun
 						name="country"
 						render={({ field, fieldState }) => (
 							<FormItem>
-								<FieldLabel>Country</FieldLabel>
+								<FieldLabel>{t("country")}</FieldLabel>
 								<FormControl>
 									<CountrySelect
 										value={field.value}
@@ -471,7 +479,7 @@ export function ContactForm({ topic, submitLabel, showTopic = false, defaultCoun
 										invalid={!!fieldState.error}
 									/>
 								</FormControl>
-								<FormMessage className="text-[11px]" />
+								<TranslatedFormMessage className="text-destructive text-[11px]" />
 							</FormItem>
 						)}
 					/>
@@ -481,7 +489,7 @@ export function ContactForm({ topic, submitLabel, showTopic = false, defaultCoun
 						name="phone"
 						render={({ field }) => (
 							<FormItem>
-								<FieldLabel optional>Phone number</FieldLabel>
+								<FieldLabel optional>{t("phone")}</FieldLabel>
 								<FormControl>
 									<PhoneInput
 										value={field.value}
@@ -489,10 +497,10 @@ export function ContactForm({ topic, submitLabel, showTopic = false, defaultCoun
 										onBlur={field.onBlur}
 										defaultCountry={openingCountry}
 										autoComplete="tel"
-										placeholder="Enter phone number"
+										placeholder={t("phonePlaceholder")}
 									/>
 								</FormControl>
-								<FormMessage className="text-[11px]" />
+								<TranslatedFormMessage className="text-destructive text-[11px]" />
 							</FormItem>
 						)}
 					/>
@@ -502,7 +510,7 @@ export function ContactForm({ topic, submitLabel, showTopic = false, defaultCoun
 						name="website"
 						render={({ field }) => (
 							<FormItem>
-								<FieldLabel optional>Company website</FieldLabel>
+								<FieldLabel optional>{t("website")}</FieldLabel>
 								<FormControl>
 									<Input
 										type="text"
@@ -515,7 +523,7 @@ export function ContactForm({ topic, submitLabel, showTopic = false, defaultCoun
 										{...field}
 									/>
 								</FormControl>
-								<FormMessage className="text-[11px]" />
+								<TranslatedFormMessage className="text-destructive text-[11px]" />
 							</FormItem>
 						)}
 					/>
@@ -543,11 +551,11 @@ export function ContactForm({ topic, submitLabel, showTopic = false, defaultCoun
 									name="companySize"
 									render={({ field }) => (
 										<FormItem>
-											<FieldLabel>Company size</FieldLabel>
+											<FieldLabel>{t("size")}</FieldLabel>
 											<Select value={field.value} onValueChange={field.onChange}>
 												<FormControl>
 													<SelectTrigger className="w-full">
-														<SelectValue placeholder="Choose a size" />
+														<SelectValue placeholder={t("sizePlaceholder")} />
 													</SelectTrigger>
 												</FormControl>
 												<SelectContent>
@@ -558,7 +566,7 @@ export function ContactForm({ topic, submitLabel, showTopic = false, defaultCoun
 													))}
 												</SelectContent>
 											</Select>
-											<FormMessage className="text-[11px]" />
+											<TranslatedFormMessage className="text-destructive text-[11px]" />
 										</FormItem>
 									)}
 								/>
@@ -569,22 +577,22 @@ export function ContactForm({ topic, submitLabel, showTopic = false, defaultCoun
 									name="interest"
 									render={({ field }) => (
 										<FormItem>
-											<FieldLabel>Primary product interest</FieldLabel>
+											<FieldLabel>{t("interest")}</FieldLabel>
 											<Select value={field.value} onValueChange={field.onChange}>
 												<FormControl>
 													<SelectTrigger className="w-full">
-														<SelectValue placeholder="Choose one" />
+														<SelectValue placeholder={t("interestPlaceholder")} />
 													</SelectTrigger>
 												</FormControl>
 												<SelectContent>
 													{INTERESTS.map((s) => (
 														<SelectItem key={s} value={s}>
-															{s}
+															{t(`interests.${INTEREST_KEYS[s]}`)}
 														</SelectItem>
 													))}
 												</SelectContent>
 											</Select>
-											<FormMessage className="text-[11px]" />
+											<TranslatedFormMessage className="text-destructive text-[11px]" />
 										</FormItem>
 									)}
 								/>
@@ -597,17 +605,17 @@ export function ContactForm({ topic, submitLabel, showTopic = false, defaultCoun
 						name="message"
 						render={({ field }) => (
 							<FormItem>
-								<FieldLabel optional>How can we help?</FieldLabel>
+								<FieldLabel optional>{t("message")}</FieldLabel>
 								<FormControl>
 									<Textarea
 										rows={6}
 										className="min-h-36"
-										placeholder={MESSAGE_PLACEHOLDERS[currentTopic]}
+										placeholder={t(`messagePlaceholder.${currentTopic}`)}
 										style={{ resize: "vertical" }}
 										{...field}
 									/>
 								</FormControl>
-								<FormMessage className="text-[11px]" />
+								<TranslatedFormMessage className="text-destructive text-[11px]" />
 							</FormItem>
 						)}
 					/>
@@ -640,19 +648,19 @@ export function ContactForm({ topic, submitLabel, showTopic = false, defaultCoun
 									  * consenting to marketing that does not exist.
 									  */}
 									<span style={{ fontSize: 11.5, color: "var(--text-tertiary)", lineHeight: 1.55 }}>
-										I understand Alethia Labs will use these details only to
-										reply to this enquiry, as described in the{" "}
-										<Link
-											href="/privacy"
-											style={{ color: "var(--text-secondary)", textDecoration: "underline", textUnderlineOffset: 2 }}
-										>
-											Privacy Policy
-										</Link>
-										. We do not send marketing email and there is no mailing list
-										to unsubscribe from.
+										{t.rich("consent", {
+											privacy: (chunks) => (
+												<Link
+													href="/privacy"
+													style={{ color: "var(--text-secondary)", textDecoration: "underline", textUnderlineOffset: 2 }}
+												>
+													{chunks}
+												</Link>
+											),
+										})}
 									</span>
 								</label>
-								<FormMessage className="text-[11px]" />
+								<TranslatedFormMessage className="text-destructive text-[11px]" />
 							</FormItem>
 						)}
 					/>
@@ -671,7 +679,7 @@ export function ContactForm({ topic, submitLabel, showTopic = false, defaultCoun
 								color: "var(--text-primary)",
 							}}
 						>
-							{formError}
+							{errorText(formError)}
 						</p>
 					) : null}
 
@@ -681,7 +689,7 @@ export function ContactForm({ topic, submitLabel, showTopic = false, defaultCoun
 						disabled={pending}
 						style={{ width: "100%", marginTop: 4 }}
 					>
-						{pending ? "Sending…" : (submitLabel ?? SUBMIT_LABELS[currentTopic])}
+						{pending ? t("sending") : (submitLabel ?? t(`submit.${currentTopic}`))}
 						{!pending && <Icon k="arrow" size={15} />}
 					</Button>
 				</div>

@@ -2,15 +2,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { SiteShell } from "@repo/brand/site-shell";
 import { Wrap } from "@repo/brand/site-primitives";
 import { ReleaseConfirm } from "@/components/releases/release-confirm";
 
-export const metadata: Metadata = {
-	title: "Confirm release emails",
-	description: "Confirm that you want one email per Alethia release.",
-	robots: { index: false, follow: false },
-};
+/** The page's title and description, in the visitor's language. Not indexed. */
+export async function generateMetadata(): Promise<Metadata> {
+	const t = await getTranslations("releases.confirm");
+	return { title: t("metaTitle"), description: t("metaDescription"), robots: { index: false, follow: false } };
+}
 
 /**
  * The page a release-email confirmation email opens. The link carries its token in the fragment,

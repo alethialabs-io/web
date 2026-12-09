@@ -1,0 +1,68 @@
+{
+	"meta": {
+		"title": "Releases",
+		"descriptionWithNext": "Every official Alethia release, and the goals of the next one. A release ships when its goals are met, not on a date; the CLI and the runner keep their own versions.",
+		"description": "Every official Alethia release. A release ships when its goals are met, not on a date; the CLI and the runner keep their own versions."
+	},
+	"statement": {
+		"lead": "Every release has goals.",
+		"rest": "When all of them are met, Alethia gets a new version and a release post. On the way to 1.0 the versions are Early Access, then Beta. The CLI and the runner keep their own versions, and each release lists exactly which ones it contains."
+	},
+	"list": {
+		"label": "Releases",
+		"workingToward": "Working toward · ships when every goal is met",
+		"latest": "Latest",
+		"every": "Every release",
+		"changelog": "Monthly changelog",
+		"rss": "RSS"
+	},
+	"goals": {
+		"count": "{met} of {total, plural, one {# goal} other {# goals}} met",
+		"lastChecked": "Last checked {date}",
+		"met": "Met",
+		"notMet": "Not met",
+		"evidence": "{id} evidence ↗",
+		"evidenceAria": "Evidence for {id}, {title}"
+	},
+	"subscribe": {
+		"title": "Get the next release by email",
+		"promise": "One email per release. No marketing. Unsubscribe in one click.",
+		"checkTitle": "Check your inbox",
+		"checkText": "We sent a link to <b>{email}</b>. Open it to confirm, and you'll get the next release by email. Nothing is stored until you do.",
+		"differentAddress": "Use a different address",
+		"email": "Work email",
+		"website": "Website",
+		"sending": "Sending…",
+		"submit": "Subscribe",
+		"privacyLine": "We use your email only to send release emails.",
+		"privacy": "Privacy",
+		"network": "We could not reach our server. Check your connection and try again."
+	},
+	"confirm": {
+		"metaTitle": "Confirm release emails",
+		"metaDescription": "Confirm that you want one email per Alethia release.",
+		"working": "Confirming your subscription",
+		"subscribed": {
+			"title": "You're subscribed",
+			"text": "You'll get one email when the next Alethia release ships. Every email has a link to unsubscribe in one click."
+		},
+		"expired": {
+			"title": "This link has expired",
+			"text": "Confirmation links work for 7 days. Enter your email in the box on the releases page again and we'll send a new one."
+		},
+		"invalid": {
+			"title": "This link doesn't work",
+			"text": "It may have been cut short when it was copied. Open the link from the email again, or sign up again on the releases page."
+		},
+		"rate_limited": {
+			"title": "Too many tries",
+			"text": "This link was tried too many times from your network. Wait an hour, then open it again."
+		},
+		"unavailable": {
+			"title": "We couldn't confirm your subscription",
+			"text": "Something went wrong on our side. Open the link from the email again in a few minutes."
+		},
+		"seeReleases": "See the releases",
+		"home": "Back to alethialabs.io"
+	}
+}

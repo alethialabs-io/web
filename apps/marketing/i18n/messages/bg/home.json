@@ -1,0 +1,28 @@
+{
+	"stage": {
+		"getStarted": "Започни ›"
+	},
+	"statement": {
+		"lead": "Alethia вдига Kubernetes в твоя собствен облак и доказва всяка промяна.",
+		"rest": "Без ключове в AWS, GCP и Azure, с подписана разписка за всеки apply, която можеш да провериш и без нас."
+	},
+	"film": {
+		"label": "Филмът за Alethia"
+	},
+	"releases": {
+		"heading": "Релийзи",
+		"everyWithNext": "Всички релийзи и какво следва →",
+		"every": "Всички релийзи →",
+		"readAria": "Прочети {release}",
+		"latest": "Най-нов",
+		"readRelease": "Виж релийза",
+		"earlier": "Предишни релийзи",
+		"workingToward": "Работим по",
+		"releasedWhen": "{count}. Излиза, щом се изпълнят всичките {total}.",
+		"seeGoals": "Виж целите →"
+	},
+	"news": {
+		"heading": "Новини",
+		"all": "Всички новини →"
+	}
+}

@@ -1,0 +1,126 @@
+{
+	"meta": {
+		"title": "Enterprise",
+		"description": "Every team, every cloud, every change, governed and proven: single sign-on with OIDC or SAML 2.0 mapped from your identity provider's groups, custom roles where a deny always wins, every change and every refused attempt on the record, hosted or inside your own perimeter."
+	},
+	"hero": {
+		"eyebrow": "Enterprise",
+		"title": "Every team, every cloud, every change. Governed, and proven.",
+		"lede": "Alethia answers the three questions an auditor asks: who could do it, who did it, and how you know. The answers come from the record, not from someone's memory.",
+		"talk": "Talk to us",
+		"pilot": "Start a pilot on one team"
+	},
+	"trace": {
+		"caption": "Decision trace",
+		"live": "Live",
+		"request": "request",
+		"decision": "Decision",
+		"verdict": "Denied: a deny always wins",
+		"recorded": "recorded · activity #a91f…3c0e",
+		"onRecord": "on the record · exportable",
+		"steps": {
+			"identity": { "label": "Identity", "note": "SAML group from your IdP" },
+			"role": { "label": "Role", "note": "mapped from the group" },
+			"grant": { "label": "Grant" },
+			"policy": { "label": "Policy" }
+		}
+	},
+	"why": {
+		"label": "Why it matters",
+		"title": "At ten engineers, trust is a conversation. At a hundred, it has to be a system.",
+		"questions": {
+			"who": {
+				"q": "“Who can touch production?”",
+				"a": "Without Enterprise, the answer is a spreadsheet. With it, the answer is your identity provider's groups, mapped to roles, with every grant written down in one place."
+			},
+			"changed": {
+				"q": "“Who changed it, and why?”",
+				"a": "Every apply, every approval and every refused attempt is on the record. Each apply carries a signed receipt you can check without us, and the log exports to your SIEM."
+			},
+			"keys": {
+				"q": "“Where do our keys live?”",
+				"a": "Not with us. On AWS, GCP and Azure the runner mints short-lived credentials for each job, and Enterprise adds a zero-key attestation you can hand to your security review."
+			}
+		}
+	},
+	"pillars": {
+		"heading": "What Enterprise adds",
+		"identity": {
+			"label": "Identity",
+			"title": "One sign-in, set once",
+			"body": "Single sign-on with OIDC or SAML 2.0. Map your identity provider's groups to roles, so who gets in is decided where your teams already live. SCIM provisioning is coming soon."
+		},
+		"access": {
+			"label": "Access",
+			"title": "Roles you define, down to one action",
+			"body": "Custom roles and fine-grained policies, down to one action on one project. A deny always wins, so one rule takes destroy away from a contractor, whatever else they were granted."
+		},
+		"record": {
+			"label": "Record",
+			"title": "An audit trail you can hand over",
+			"body": "Every change and every refused attempt, with who asked and what for. Each apply carries a signed receipt. Export the log to your SIEM, and give your auditors the SOC 2-aligned compliance package."
+		},
+		"deployment": {
+			"label": "Deployment",
+			"title": "Hosted, or inside your walls",
+			"body": "Use the hosted control plane, or run a single-tenant one inside your own perimeter under a self-managed license. Your data stays where your rules say it must."
+		}
+	},
+	"visuals": {
+		"idp": "Your IdP · OIDC or SAML",
+		"grantsCaption": "Example grants: who, where, and the effect. The deny on the last row outranks every allow.",
+		"who": "who",
+		"where": "where",
+		"effect": "effect",
+		"allow": "● allow",
+		"denyWins": "○ deny wins",
+		"logLabel": "Example activity log, newest first",
+		"outcome": {
+			"receipt": "✓ signed receipt",
+			"recorded": "✓ recorded",
+			"refused": "○ refused"
+		},
+		"perimeter": "Your perimeter",
+		"controlPlane": "control plane",
+		"runners": "runners",
+		"clusters": "clusters"
+	},
+	"compare": {
+		"label": "What changes from {pro}",
+		"title": "{pro} runs a team. {enterprise} runs the organization.",
+		"caption": "{pro} compared with {enterprise}. {enterprise} includes everything in {pro}, plus the lines in its column.",
+		"area": "Area",
+		"plus": "Everything in {pro}, plus",
+		"areas": {
+			"signIn": "Sign-in",
+			"roles": "Roles",
+			"record": "Record",
+			"keys": "Keys",
+			"where": "Where it runs",
+			"support": "Support"
+		},
+		"pro": {
+			"signIn": "Email and social sign-in",
+			"record": "No audit log export",
+			"keys": "Keyless on AWS, GCP and Azure",
+			"where": "Hosted",
+			"support": "Standard support"
+		}
+	},
+	"pilot": {
+		"label": "How a pilot runs",
+		"title": "Prove it on one team before you commit the rest.",
+		"steps": {
+			"shape": { "title": "Tell us your shape", "body": "Your identity provider, your teams, and where your data has to live." },
+			"pilot": { "title": "Pilot on one team", "body": "We set it up with you on real infrastructure, keyless from day one." },
+			"rollout": { "title": "Roll out", "body": "Bring the other teams in. Your grants and audit trail come with them." }
+		}
+	},
+	"close": {
+		"label": "Talk to us",
+		"title": "Bring your identity provider. We will map the rest.",
+		"talk": "Talk to us",
+		"reply": "We reply by email.",
+		"docs": "Read the access docs ↗"
+	}
+}

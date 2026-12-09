@@ -10,8 +10,11 @@ import { Badge } from "@repo/ui/badge";
 import { NewsCover } from "@repo/brand/cover";
 import type { PostItem } from "@repo/brand/news-feeds";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { LanguageSwitch } from "@/components/i18n/language-switch";
 import { ActionLink } from "@/components/landing/editorial";
-import { ComponentChips, GoalBar, GRID_BACKDROP, InlineText, lastChecked, Numeral, nextReleaseCount } from "@/components/releases/release-parts";
+import { ComponentChips, GoalBar, GRID_BACKDROP, InlineText, Numeral } from "@/components/releases/release-parts";
+import { countGoals } from "@/lib/releases/goals";
 import { releaseDate, releaseLabel, type Release } from "@/lib/releases";
 import type { NextRelease } from "@/lib/releases/goals";
 
@@ -38,32 +41,39 @@ function day(iso: string): string {
  * 2026-11-23).
  */
 function StageLine() {
+	const t = useTranslations("home.stage");
 	return (
 		<a
 			href="/docs/get-started"
-			className="mb-6 inline-flex flex-wrap items-center gap-2 text-ui-xs text-text-tertiary no-underline transition-colors hover:text-text-secondary"
+			className="inline-flex flex-wrap items-center gap-2 text-ui-xs text-text-tertiary no-underline transition-colors hover:text-text-secondary"
 		>
 			<Badge variant="outline" className="vx-badge-mono px-1.5 py-px">
 				{RELEASE_STAGE}
 			</Badge>
 			{`On ${cloudListLabel()}. ${releaseStageLine({ stage: RELEASE_STAGE, openMarkets: openMarketSummary() })}`}
-			<span className="text-text-disabled">Get started ›</span>
+			<span className="text-text-disabled">{t("getStarted")}</span>
 		</a>
 	);
 }
 
-/** The opening statement: the stage line, then a bold lead sentence and a quieter continuation. */
+/**
+ * The opening statement: the stage line with the language switch beside it, then a bold lead
+ * sentence and a quieter continuation.
+ */
 export function Statement() {
+	const t = useTranslations("home.statement");
 	return (
 		<section className="pt-[72px] pb-12 max-[640px]:pt-12 max-[640px]:pb-8">
 			<Wrap>
-				<StageLine />
+				<div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+					<StageLine />
+					<LanguageSwitch />
+				</div>
 				<h1
 					className="text-display-md"
 					style={{ ...disp, margin: 0, maxWidth: "48ch", lineHeight: 1.14, letterSpacing: "var(--tracking-display)", color: "var(--text-primary)", fontWeight: 400, textWrap: "balance" }}
 				>
-					<span style={{ fontWeight: 600 }}>Alethia provisions Kubernetes into your own cloud and proves every change.</span>{" "}
-					Keyless on AWS, GCP and Azure, with a signed receipt for every apply that you can check without us.
+					<span style={{ fontWeight: 600 }}>{t("lead")}</span> {t("rest")}
 				</h1>
 			</Wrap>
 		</section>
@@ -76,6 +86,7 @@ export function Statement() {
  * Pass `src` once the film exists and the panel becomes a player.
  */
 export function Film({ src }: { src?: string }) {
+	const t = useTranslations("home.film");
 	// The film is 16:9; the 2:1 still is a separate crop kept for when no film is passed.
 	const poster = src ? "/mkt-assets/home/film-poster-16x9.jpg" : "/mkt-assets/home/film-poster.jpg";
 	return (
@@ -92,7 +103,7 @@ export function Film({ src }: { src?: string }) {
 							controls
 							playsInline
 							preload="metadata"
-							aria-label="The Alethia film"
+							aria-label={t("label")}
 							style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
 						/>
 					) : (
@@ -108,12 +119,13 @@ export function Film({ src }: { src?: string }) {
 
 /** The latest release, as the large card that opens the Releases block. */
 function LatestRelease({ release }: { release: Release }) {
+	const t = useTranslations("home.releases");
 	const label = releaseLabel(release.version);
 	return (
 		<article className="flex flex-wrap" style={{ border: "1px solid var(--border)", background: "var(--surface)" }}>
 			<Link
 				href={release.permalink}
-				aria-label={`Read ${label.full}`}
+				aria-label={t("readAria", { release: label.full })}
 				className="relative block min-h-[300px] flex-[1_1_420px] overflow-hidden no-underline md:min-h-[380px]"
 				style={{ ...GRID_BACKDROP, borderRight: "1px solid var(--border)" }}
 			>
@@ -129,7 +141,7 @@ function LatestRelease({ release }: { release: Release }) {
 			</Link>
 			<div className="flex min-w-0 flex-[1_1_420px] flex-col gap-[18px] px-9 py-8 max-[640px]:px-5 max-[640px]:py-6">
 				<p className="flex flex-wrap items-center gap-3" style={eyebrow}>
-					<span style={{ background: "var(--ink)", color: "var(--ink-foreground)", padding: "3px 8px" }}>Latest</span>
+					<span style={{ background: "var(--ink)", color: "var(--ink-foreground)", padding: "3px 8px" }}>{t("latest")}</span>
 					<span>{label.full}</span>
 					<span aria-hidden="true">·</span>
 					<span>{releaseDate(release.date)}</span>
@@ -158,7 +170,7 @@ function LatestRelease({ release }: { release: Release }) {
 					))}
 				</ol>
 				<div className="mt-auto pt-2">
-					<ActionLink link={{ label: "Read the release", href: release.permalink }} />
+					<ActionLink link={{ label: t("readRelease"), href: release.permalink }} />
 				</div>
 			</div>
 		</article>
@@ -167,8 +179,9 @@ function LatestRelease({ release }: { release: Release }) {
 
 /** The releases before the latest one, one ruled row each. */
 function EarlierReleases({ releases }: { releases: Release[] }) {
+	const t = useTranslations("home.releases");
 	return (
-		<ol aria-label="Earlier releases" className="m-0 min-w-0 flex-[999_1_560px] list-none p-0" style={{ borderTop: "1px solid var(--border)" }}>
+		<ol aria-label={t("earlier")} className="m-0 min-w-0 flex-[999_1_560px] list-none p-0" style={{ borderTop: "1px solid var(--border)" }}>
 			{releases.map((r) => (
 				<li key={r.version} style={{ borderBottom: "1px solid var(--border)" }}>
 					<Link href={r.permalink} className="group flex flex-wrap items-baseline gap-x-6 gap-y-2 px-1 py-5 no-underline">
@@ -197,26 +210,29 @@ function EarlierReleases({ releases }: { releases: Release[] }) {
 
 /** The release being worked toward: its goals as a bar and a count, never a date. */
 function WorkingToward({ next }: { next: NextRelease }) {
+	const t = useTranslations("home.releases");
+	const tr = useTranslations("releases.goals");
 	if (!next.published) return null;
+	const { met, total } = countGoals(next.goals);
 	return (
 		<aside
 			aria-labelledby="home-next-release"
 			className="flex flex-[1_1_320px] flex-col gap-3.5 p-6"
 			style={{ border: "1px solid var(--border)", background: "var(--surface)" }}
 		>
-			<p style={eyebrow}>Working toward</p>
+			<p style={eyebrow}>{t("workingToward")}</p>
 			<h3 id="home-next-release" className="text-display-xs" style={{ ...disp, fontWeight: 600, margin: 0, color: "var(--text-primary)" }}>
 				{releaseLabel(next.version).full}: {next.title}
 			</h3>
 			<GoalBar goals={next.goals} height={6} />
 			<p className="m-0 text-ui-md text-text-secondary">
-				{nextReleaseCount(next)}. Released when all {next.goals.length} are met.
+				{t("releasedWhen", { count: tr("count", { met, total }), total })}
 			</p>
 			<p className="m-0 text-ui-xs text-text-tertiary" style={mono}>
-				{lastChecked(next)}
+				{tr("lastChecked", { date: releaseDate(next.checkedAt) })}
 			</p>
 			<Link href="/releases" className="text-ui-lg text-text-primary underline-offset-4 hover:underline">
-				See the goals →
+				{t("seeGoals")}
 			</Link>
 		</aside>
 	);
@@ -228,6 +244,7 @@ function WorkingToward({ next }: { next: NextRelease }) {
  * on GitHub being reachable; with no release published it renders nothing.
  */
 export function Releases({ releases, next }: { releases: Release[]; next: NextRelease }) {
+	const t = useTranslations("home.releases");
 	const [latest, ...earlier] = releases;
 	if (!latest) return null;
 	return (
@@ -235,10 +252,10 @@ export function Releases({ releases, next }: { releases: Release[]; next: NextRe
 			<Wrap>
 				<div className="flex flex-wrap items-baseline justify-between gap-4 pt-3.5 pb-7" style={{ borderTop: "1px solid var(--text-primary)" }}>
 					<h2 id="home-releases" className="text-ui-lg" style={{ ...disp, fontWeight: 600, margin: 0, color: "var(--text-primary)" }}>
-						Releases
+						{t("heading")}
 					</h2>
 					<Link href="/releases" className="text-ui-lg text-text-secondary no-underline hover:text-text-primary">
-						{next.published ? "Every release, and what is next →" : "Every release →"}
+						{next.published ? t("everyWithNext") : t("every")}
 					</Link>
 				</div>
 				<LatestRelease release={latest} />
@@ -256,14 +273,15 @@ export function Releases({ releases, next }: { releases: Release[]; next: NextRe
  * News draws for the post), a date and a title.
  */
 export function FromNews({ posts }: { posts: PostItem[] }) {
+	const t = useTranslations("home.news");
 	if (posts.length === 0) return null;
 	return (
 		<section className="pb-24 max-[640px]:pb-14">
 			<Wrap>
 				<div className="flex items-baseline justify-between" style={{ borderTop: "1px solid var(--border)", borderBottom: "1px solid var(--border)", padding: "12px 0", marginBottom: 20 }}>
-					<h2 style={{ ...disp, fontSize: 15, fontWeight: 600, margin: 0, color: "var(--text-primary)" }}>From News</h2>
+					<h2 style={{ ...disp, fontSize: 15, fontWeight: 600, margin: 0, color: "var(--text-primary)" }}>{t("heading")}</h2>
 					<a href="/news" className="text-text-secondary hover:text-text-primary" style={{ fontSize: 13.5, textDecoration: "none" }}>
-						All news →
+						{t("all")}
 					</a>
 				</div>
 				<div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">

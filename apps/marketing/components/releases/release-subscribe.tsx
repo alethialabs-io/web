@@ -8,13 +8,15 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Button } from "@repo/ui/button";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@repo/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel } from "@repo/ui/form";
 import { Input } from "@repo/ui/input";
 import { disp } from "@repo/brand/site-primitives";
 import { requestReleaseEmails } from "@/app/server/actions/releases";
+import { TranslatedFormMessage, useFormErrorText } from "@/components/i18n/form-message";
 import { releaseSubscribeSchema, type ReleaseSubscribeInput } from "@/lib/releases/subscribe";
 
 /** The box: a hairline in ink, as in the design, so it reads as the one thing to act on in a sidebar. */
@@ -29,11 +31,12 @@ const BOX: React.CSSProperties = {
 
 /** The title and the promise above the field. */
 function Heading() {
+	const t = useTranslations("releases.subscribe");
 	return (
 		<>
-			<p style={{ ...disp, margin: 0, fontSize: 17, fontWeight: 600, color: "var(--text-primary)" }}>Get the next release by email</p>
+			<p style={{ ...disp, margin: 0, fontSize: 17, fontWeight: 600, color: "var(--text-primary)" }}>{t("title")}</p>
 			<p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.5, color: "var(--text-secondary)" }}>
-				One email per release. No marketing. Unsubscribe in one click.
+				{t("promise")}
 			</p>
 		</>
 	);
@@ -49,6 +52,8 @@ export interface ReleaseSubscribeProps {
 export function ReleaseSubscribe({ style }: ReleaseSubscribeProps) {
 	const [sentTo, setSentTo] = useState<string | null>(null);
 	const [error, setError] = useState<string | null>(null);
+	const t = useTranslations("releases.subscribe");
+	const errorText = useFormErrorText();
 
 	const form = useForm<ReleaseSubscribeInput>({
 		resolver: zodResolver(releaseSubscribeSchema),
@@ -59,10 +64,12 @@ export function ReleaseSubscribe({ style }: ReleaseSubscribeProps) {
 	if (sentTo) {
 		return (
 			<div role="status" style={{ ...BOX, ...style }}>
-				<p style={{ ...disp, margin: 0, fontSize: 17, fontWeight: 600, color: "var(--text-primary)" }}>Check your inbox</p>
+				<p style={{ ...disp, margin: 0, fontSize: 17, fontWeight: 600, color: "var(--text-primary)" }}>{t("checkTitle")}</p>
 				<p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.5, color: "var(--text-secondary)" }}>
-					We sent a link to <b style={{ color: "var(--text-primary)", overflowWrap: "anywhere" }}>{sentTo}</b>. Open it to confirm,
-					and you&apos;ll get the next release by email. Nothing is stored until you do.
+					{t.rich("checkText", {
+						email: sentTo,
+						b: (chunks) => <b style={{ color: "var(--text-primary)", overflowWrap: "anywhere" }}>{chunks}</b>,
+					})}
 				</p>
 				<button
 					type="button"
@@ -72,7 +79,7 @@ export function ReleaseSubscribe({ style }: ReleaseSubscribeProps) {
 					}}
 					style={{ alignSelf: "flex-start", padding: 0, border: 0, background: "none", font: "inherit", fontSize: 13, color: "var(--text-secondary)", textDecoration: "underline", textUnderlineOffset: 3, cursor: "pointer" }}
 				>
-					Use a different address
+					{t("differentAddress")}
 				</button>
 			</div>
 		);
@@ -82,7 +89,7 @@ export function ReleaseSubscribe({ style }: ReleaseSubscribeProps) {
 		<Form {...form}>
 			<form
 				noValidate
-				aria-label="Get the next release by email"
+				aria-label={t("title")}
 				style={{ ...BOX, ...style }}
 				onSubmit={form.handleSubmit(async (values) => {
 					setError(null);
@@ -91,7 +98,7 @@ export function ReleaseSubscribe({ style }: ReleaseSubscribeProps) {
 						setSentTo(values.email.trim().toLowerCase());
 						return;
 					}
-					setError(result ? result.error : "We could not reach our server. Check your connection and try again.");
+					setError(result ? result.error : t("network"));
 				})}
 			>
 				<Heading />
@@ -100,31 +107,31 @@ export function ReleaseSubscribe({ style }: ReleaseSubscribeProps) {
 					name="email"
 					render={({ field }) => (
 						<FormItem>
-							<FormLabel style={{ fontSize: 12, color: "var(--text-secondary)" }}>Work email</FormLabel>
+							<FormLabel style={{ fontSize: 12, color: "var(--text-secondary)" }}>{t("email")}</FormLabel>
 							<FormControl>
 								<Input type="email" autoComplete="email" placeholder="you@company.com" {...field} />
 							</FormControl>
-							<FormMessage />
+							<TranslatedFormMessage />
 						</FormItem>
 					)}
 				/>
 				{/* Honeypot: hidden from people and from assistive tech; a bot that fills it is told "sent". */}
 				<div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
-					<label htmlFor="release-subscribe-website">Website</label>
+					<label htmlFor="release-subscribe-website">{t("website")}</label>
 					<input id="release-subscribe-website" type="text" tabIndex={-1} autoComplete="off" {...form.register("website")} />
 				</div>
 				{error ? (
 					<p role="alert" style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: "var(--text-primary)" }}>
-						{error}
+						{errorText(error)}
 					</p>
 				) : null}
 				<Button type="submit" pending={form.formState.isSubmitting}>
-					{form.formState.isSubmitting ? "Sending…" : "Subscribe"}
+					{form.formState.isSubmitting ? t("sending") : t("submit")}
 				</Button>
 				<p style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: "var(--text-tertiary)" }}>
-					We use your email only to send release emails.{" "}
+					{t("privacyLine")}{" "}
 					<Link href="/privacy" style={{ color: "var(--text-secondary)", textDecoration: "underline", textUnderlineOffset: 2 }}>
-						Privacy
+						{t("privacy")}
 					</Link>
 				</p>
 			</form>

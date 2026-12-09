@@ -7,10 +7,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Button } from "@repo/ui/button";
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@repo/ui/form";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel } from "@repo/ui/form";
 import { Input } from "@repo/ui/input";
 import { Textarea } from "@repo/ui/textarea";
 import { disp, mono } from "@repo/brand/site-primitives";
@@ -22,13 +23,11 @@ import {
 	type ContactSalesInput,
 	type IntakeOutcome,
 } from "@/lib/contact-sales/intake";
+import { TranslatedFormMessage, useFormErrorText } from "@/components/i18n/form-message";
 import { TurnstileWidget } from "./turnstile-widget";
 
 /** How long the Resend button waits after a send, so a second email is not asked for at once. */
 const RESEND_WAIT_SECONDS = 60;
-
-/** Shown when the bot-check script could not load. */
-const CHALLENGE_BLOCKED = `The bot check could not load. A browser extension may be blocking challenges.cloudflare.com. Allow it for this page, or email ${CONTACT_SALES_MAIL}.`;
 
 /** The wall clock, in ms. Only ever called from an event handler or a timer, never while rendering. */
 function currentTime(): number {
@@ -83,6 +82,8 @@ export function ContactSalesForm({ siteKey }: ContactSalesFormProps) {
 	const [round, setRound] = useState(0);
 	const [blocked, setBlocked] = useState(false);
 	const emailRef = useRef<HTMLInputElement | null>(null);
+	const t = useTranslations("contact.sales.form");
+	const errorText = useFormErrorText();
 
 	const form = useForm<ContactSalesInput>({
 		resolver: zodResolver(contactSalesSchema),
@@ -110,7 +111,7 @@ export function ContactSalesForm({ siteKey }: ContactSalesFormProps) {
 			setSentAt(currentTime());
 			return outcome;
 		}
-		setError(intakeErrorMessage(outcome));
+		setError(errorText(intakeErrorMessage(outcome)));
 		return outcome;
 	}
 
@@ -146,7 +147,7 @@ export function ContactSalesForm({ siteKey }: ContactSalesFormProps) {
 		<Form {...form}>
 			<form
 				noValidate
-				aria-label="Contact sales"
+				aria-label={t("label")}
 				onSubmit={form.handleSubmit(async (values) => {
 					await send(values);
 				})}
@@ -157,7 +158,7 @@ export function ContactSalesForm({ siteKey }: ContactSalesFormProps) {
 					name="email"
 					render={({ field }) => (
 						<FormItem>
-							<FormLabel>Work email</FormLabel>
+							<FormLabel>{t("email")}</FormLabel>
 							<FormControl>
 								<Input
 									type="email"
@@ -170,7 +171,7 @@ export function ContactSalesForm({ siteKey }: ContactSalesFormProps) {
 									}}
 								/>
 							</FormControl>
-							<FormMessage />
+							<TranslatedFormMessage />
 						</FormItem>
 					)}
 				/>
@@ -179,11 +180,11 @@ export function ContactSalesForm({ siteKey }: ContactSalesFormProps) {
 					name="company"
 					render={({ field }) => (
 						<FormItem>
-							<FormLabel>Company</FormLabel>
+							<FormLabel>{t("company")}</FormLabel>
 							<FormControl>
 								<Input type="text" autoComplete="organization" placeholder="Acme" {...field} />
 							</FormControl>
-							<FormMessage />
+							<TranslatedFormMessage />
 						</FormItem>
 					)}
 				/>
@@ -193,15 +194,15 @@ export function ContactSalesForm({ siteKey }: ContactSalesFormProps) {
 					render={({ field }) => (
 						<FormItem>
 							<FormLabel>
-								Your name{" "}
+								{t("name")}{" "}
 								<span style={{ ...mono, fontSize: 10, letterSpacing: "0.04em", textTransform: "uppercase", color: "var(--text-tertiary)" }}>
-									optional
+									{t("optional")}
 								</span>
 							</FormLabel>
 							<FormControl>
 								<Input type="text" autoComplete="name" {...field} />
 							</FormControl>
-							<FormMessage />
+							<TranslatedFormMessage />
 						</FormItem>
 					)}
 				/>
@@ -210,31 +211,33 @@ export function ContactSalesForm({ siteKey }: ContactSalesFormProps) {
 					name="message"
 					render={({ field }) => (
 						<FormItem>
-							<FormLabel>What do you need?</FormLabel>
+							<FormLabel>{t("need")}</FormLabel>
 							<FormControl>
 								<Textarea
 									rows={6}
 									className="min-h-36"
-									placeholder="How many engineers and cloud accounts, which identity provider, and anything about contracts or invoicing."
+									placeholder={t("needPlaceholder")}
 									style={{ resize: "vertical" }}
 									{...field}
 								/>
 							</FormControl>
-							<FormDescription>Up to 2,000 characters.</FormDescription>
-							<FormMessage />
+							<FormDescription>{t("needHint")}</FormDescription>
+							<TranslatedFormMessage />
 						</FormItem>
 					)}
 				/>
 
 				{siteKey === null ? (
 					<Notice>
-						This form is not taking requests yet. Email <a href={`mailto:${CONTACT_SALES_MAIL}`}>{CONTACT_SALES_MAIL}</a> and a
-						person will reply.
+						{t.rich("notConfigured", {
+							email: CONTACT_SALES_MAIL,
+							mail: (chunks) => <a href={`mailto:${CONTACT_SALES_MAIL}`}>{chunks}</a>,
+						})}
 					</Notice>
 				) : blocked ? (
-					<Notice>{CHALLENGE_BLOCKED}</Notice>
+					<Notice>{t("blocked", { email: CONTACT_SALES_MAIL })}</Notice>
 				) : (
-					<div role="group" aria-label="Bot check">
+					<div role="group" aria-label={t("botCheck")}>
 						<TurnstileWidget key={round} siteKey={siteKey} onToken={setToken} onUnavailable={() => setBlocked(true)} />
 					</div>
 				)}
@@ -242,15 +245,15 @@ export function ContactSalesForm({ siteKey }: ContactSalesFormProps) {
 				{error ? <Notice>{error}</Notice> : null}
 
 				<Button type="submit" size="lg" pending={pending} disabled={siteKey === null || blocked || waitingForCheck}>
-					{pending ? "Sending…" : "Send"}
+					{pending ? t("sending") : t("send")}
 				</Button>
 				{waitingForCheck && !pending ? (
-					<p style={{ margin: 0, fontSize: 12, color: "var(--text-tertiary)" }}>Finish the bot check above to send.</p>
+					<p style={{ margin: 0, fontSize: 12, color: "var(--text-tertiary)" }}>{t("finishCheck")}</p>
 				) : null}
 				<p style={{ margin: 0, fontSize: 12, color: "var(--text-tertiary)", lineHeight: 1.5 }}>
-					We use your email only to reply to this request.{" "}
+					{t("privacyLine")}{" "}
 					<Link href="/privacy" style={{ color: "var(--text-secondary)", textDecoration: "underline", textUnderlineOffset: 2 }}>
-						Privacy
+						{t("privacy")}
 					</Link>
 				</p>
 			</form>
@@ -296,6 +299,7 @@ function CheckEmail({
 	const headingRef = useRef<HTMLHeadingElement>(null);
 	const [now, setNow] = useState(sentAt);
 	const [resent, setResent] = useState(false);
+	const t = useTranslations("contact.sales.check");
 
 	useEffect(() => {
 		headingRef.current?.focus();
@@ -316,7 +320,7 @@ function CheckEmail({
 	}
 
 	const canResend = siteKey !== null && !blocked && token !== null && wait === 0 && !pending;
-	const resendLabel = pending ? "Sending…" : wait > 0 ? `Resend in ${wait} s` : "Resend the email";
+	const resendLabel = pending ? t("sending") : wait > 0 ? t("resendIn", { seconds: wait }) : t("resend");
 
 	return (
 		<div role="status" aria-live="polite" style={{ ...CARD, padding: 36, display: "flex", flexDirection: "column", gap: 16 }}>
@@ -340,29 +344,31 @@ function CheckEmail({
 				tabIndex={-1}
 				style={{ ...disp, outline: "none", margin: 0, fontSize: 30, fontWeight: 600, lineHeight: 1.15, letterSpacing: "-0.03em", color: "var(--text-primary)" }}
 			>
-				Check your email
+				{t("title")}
 			</h2>
 			<p style={{ margin: 0, color: "var(--text-secondary)", lineHeight: 1.55 }}>
-				We sent a link to <b style={{ color: "var(--text-primary)", overflowWrap: "anywhere" }}>{email}</b>. Open it to confirm your
-				request. Until you do, nothing is sent to our team.
+				{t.rich("text", {
+					email,
+					b: (chunks) => <b style={{ color: "var(--text-primary)", overflowWrap: "anywhere" }}>{chunks}</b>,
+				})}
 			</p>
 			{siteKey !== null && !blocked ? (
 				<TurnstileWidget key={round} siteKey={siteKey} appearance="interaction-only" onToken={onToken} onUnavailable={onBlocked} />
 			) : null}
 			{error ? <Notice>{error}</Notice> : null}
 			{resent && !error ? (
-				<p style={{ margin: 0, fontSize: 13, color: "var(--text-secondary)" }}>Sent again. Open the newest email.</p>
+				<p style={{ margin: 0, fontSize: 13, color: "var(--text-secondary)" }}>{t("resent")}</p>
 			) : null}
 			<div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
 				<Button type="button" variant="outline" size="sm" pending={pending} disabled={!canResend} onClick={resend}>
 					{resendLabel}
 				</Button>
 				<Button type="button" variant="outline" size="sm" onClick={onDifferentAddress}>
-					Use a different address
+					{t("different")}
 				</Button>
 			</div>
 			<p style={{ margin: 0, fontSize: 12.5, color: "var(--text-tertiary)", lineHeight: 1.5 }}>
-				Can&apos;t find it? Check spam or promotions. The subject is &ldquo;Confirm your request to Alethia sales&rdquo;.
+				{t("cantFind")}
 			</p>
 		</div>
 	);

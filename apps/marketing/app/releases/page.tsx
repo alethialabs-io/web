@@ -3,33 +3,38 @@
 
 import type { Metadata } from "next";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import { SiteShell } from "@repo/brand/site-shell";
 import { disp, eyebrow, mono, Wrap } from "@repo/brand/site-primitives";
 import { EditorialStatement } from "@/components/landing/editorial";
-import { ComponentChips, GoalBar, GoalList, lastChecked, Numeral, nextReleaseCount } from "@/components/releases/release-parts";
+import { ComponentChips, GoalBar, GoalList, Numeral } from "@/components/releases/release-parts";
 import { ReleaseSubscribe } from "@/components/releases/release-subscribe";
 import { NEXT_RELEASE_PLAN } from "@/content/releases/next";
 import { getReleases, releaseDate, releaseLabel, type Release } from "@/lib/releases";
-import type { NextRelease } from "@/lib/releases/goals";
+import { countGoals, type NextRelease } from "@/lib/releases/goals";
 import { getNextRelease } from "@/lib/releases/live-goals";
 
-export const metadata: Metadata = {
-	title: "Releases",
-	description:
-		NEXT_RELEASE_PLAN.published
-		? "Every official Alethia release, and the goals of the next one. A release ships when its goals are met, not on a date; the CLI and the runner keep their own versions."
-		: "Every official Alethia release. A release ships when its goals are met, not on a date; the CLI and the runner keep their own versions.",
-	alternates: { types: { "application/rss+xml": "/releases/feed.xml" } },
-};
+/** The page's title and description, in the visitor's language. */
+export async function generateMetadata(): Promise<Metadata> {
+	const t = await getTranslations("releases.meta");
+	return {
+		title: t("title"),
+		description: NEXT_RELEASE_PLAN.published ? t("descriptionWithNext") : t("description"),
+		alternates: { types: { "application/rss+xml": "/releases/feed.xml" } },
+	};
+}
 
 /** The goals of the release being worked toward, with the count of those met. */
 function NextReleasePanel({ next }: { next: NextRelease }) {
+	const t = useTranslations("releases");
 	if (!next.published) return null;
+	const { met, total } = countGoals(next.goals);
 	return (
 		<section aria-labelledby="next-release" className="mb-16" style={{ border: "1px solid var(--text-primary)", background: "var(--surface)" }}>
 			<div className="flex flex-wrap items-end justify-between gap-4 px-7 py-6 max-[640px]:px-5" style={{ borderBottom: "1px solid var(--border)" }}>
 				<div className="flex flex-col gap-2">
-					<p style={eyebrow}>Working toward · ships when every goal is met</p>
+					<p style={eyebrow}>{t("list.workingToward")}</p>
 					<h2
 						id="next-release"
 						className="text-display-sm"
@@ -41,10 +46,10 @@ function NextReleasePanel({ next }: { next: NextRelease }) {
 				<div className="flex w-full max-w-[320px] min-w-[220px] flex-col gap-2">
 					<GoalBar goals={next.goals} height={8} />
 					<span className="text-ui-sm text-text-secondary" style={mono}>
-						{nextReleaseCount(next)}
+						{t("goals.count", { met, total })}
 					</span>
 					<span className="text-ui-xs text-text-tertiary" style={mono}>
-						{lastChecked(next)}
+						{t("goals.lastChecked", { date: releaseDate(next.checkedAt) })}
 					</span>
 				</div>
 			</div>
@@ -55,6 +60,7 @@ function NextReleasePanel({ next }: { next: NextRelease }) {
 
 /** One release in the list: its numeral, date, title, summary and component versions. */
 function ReleaseRow({ release, latest }: { release: Release; latest: boolean }) {
+	const t = useTranslations("releases.list");
 	const label = releaseLabel(release.version);
 	return (
 		<li style={{ borderBottom: "1px solid var(--border)" }}>
@@ -65,7 +71,7 @@ function ReleaseRow({ release, latest }: { release: Release; latest: boolean }) 
 				<span className="flex min-w-0 flex-[1_1_420px] flex-col gap-2.5">
 					<span style={eyebrow}>
 						{label.full} · {releaseDate(release.date)}
-						{latest ? " · Latest" : ""}
+						{latest ? ` · ${t("latest")}` : ""}
 					</span>
 					<span
 						className="text-display-xs text-text-primary group-hover:underline"
@@ -87,27 +93,24 @@ function ReleaseRow({ release, latest }: { release: Release; latest: boolean }) 
  */
 export default async function ReleasesPage() {
 	const releases = getReleases();
-	const next = await getNextRelease();
+	const [next, t] = await Promise.all([getNextRelease(), getTranslations("releases")]);
 	return (
 		<SiteShell>
-			<EditorialStatement
-				lead="Every release has goals."
-				rest="When all of them are met, Alethia gets a new version and a release post. On the way to 1.0 the versions are Early Access, then Beta. The CLI and the runner keep their own versions, and each release lists exactly which ones it contains."
-			/>
-			<section aria-label="Releases" className="pb-24 max-[640px]:pb-14">
+			<EditorialStatement lead={t("statement.lead")} rest={t("statement.rest")} />
+			<section aria-label={t("list.label")} className="pb-24 max-[640px]:pb-14">
 				<Wrap>
 					<NextReleasePanel next={next} />
 					<div className="flex flex-wrap items-baseline justify-between gap-3 pt-3.5 pb-2" style={{ borderTop: "1px solid var(--text-primary)" }}>
 						<h2 className="text-ui-lg" style={{ ...disp, fontWeight: 600, margin: 0, color: "var(--text-primary)" }}>
-							Every release
+							{t("list.every")}
 						</h2>
 						<span className="text-ui-md text-text-secondary">
 							<a href="/news/changelog" className="text-text-secondary underline-offset-4 hover:text-text-primary hover:underline">
-								Monthly changelog
+								{t("list.changelog")}
 							</a>
 							{" · "}
 							<a href="/releases/feed.xml" className="text-text-secondary underline-offset-4 hover:text-text-primary hover:underline">
-								RSS
+								{t("list.rss")}
 							</a>
 						</span>
 					</div>

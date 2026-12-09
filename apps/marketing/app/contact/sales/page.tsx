@@ -1,9 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Alethia Labs <legal@alethialabs.io>
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { CONTACT_SALES_METADATA, ContactSalesPage } from "@/components/contact-sales/contact-sales-page";
+import type { Metadata } from "next";
+import { ContactSalesPage, contactSalesMetadata } from "@/components/contact-sales/contact-sales-page";
 
-export const metadata = CONTACT_SALES_METADATA;
+/** The page's title and description, in the visitor's language. */
+export function generateMetadata(): Promise<Metadata> {
+	return contactSalesMetadata();
+}
 
 // The Turnstile site key is read from the running server's environment, not baked in at build time.
 export const dynamic = "force-dynamic";

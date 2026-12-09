@@ -6,6 +6,7 @@
 // the page reads it, takes it out of the address bar, and POSTs it to the console's confirm route.
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Button } from "@repo/ui/button";
 import { MarkLoader } from "@repo/brand/loader";
 import { disp } from "@repo/brand/site-primitives";
@@ -20,14 +21,25 @@ import {
 /** What the page shows: waiting for the answer, or the answer. */
 type ConfirmView = { kind: "working" } | ConfirmOutcome;
 
+/** Each summary row's key in `contact.confirm.summary`, by the English label `confirmCopy` gives it. */
+const SUMMARY_KEYS: Readonly<Record<string, "company" | "message">> = { Company: "company", Message: "message" };
+
+/** Each action's key in `contact.confirm.actions`, by the address `confirmCopy` gives it. */
+const ACTION_KEYS: Readonly<Record<string, "docs" | "home" | "sendAgain">> = {
+	"/docs/editions": "docs",
+	"/": "home",
+	"/contact/sales": "sendAgain",
+};
+
 /** What was sent, repeated so the person can trust it arrived. */
 function Summary({ rows }: { rows: ConfirmCopy["summary"] }) {
+	const t = useTranslations("contact.confirm.summary");
 	if (rows.length === 0) return null;
 	return (
 		<dl style={{ margin: 0, borderTop: "1px solid var(--border)" }}>
 			{rows.map((r) => (
 				<div key={r.label} style={{ display: "flex", gap: 16, padding: "12px 0", borderBottom: "1px solid var(--border)", fontSize: 14 }}>
-					<dt style={{ flex: "0 0 84px", color: "var(--text-tertiary)" }}>{r.label}</dt>
+					<dt style={{ flex: "0 0 84px", color: "var(--text-tertiary)" }}>{SUMMARY_KEYS[r.label] ? t(SUMMARY_KEYS[r.label]) : r.label}</dt>
 					<dd style={{ margin: 0, minWidth: 0, color: "var(--text-secondary)", overflowWrap: "anywhere" }}>{r.value}</dd>
 				</div>
 			))}
@@ -48,6 +60,7 @@ function ConfirmedMark() {
 
 /** Reads the token from the fragment, confirms it once, and shows the answer. */
 export function ConfirmRequest() {
+	const t = useTranslations("contact.confirm");
 	const [view, setView] = useState<ConfirmView>({ kind: "working" });
 	// React's development double-run of effects would confirm twice and show "Already confirmed".
 	const started = useRef(false);
@@ -65,12 +78,18 @@ export function ConfirmRequest() {
 	if (view.kind === "working") {
 		return (
 			<div style={{ display: "flex", justifyContent: "center", padding: "48px 0" }}>
-				<MarkLoader size="region" label="Confirming your request" />
+				<MarkLoader size="region" label={t("working")} />
 			</div>
 		);
 	}
 
+	// `confirmCopy` decides the structure (the summary, the actions, whether to name the reply
+	// address); the words come from the catalogue, keyed by the outcome's kind.
 	const copy = confirmCopy(view);
+	const text =
+		view.kind === "confirmed" || view.kind === "already_confirmed"
+			? t(copy.replyTo ? "replyTo" : "replyToGiven", { lead: t(`${view.kind}.lead`) })
+			: t(`${view.kind}.text`);
 
 	return (
 		<div
@@ -88,10 +107,10 @@ export function ConfirmRequest() {
 		>
 			{copy.confirmed ? <ConfirmedMark /> : null}
 			<h1 style={{ ...disp, margin: 0, fontSize: 30, fontWeight: 600, lineHeight: 1.15, letterSpacing: "-0.03em", color: "var(--text-primary)" }}>
-				{copy.title}
+				{t(`${view.kind}.title`)}
 			</h1>
 			<p style={{ margin: 0, color: "var(--text-secondary)", lineHeight: 1.55 }}>
-				{copy.text}
+				{text}
 				{copy.replyTo ? (
 					<>
 						{" "}
@@ -103,7 +122,7 @@ export function ConfirmRequest() {
 			<div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 4 }}>
 				{copy.actions.map((a) => (
 					<Button key={a.href} variant={a.primary ? "default" : "outline"} nativeButton={false} render={<a href={a.href} />}>
-						{a.label}
+						{ACTION_KEYS[a.href] ? t(`actions.${ACTION_KEYS[a.href]}`) : a.label}
 					</Button>
 				))}
 			</div>

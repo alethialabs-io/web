@@ -7,27 +7,30 @@
 
 import type { Metadata } from "next";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Button } from "@repo/ui/button";
 import { ErrorState } from "@repo/ui/error-state";
 
+// The tab title stays English in both languages: a not-found file exports static `metadata` only.
 export const metadata: Metadata = { title: "Not found" };
 
 /** The marketing app's 404 for unmatched URLs and any notFound(). */
 export default function NotFound() {
+	const t = useTranslations("errors.notFound");
 	return (
 		<ErrorState
 			fullPage
 			code="404"
 			codeVariant="bracketed"
-			title="Nothing here."
-			description="There's no page at this address. The link may be out of date, or the page has moved."
+			title={t("title")}
+			description={t("description")}
 			actions={
 				<>
 					<Button size="sm" nativeButton={false} render={<Link href="/" />}>
-						Back to home
+						{t("home")}
 					</Button>
 					<Button size="sm" variant="outline" nativeButton={false} render={<Link href="/contact" />}>
-						Contact
+						{t("contact")}
 					</Button>
 				</>
 			}

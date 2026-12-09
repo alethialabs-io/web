@@ -3,10 +3,13 @@
 
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import { LEGAL_ENTITY } from "@repo/legal/entity";
 import { SiteShell } from "@repo/brand/site-shell";
 import { disp, eyebrow, mono, Wrap } from "@repo/brand/site-primitives";
 import { SALES_MAIL, visitorCountry, type ContactTopic } from "@/lib/validations/contact.schema";
+import { LanguageSwitch } from "@/components/i18n/language-switch";
 import { ContactForm } from "./contact-form";
 
 /**
@@ -15,21 +18,23 @@ import { ContactForm } from "./contact-form";
  * data request never queues behind a sales thread; the addresses come from the
  * same `LEGAL_ENTITY` record the legal pages read.
  */
-const DIRECT_ADDRESSES: { address: string; purpose: string }[] = [
-	{ address: SALES_MAIL, purpose: "Demos and Enterprise" },
-	{ address: LEGAL_ENTITY.securityEmail, purpose: "Vulnerability reports" },
-	{ address: LEGAL_ENTITY.privacyEmail, purpose: "Data-protection requests" },
+const DIRECT_ADDRESSES: { address: string; purpose: "sales" | "security" | "privacy" }[] = [
+	{ address: SALES_MAIL, purpose: "sales" },
+	{ address: LEGAL_ENTITY.securityEmail, purpose: "security" },
+	{ address: LEGAL_ENTITY.privacyEmail, purpose: "privacy" },
 ];
 
-/** The rail beside the form: eyebrow, headline, one sentence, and the direct addresses. */
+/** The rail beside the form: eyebrow and language switch, headline, one sentence, and the direct addresses. */
 function LeftRail() {
+	const t = useTranslations("contact.page");
 	return (
 		<div>
 			<div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 20 }}>
 				<span style={{ ...mono, fontSize: 11, color: "var(--text-disabled)", letterSpacing: "0.1em" }}>
 					—
 				</span>
-				<span style={eyebrow}>Contact</span>
+				<span style={eyebrow}>{t("eyebrow")}</span>
+				<LanguageSwitch className="ml-auto" />
 			</div>
 			<h1
 				style={{
@@ -42,7 +47,7 @@ function LeftRail() {
 					color: "var(--text-primary)",
 				}}
 			>
-				Tell us what you need.
+				{t("title")}
 			</h1>
 			<p
 				style={{
@@ -53,14 +58,16 @@ function LeftRail() {
 					maxWidth: 440,
 				}}
 			>
-				Ask for a demo or tell us about a project. We reply by email. For Enterprise,{" "}
-				<a href="/contact/sales" style={{ color: "var(--text-primary)", textDecoration: "underline", textUnderlineOffset: 2 }}>
-					talk to sales
-				</a>
-				.
+				{t.rich("intro", {
+					sales: (chunks) => (
+						<a href="/contact/sales" style={{ color: "var(--text-primary)", textDecoration: "underline", textUnderlineOffset: 2 }}>
+							{chunks}
+						</a>
+					),
+				})}
 			</p>
 			<p className="vx-eyebrow" style={{ margin: "0 0 4px" }}>
-				Or write directly
+				{t("direct")}
 			</p>
 			<ul style={{ listStyle: "none", margin: 0, padding: 0, borderTop: "1px solid var(--border)" }}>
 				{DIRECT_ADDRESSES.map(({ address, purpose }) => (
@@ -80,7 +87,7 @@ function LeftRail() {
 						>
 							{address}
 						</a>
-						<span style={{ fontSize: 12.5, color: "var(--text-tertiary)" }}>{purpose}</span>
+						<span style={{ fontSize: 12.5, color: "var(--text-tertiary)" }}>{t(`purpose.${purpose}`)}</span>
 					</li>
 				))}
 			</ul>
@@ -109,13 +116,11 @@ export function ContactSection({ topic, country }: { topic: ContactTopic; countr
 	);
 }
 
-/** The metadata of the contact page. */
-export const CONTACT_METADATA: Metadata = {
-	title: "Contact",
-	description:
-		"Ask for a product demo, or tell us about a platform, cloud or AI project. One form; we reply by email.",
-	alternates: { canonical: "/contact" },
-};
+/** The metadata of the contact page, in the visitor's language. */
+export async function contactMetadata(): Promise<Metadata> {
+	const t = await getTranslations("contact.meta");
+	return { title: t("title"), description: t("description"), alternates: { canonical: "/contact" } };
+}
 
 /**
  * The whole contact route — the shared site chrome around {@link ContactSection}.

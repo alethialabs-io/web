@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { CSSProperties } from "react";
+import { useTranslations } from "next-intl";
 import { disp, mono } from "@repo/brand/site-primitives";
-import { componentChips, releaseDate, releaseLabel, type Release } from "@/lib/releases";
-import { countGoals, goalCountLabel, GOAL_STATE_LABELS, type GoalState, type NextRelease } from "@/lib/releases/goals";
+import { componentChips, releaseLabel, type Release } from "@/lib/releases";
+import type { GoalState, NextRelease } from "@/lib/releases/goals";
 import { inlineRuns } from "@/lib/releases/text";
 import { numeralScale } from "@/lib/releases/version";
 
@@ -116,16 +117,6 @@ export function GoalBar({ goals, height }: { goals: NextRelease["goals"]; height
 	);
 }
 
-/** "2 of 9 goals met" for the next release. */
-export function nextReleaseCount(next: NextRelease): string {
-	return goalCountLabel(countGoals(next.goals));
-}
-
-/** "Last checked 3 Dec 2026": when the goals' states were last evaluated. A check date, not a launch date. */
-export function lastChecked(next: NextRelease): string {
-	return `Last checked ${releaseDate(next.checkedAt)}`;
-}
-
 /** Not measured is drawn as not met: it is not met, and the reader cannot act on the difference. */
 const GOAL_GLYPHS: Record<GoalState, { glyph: string; color: string }> = {
 	met: { glyph: "●", color: "var(--text-primary)" },
@@ -135,6 +126,7 @@ const GOAL_GLYPHS: Record<GoalState, { glyph: string; color: string }> = {
 
 /** The goals of the next release, each with its state as a glyph and as words, and a link to its evidence. */
 export function GoalList({ goals, evidenceUrl }: { goals: NextRelease["goals"]; evidenceUrl: string }) {
+	const t = useTranslations("releases.goals");
 	return (
 		<ul className="m-0 grid list-none grid-cols-1 p-0 md:grid-cols-2">
 			{goals.map((g) => {
@@ -148,15 +140,16 @@ export function GoalList({ goals, evidenceUrl }: { goals: NextRelease["goals"]; 
 							<span className="font-semibold text-text-primary">{g.title}</span>
 							<span className="text-ui-md text-text-secondary">{g.detail}</span>
 							<span className="flex flex-wrap gap-3 text-ui-xs text-text-tertiary uppercase" style={{ ...mono, letterSpacing: "0.12em" }}>
-								<span>{GOAL_STATE_LABELS[g.state]}</span>
+								{/* Not measured reads as not met: it is not met, and the reader cannot act on the difference. */}
+								<span>{g.state === "met" ? t("met") : t("notMet")}</span>
 								<a
 									href={evidenceUrl}
 									target="_blank"
 									rel="noreferrer"
-									aria-label={`Evidence for ${g.id}, ${g.title}`}
+									aria-label={t("evidenceAria", { id: g.id, title: g.title })}
 									className="text-text-tertiary no-underline hover:text-text-primary hover:underline"
 								>
-									{g.id} evidence ↗
+									{t("evidence", { id: g.id })}
 								</a>
 							</span>
 						</span>
