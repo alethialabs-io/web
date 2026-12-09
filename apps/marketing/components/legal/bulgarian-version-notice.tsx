@@ -19,7 +19,8 @@ function useHasBulgarianSection(): boolean | null {
  *
  * The sealed documents (`@alethialabs/legal`) are bilingual where Bulgarian law asks for it: Terms,
  * Refunds and Consumer rights carry their Bulgarian text in a `#bg` section of the same page, under
- * the same content hash. The site never re-translates or rewrites them — this notice only points at
+ * the same content hash; Privacy, Cookies and Acceptable use get theirs from a separate translation
+ * module that the legal frame renders as `#bg`. The site never re-translates or rewrites them — this notice only points at
  * that section, or says plainly that a document exists in English only. It asks the DOCUMENT rather
  * than keeping a list of which pages have one, so a Bulgarian section added to a page is found
  * without an edit here.
