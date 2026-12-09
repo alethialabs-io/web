@@ -1,0 +1,109 @@
+{
+	"meta": {
+		"title": "Brand · Alethia Labs",
+		"description": "The Alethia Labs identity, mark construction, typography, color, spacing, and interface principles."
+	},
+	"hero": {
+		"eyebrow": "Alethia Labs · Brand system",
+		"lede": "A technical identity built from restraint: a point, a frame, and a neutral field. This page is the reference for Alethia-owned product and company surfaces."
+	},
+	"status": {
+		"label": "Interim asset · clearance in progress",
+		"note": "The name and mark are being reviewed for trademark clearance. They may be displayed in Alethia-owned surfaces, but third-party reuse and registration are not authorized yet."
+	},
+	"identity": {
+		"eyebrow": "01 · Identity",
+		"title": "One point. Held in focus.",
+		"markLabel": "Alethia bracketed point mark",
+		"grid": "32 × 32 construction grid",
+		"pointEyebrow": "The bracketed point",
+		"pointBody": "The point is a claim made precise. The brackets hold context without closing it. Together they represent aletheia: unconcealment, evidence, and systems made legible.",
+		"clearSpace": "Clear space",
+		"clearSpaceValue": "1 dot diameter",
+		"minimumMark": "Minimum mark",
+		"stroke": "Stroke",
+		"ink": "Ink"
+	},
+	"lockups": {
+		"eyebrow": "02 · Lockups",
+		"title": "Company, product, and app.",
+		"companyDark": "Company lockup · dark field",
+		"companyLight": "Company lockup · light field",
+		"productDark": "Product lockup · dark field",
+		"productClearSpace": "Product mark · clear space",
+		"appIcon": "App icon · dark-only tile",
+		"interim": "Interim use only.",
+		"downloads": "Downloadable asset links stay disabled until the clearance review is closed."
+	},
+	"typography": {
+		"eyebrow": "03 · Typography",
+		"title": "Three voices. One hierarchy.",
+		"displayRole": "Display · product and company voice",
+		"interfaceRole": "Interface · prose and controls",
+		"interfaceSample": "Configure infrastructure visually. Deploy from the terminal.",
+		"dataRole": "Data · code and eyebrow labels"
+	},
+	"color": {
+		"eyebrow": "04 · Color",
+		"title": "No colour. Structure instead.",
+		"body": "A sixteen-step neutral ramp, zero chroma, carries the entire system. There is no accent and no palette. Emphasis comes from weight, fill and hairline structure; state comes from a dot’s fill and shape plus a mono label, never from hue.",
+		"exceptionEyebrow": "The one exception",
+		"exceptionMarks": "Third-party provider and integration marks keep their own colours — AWS, GCP, Azure, GitHub. They are someone else’s identity, not our palette, and recolouring them would misrepresent them.",
+		"exceptionBlue": "A single blue used to sit here, reserved for one conversion button. It was retired: it was the only thing on the site that broke the rule everything else is built on, and on a dark surface it read as a foreign element rather than as emphasis."
+	},
+	"interface": {
+		"eyebrow": "05 · Interface",
+		"title": "Structure carries the system.",
+		"spacingTitle": "Spacing grid",
+		"spacingBody": "Dense interface rhythm. Generous space is reserved for narrative and first-run moments.",
+		"bordersTitle": "Hairline borders",
+		"bordersBody": "Borders define surfaces and hierarchy. Shadows stay quiet and secondary.",
+		"motionTitle": "Mechanical motion",
+		"motionBody": "State changes are restrained, interruptible, and disabled when reduced motion is preferred.",
+		"radiiTitle": "Surface radii",
+		"radiiBody": "Controls remain precise. Larger radii belong only to app tiles and high-level containers.",
+		"focusTitle": "Focus ring",
+		"focusBody": "Every interactive element exposes a visible keyboard focus state with sufficient contrast.",
+		"hueValue": "0 hue",
+		"statusTitle": "Status language",
+		"statusBody": "Shape, fill, and a mono label communicate state. Never color alone."
+	},
+	"voice": {
+		"eyebrow": "06 · Voice",
+		"title": "Quiet. Exact. Verifiable.",
+		"writeTitle": "Write this",
+		"writeBody": "“Deploy from the terminal. Every apply leaves a receipt.”",
+		"avoidTitle": "Avoid this",
+		"avoidBody": "“Supercharge your cloud journey with magical automation!”",
+		"caseTitle": "Sentence case",
+		"caseBody": "Use direct verbs, concrete nouns, and the figure before the explanation.",
+		"valuesTitle": "Technical values"
+	},
+	"motion": {
+		"eyebrow": "07 · Motion",
+		"title": "The mark, performed.",
+		"intro": "One primitive carries every interaction in the system. Four hairline corner marks rest just outside an element, then reach in and clamp onto it — the <mono>[ · ]</mono> as a verb. Because it is geometry and not typography, the same rule fits a button, a card, a field, a tab, or a whole section. Hover anything below.",
+		"startFree": "Start free →",
+		"readDocs": "Read the docs →",
+		"secondary": "Secondary",
+		"extraSmall": "Extra small",
+		"navItem": "Nav item",
+		"navItemHeld": "Nav item · held",
+		"heldTitle": "Held — the page you are on",
+		"live": "Live",
+		"cardEyebrow": "Card",
+		"cardBody": "Interactive cards clamp. Static ones do not — a surface that reacts to the pointer promises something it cannot do.",
+		"staticEyebrow": "Card · static",
+		"staticBody": "No clamp, no hover. This is the default.",
+		"fieldPlaceholder": "A field clamps on focus",
+		"reach": "Reach",
+		"clamp": "Clamp",
+		"settle": "Settle",
+		"press": "Press",
+		"clampsEyebrow": "Clamps",
+		"clampsBody": "Button · link and nav item · interactive card · tab · table row · checkbox · switch · accordion section · interactive badge · live status. Hover, focus, or the current route drives it — an active tab, an open panel and the page you are on hold the clamp with no extra class, because the CSS reads <mono>aria-current</mono>, <mono2>data-active</mono2> and <mono3>data-panel-open</mono3> directly.",
+		"stillEyebrow": "Deliberately still",
+		"stillBody": "A static card or badge is a label, not a control — a surface that reacts to the pointer promises an affordance it does not have. Dialogs, sheets and popovers keep their own entrance; clamping a panel that is already animating in is decoration twice. Disabled controls are not subjects under examination. And a text input clamps through its wrapping field, because a replaced element renders no pseudo-element at all.",
+		"footnote": "Only <mono>scale</mono> and <mono2>opacity</mono2> animate, so the device is compositor-only and never triggers layout. Under <mono3>prefers-reduced-motion</mono3> the marks still appear — they simply arrive already clamped, because the affordance is not the animation."
+	}
+}

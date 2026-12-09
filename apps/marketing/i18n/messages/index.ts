@@ -3,6 +3,7 @@
 
 import type { Locale } from "../locales";
 import bgAbout from "./bg/about.json";
+import bgBrand from "./bg/brand.json";
 import bgCommon from "./bg/common.json";
 import bgContact from "./bg/contact.json";
 import bgEnterprise from "./bg/enterprise.json";
@@ -14,6 +15,7 @@ import bgOpenSource from "./bg/openSource.json";
 import bgPricing from "./bg/pricing.json";
 import bgReleases from "./bg/releases.json";
 import enAbout from "./en/about.json";
+import enBrand from "./en/brand.json";
 import enCommon from "./en/common.json";
 import enContact from "./en/contact.json";
 import enEnterprise from "./en/enterprise.json";
@@ -32,6 +34,7 @@ import enReleases from "./en/releases.json";
  */
 export const EN_MESSAGES = {
 	about: enAbout,
+	brand: enBrand,
 	common: enCommon,
 	contact: enContact,
 	enterprise: enEnterprise,
@@ -51,6 +54,7 @@ export const MESSAGES: Readonly<Record<Locale, Messages>> = {
 	en: EN_MESSAGES,
 	bg: {
 		about: bgAbout,
+		brand: bgBrand,
 		common: bgCommon,
 		contact: bgContact,
 		enterprise: bgEnterprise,
