@@ -4,27 +4,34 @@
 import "./global.css";
 import type { Metadata } from "next";
 import { brandFontVariables } from "@repo/brand/fonts";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 import { ThemeProvider } from "next-themes";
 import type { ReactNode } from "react";
 import { Chrome } from "@repo/brand/site-chrome";
 import { ConsentProvider } from "@repo/brand/site-consent";
 import { SiteFooter } from "@repo/brand/site-footer";
 import { Header as SiteHeader } from "@repo/brand/site-header";
+import { LanguageSwitch } from "@/components/i18n/language-switch";
 
-export const metadata: Metadata = {
-	metadataBase: new URL("https://alethialabs.io"),
-	title: {
-		default: "Alethia News",
-		template: "%s · Alethia News",
-	},
-	description:
-		"Announcements, the changelog and engineering deep dives from Alethia Labs — a multi-cloud control plane you run in your own cloud.",
-};
+/** News's title and description in the reader's language (`i18n/request.ts` resolves it). */
+export async function generateMetadata(): Promise<Metadata> {
+	const t = await getTranslations("news.meta");
+	return {
+		metadataBase: new URL("https://alethialabs.io"),
+		title: {
+			default: t("siteTitle"),
+			template: t("titleTemplate"),
+		},
+		description: t("description"),
+	};
+}
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+	const locale = await getLocale();
 	return (
 		<html
-			lang="en"
+			lang={locale}
 			className={brandFontVariables}
 			suppressHydrationWarning
 		>
@@ -48,10 +55,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 				    them by those alias names, which only a direct dependency provides. */}
 				<ThemeProvider attribute="class" defaultTheme="light" enableSystem>
 					<ConsentProvider>
-						<Chrome />
-						<SiteHeader />
-						<main className="flex-1">{children}</main>
-						<SiteFooter />
+						{/* The header, footer and every page read the same language: the NEXT_LOCALE
+						    cookie the marketing site and the console share, else Accept-Language. The
+						    switch writes that cookie, so a choice made here follows the reader back. */}
+						<NextIntlClientProvider>
+							<Chrome />
+							<SiteHeader locale={locale} languageSwitch={<LanguageSwitch />} />
+							<main className="flex-1">{children}</main>
+							<SiteFooter locale={locale} />
+						</NextIntlClientProvider>
 					</ConsentProvider>
 				</ThemeProvider>
 			</body>

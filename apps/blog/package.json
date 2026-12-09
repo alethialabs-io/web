@@ -13,15 +13,16 @@
 		"test": "vitest run"
 	},
 	"dependencies": {
-		"@repo/brand": "npm:@alethialabs/brand@^0.4.0",
+		"@repo/brand": "npm:@alethialabs/brand@^0.5.1",
 		"@repo/cloud-catalog": "npm:@alethialabs/cloud-catalog@^0.1.0",
-		"@repo/format": "npm:@alethialabs/format@^0.1.1",
+		"@repo/format": "npm:@alethialabs/format@^0.2.0",
 		"@repo/legal": "npm:@alethialabs/legal@^0.1.2",
 		"@repo/privacy": "npm:@alethialabs/privacy@^0.1.1",
 		"@repo/ui": "npm:@alethialabs/ui@^0.4.1",
 		"feed": "^6.0.0",
 		"lucide-react": "^0.577.0",
 		"next": "16.5.0",
+		"next-intl": "^4.17.1",
 		"next-themes": "^0.4.6",
 		"react": "^19.3.1",
 		"react-dom": "^19.3.1"

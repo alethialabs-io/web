@@ -5,11 +5,12 @@ import { MDXContent } from "@/components/mdx-content";
 import { NewsCard } from "@/components/news/news-card";
 import { PostCover } from "@/components/news/post-cover";
 import { VersionChips } from "@/components/news/version-chips";
-import { KIND_LABELS, newsDate, postSummary, relatedPosts } from "@/lib/news";
+import { newsDate, postSummary, relatedPosts } from "@/lib/news";
 import { getPost, getPublishedPosts } from "@/lib/posts";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
 
 export function generateStaticParams() {
 	return getPublishedPosts().map((post) => ({ slug: post.slug }));
@@ -17,7 +18,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
 	const { slug } = await props.params;
-	const post = getPost(slug);
+	const post = getPost(slug, await getLocale());
 	if (!post) return {};
 	// The OG image is the sibling opengraph-image.tsx, which Next attaches by convention.
 	return { title: post.title, description: post.description, openGraph: { type: "article", publishedTime: post.date } };
@@ -30,20 +31,23 @@ export async function generateMetadata(props: { params: Promise<{ slug: string }
  */
 export default async function Page(props: { params: Promise<{ slug: string }> }) {
 	const { slug } = await props.params;
-	const post = getPost(slug);
+	const [locale, t, tKind] = await Promise.all([getLocale(), getTranslations("news.post"), getTranslations("news.kinds")]);
+	const post = getPost(slug, locale);
 	if (!post) notFound();
-	const related = relatedPosts(post, getPublishedPosts());
+	const related = relatedPosts(post, getPublishedPosts(locale));
+	// The Bulgarian words live in content/posts/bg/, so "edit this post" opens the file the reader read.
+	const source = locale === "bg" ? `bg/${post.slug}` : post.slug;
 
 	return (
 		<>
 			<article className="vx-wrap pt-12 pb-16">
 				<div className="mx-auto max-w-3xl">
 					<Link href={post.kind === "changelog" ? "/changelog" : "/"} className="text-sm text-text-secondary no-underline hover:text-text-primary">
-						← {post.kind === "changelog" ? "Changelog" : "All news"}
+						← {post.kind === "changelog" ? t("changelog") : t("allNews")}
 					</Link>
 					<div className="mt-8 font-mono text-ui-xs uppercase tracking-[0.12em] text-text-tertiary">
-						<span className="text-text-secondary">{KIND_LABELS[post.kind]}</span> · <time dateTime={post.date}>{newsDate(post.date)}</time> ·{" "}
-						{post.author} · {post.metadata.readingTime} min read
+						<span className="text-text-secondary">{tKind(post.kind)}</span> · <time dateTime={post.date}>{newsDate(post.date, locale)}</time> ·{" "}
+						{post.author} · {t("readingTime", { minutes: post.metadata.readingTime })}
 					</div>
 					<h1 className="mt-4 font-grotesk text-display-sm font-semibold leading-tight tracking-[-0.03em] text-text-primary sm:text-display-md">
 						{post.title}
@@ -66,12 +70,12 @@ export default async function Page(props: { params: Promise<{ slug: string }> })
 
 				<footer className="mx-auto mt-12 max-w-3xl border-t border-border pt-6 text-sm text-text-secondary">
 					<a
-						href={`https://github.com/alethialabs-io/alethialabs/blob/main/apps/blog/content/posts/${post.slug}.mdx`}
+						href={`https://github.com/alethialabs-io/alethialabs/blob/main/apps/blog/content/posts/${source}.mdx`}
 						target="_blank"
 						rel="noreferrer noopener"
 						className="hover:text-text-primary"
 					>
-						Edit this post on GitHub
+						{t("edit")}
 					</a>
 				</footer>
 			</article>
@@ -80,7 +84,7 @@ export default async function Page(props: { params: Promise<{ slug: string }> })
 				<section aria-labelledby="related" className="border-t border-border">
 					<div className="vx-wrap py-14">
 						<h2 id="related" className="mb-8 font-grotesk text-ui-xl font-semibold text-text-primary">
-							Related
+							{t("related")}
 						</h2>
 						<ul className="grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
 							{related.map((p) => (

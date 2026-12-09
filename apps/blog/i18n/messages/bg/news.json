@@ -1,0 +1,66 @@
+{
+	"meta": {
+		"siteTitle": "Alethia News",
+		"titleTemplate": "%s · Alethia News",
+		"description": "Новини, changelog и технически разбори от Alethia Labs: multi-cloud control plane, който пускаш в собствения си облак.",
+		"rssTitle": "Alethia News",
+		"changelogRssTitle": "Alethia Changelog"
+	},
+	"index": {
+		"heading": "Новини",
+		"fullChangelog": "Целият changelog →",
+		"filterLabel": "Филтрирай новините",
+		"moreFeatured": "Още акценти",
+		"loadMore": "Покажи още",
+		"emptyAll": "Няма какво повече да покажем",
+		"emptyDescription": "Тук ще се появяват новини, записи от changelog-а и технически бележки.",
+		"rss": "RSS",
+		"changelogRss": "RSS на changelog-а"
+	},
+	"kinds": {
+		"announcement": "Анонс",
+		"product": "Продукт",
+		"changelog": "Changelog",
+		"engineering": "Инженерство",
+		"company": "Компания"
+	},
+	"filters": {
+		"all": "Всички",
+		"announcement": "Анонси",
+		"product": "Продукт",
+		"engineering": "Инженерство",
+		"changelog": "Changelog",
+		"company": "Компания"
+	},
+	"emptyKind": {
+		"announcement": "Още няма анонси",
+		"product": "Още няма публикации за продукта",
+		"changelog": "Още няма записи в changelog-а",
+		"engineering": "Още няма технически публикации",
+		"company": "Още няма публикации за компанията"
+	},
+	"featured": {
+		"readAnnouncement": "Прочети анонса",
+		"readPost": "Прочети публикацията"
+	},
+	"post": {
+		"allNews": "Всички новини",
+		"changelog": "Changelog",
+		"readingTime": "{minutes} мин четене",
+		"edit": "Редактирай публикацията в GitHub",
+		"related": "Още по темата",
+		"versions": "Версии в този запис",
+		"opensGitHub": "(отваря GitHub в нов таб)"
+	},
+	"changelog": {
+		"title": "Changelog",
+		"description": "Какво се промени в конзолата, CLI-а и runner-а на Alethia, написано за хората, които ги ползват.",
+		"allNews": "Всички новини",
+		"intro": "Какво се промени в конзолата, CLI-а и runner-а – горе-долу веднъж месечно и написано за хората, които ги ползват.",
+		"emptyTitle": "Още няма записи в changelog-а",
+		"emptyDescription": "Записите се появяват тук, щом ги публикуваме.",
+		"loadOlder": "Покажи по-стари записи",
+		"rss": "RSS",
+		"releaseNotes": "Release notes в GitHub ↗"
+	}
+}
