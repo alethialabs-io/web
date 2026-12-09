@@ -8,6 +8,15 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { resolveCurrency } from "@repo/plan-catalog";
 import { Pricing } from "@/components/landing/pricing";
 import { getTeamPrice } from "@/lib/billing/pricing-display";
+import { paidAvailability } from "@/lib/billing/paid-availability";
+
+/**
+ * Rendered per request, never at build time: whether Pro is on sale is read from the deployment's
+ * checkout switch and today's date in Sofia (`paidAvailability`), and a statically built page would
+ * keep saying whatever was true when the image was built. The site's request config already reads
+ * cookies, which makes the page dynamic; this states it where the reason is.
+ */
+export const dynamic = "force-dynamic";
 
 /** The page's title and description, in the visitor's language. */
 export async function generateMetadata(): Promise<Metadata> {
@@ -28,7 +37,7 @@ export default async function PricingPage() {
 	const initialCurrency = resolveCurrency(headerList.get("cf-ipcountry"));
 	return (
 		<SiteShell>
-			<Pricing teamPrice={teamPrice} initialCurrency={initialCurrency} />
+			<Pricing teamPrice={teamPrice} initialCurrency={initialCurrency} launch={paidAvailability()} />
 		</SiteShell>
 	);
 }
