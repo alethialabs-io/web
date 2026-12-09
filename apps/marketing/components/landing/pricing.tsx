@@ -35,15 +35,11 @@ import {
 	type SupportedCurrency,
 } from "@repo/plan-catalog";
 import { formatDate } from "@repo/format";
-import { PAID_MARKETS } from "@repo/legal/commerce";
-import {
-	type LaunchState,
-	openMarketSummary,
-	paidLaunchState,
-	RELEASE_STAGE,
-} from "@repo/legal/launch";
+import type { PaidMarketCell } from "@repo/legal/commerce";
+import { openMarketSummary, RELEASE_STAGE } from "@repo/legal/launch";
 import { splitPriceLabel } from "@/lib/billing/price-label";
 import { EU_CONSUMER_VAT_PERCENT, eurConsumerPrice } from "@/lib/billing/consumer-vat";
+import type { PaidAvailability } from "@/lib/billing/paid-availability";
 import type { Messages } from "@/i18n/messages";
 
 /** Every "talk to us" path on the site is the one contact form. */
@@ -94,10 +90,11 @@ function formatLaunchDay(isoDate: string): string {
 /**
  * The stage name and the open markets, from `@repo/legal/launch` — the only words this page uses
  * for the commercial stage (EA-4, #7326), in the page's language. The markets are derived from the
- * cells, so the sentence changes by itself when a cell opens.
+ * open cells the server passed (`paidAvailability`), so the sentence changes by itself when a cell
+ * opens.
  */
-function launchWording(locale: CatalogLocale): LaunchWording {
-	return { stage: RELEASE_STAGE, openMarkets: openMarketSummary(PAID_MARKETS, locale) };
+function launchWording(locale: CatalogLocale, openCells: readonly PaidMarketCell[]): LaunchWording {
+	return { stage: RELEASE_STAGE, openMarkets: openMarketSummary(openCells, locale) };
 }
 
 /** The page's language as the plan catalog names it; anything unknown reads as English. */
@@ -742,10 +739,12 @@ interface PricingProps {
 	/** Currency to show first (from the visitor's region); the toggle overrides. */
 	initialCurrency: SupportedCurrency;
 	/**
-	 * Whether paid plans and the trial can be started, from `paidLaunchState()` — the one source.
-	 * Defaults to today's state; a caller passes it only to render a state other than today's.
+	 * Whether paid plans and the trial can be started, and who can buy, from `paidAvailability()`.
+	 * Computed on the SERVER and passed in: it reads the deployment's checkout switch, which a
+	 * client bundle cannot see, and the date, which must be the server's so the HTML and the
+	 * hydrated page agree.
 	 */
-	launch?: { readonly paid: LaunchState; readonly trial: LaunchState };
+	launch: PaidAvailability;
 }
 
 /**
@@ -754,8 +753,8 @@ interface PricingProps {
  * enforced entitlement ladder. The EUR/USD toggle (defaulted from the visitor's region)
  * switches the Pro per-seat label and the AI add-on prices.
  *
- * Whether any of it can be bought is `paidLaunchState()` (#6906): open, announced for a date, or
- * closed. The notice beside a paid price, the trial button's state, the billing footnote and the
+ * Whether any of it can be bought is `paidAvailability()` (#6906): open, announced for a date, or
+ * closed — open once the console's live checkout switch is on and the go-live day has come. The notice beside a paid price, the trial button's state, the billing footnote and the
  * FAQ's billing answer all come from `paidAvailabilityCopy`, so this page cannot word it
  * differently from the console's upgrade sheet.
  */
@@ -765,10 +764,9 @@ export function Pricing({ teamPrice, initialCurrency, launch }: PricingProps) {
 	const teamPriceLabel = teamPrice[currency];
 	const locale = catalogLocale(useLocale());
 	const teamConsumerPrice = proConsumerPrice(teamPrice.eur, locale);
-	const state = launch ?? paidLaunchState();
-	const wording = launchWording(locale);
-	const paid = paidAvailabilityCopy(state.paid, formatLaunchDay, wording, locale);
-	const trial = paidAvailabilityCopy(state.trial, formatLaunchDay, wording, locale);
+	const wording = launchWording(locale, launch.openCells);
+	const paid = paidAvailabilityCopy(launch.paid, formatLaunchDay, wording, locale);
+	const trial = paidAvailabilityCopy(launch.trial, formatLaunchDay, wording, locale);
 	const faq = useFaq(paid);
 	return (
 		<div id="pricing">
