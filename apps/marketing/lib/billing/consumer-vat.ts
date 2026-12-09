@@ -29,5 +29,5 @@ export function eurConsumerPrice(price: PriceByCurrency | undefined): string | n
 	return formatMoney(scaleMoney(money(eur, "eur"), 1 + EU_CONSUMER_VAT_PERCENT / 100));
 }
 
-/** The words after the VAT-inclusive amount, e.g. `incl. 20% VAT for EU consumers`. */
-export const CONSUMER_VAT_SUFFIX = `incl. ${EU_CONSUMER_VAT_PERCENT}% VAT for EU consumers`;
+// The words after the VAT-inclusive amount ("incl. 20% VAT for EU consumers") are the catalogue's
+// `pricing.tier.consumerVat`, translated at the pricing page with this rate as `{percent}`.

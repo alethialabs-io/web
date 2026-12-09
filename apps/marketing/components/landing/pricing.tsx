@@ -4,6 +4,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Button } from "@repo/ui/button";
 import { Badge } from "@repo/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@repo/ui/table";
@@ -38,14 +39,19 @@ import {
 	RELEASE_STAGE,
 } from "@repo/legal/launch";
 import { splitPriceLabel } from "@/lib/billing/price-label";
-import { CONSUMER_VAT_SUFFIX, EU_CONSUMER_VAT_PERCENT, eurConsumerPrice } from "@/lib/billing/consumer-vat";
+import { EU_CONSUMER_VAT_PERCENT, eurConsumerPrice } from "@/lib/billing/consumer-vat";
+import type { Messages } from "@/i18n/messages";
+import { LanguageSwitch } from "@/components/i18n/language-switch";
 
 /** Every "talk to us" path on the site is the one contact form. */
 const CONTACT_ENTERPRISE = "/contact/sales";
 const CONTACT_DEMO = "/contact?topic=demo";
 
+/** A call to action's label, by its key in the `pricing.cta` catalogue. */
+type CtaLabel = keyof Messages["pricing"]["cta"];
+
 interface Cta {
-	label: string;
+	label: CtaLabel;
 	href: string;
 	variant: "default" | "outline";
 }
@@ -58,19 +64,19 @@ interface Cta {
 function ctaFor(plan: PlanId): Cta {
 	switch (plan) {
 		case "community":
-			return { label: "Start provisioning", href: "/signup", variant: "outline" };
+			return { label: "startProvisioning", href: "/signup", variant: "outline" };
 		case "pro":
 			return {
 				// Solid ink, not the retired blue. Emphasis comes from the column tint
 				// and the POPULAR badge.
-				label: "Start free trial",
+				label: "startTrial",
 				href: "/signup?next=%2Fstart%3Fplan%3Dteam%26trial%3D1",
 				variant: "default",
 			};
 		case "enterprise":
-			return { label: "Contact", href: CONTACT_ENTERPRISE, variant: "outline" };
+			return { label: "contact", href: CONTACT_ENTERPRISE, variant: "outline" };
 		default:
-			return { label: "Get started", href: "/signup", variant: "outline" };
+			return { label: "getStarted", href: "/signup", variant: "outline" };
 	}
 }
 
@@ -99,6 +105,7 @@ const LAUNCH_WORDING: LaunchWording = {
  * a second one above it was competing with it. The badge is the stage name, `RELEASE_STAGE`.
  */
 function PricingOpen() {
+	const t = useTranslations("pricing.hero");
 	return (
 		<section className="pt-[112px] pb-14 max-[640px]:pt-[80px]">
 			<Wrap>
@@ -109,8 +116,8 @@ function PricingOpen() {
 					className="vx-display-in font-grotesk text-display-md font-bold leading-display tracking-display text-text-primary"
 					style={{ margin: 0, maxWidth: "16ch" }}
 				>
-					<span>Own your infrastructure.</span>
-					<span>Pay for the convenience.</span>
+					<span>{t("line1")}</span>
+					<span>{t("line2")}</span>
 				</h1>
 			</Wrap>
 		</section>
@@ -148,6 +155,7 @@ function TierColumn({
 	/** What it says about starting the trial — the same gate, read separately (decision M12). */
 	trial: PaidAvailabilityCopy;
 }) {
+	const t = useTranslations("pricing");
 	const popular = Boolean(plan.popular);
 	const cta = ctaFor(plan.id);
 	// A plan with a Stripe price and no "talk to us" path is one a visitor buys (or trials) here,
@@ -171,7 +179,7 @@ function TierColumn({
 				</span>
 				{popular && (
 					<Badge variant="outline" className="vx-badge-mono">
-						Popular
+						{t("tier.popular")}
 					</Badge>
 				)}
 			</div>
@@ -188,7 +196,7 @@ function TierColumn({
 			{selfServe && consumerPrice && (
 				<p className="mt-2 text-ui-sm text-text-tertiary">
 					{consumerPrice}
-					{suffix ? ` ${suffix}` : ""} {CONSUMER_VAT_SUFFIX}
+					{suffix ? ` ${suffix}` : ""} {t("tier.consumerVat", { percent: EU_CONSUMER_VAT_PERCENT })}
 				</p>
 			)}
 			{selfServe && paid.notice && (
@@ -201,7 +209,7 @@ function TierColumn({
 
 			<hr className="my-7 border-0 border-t border-border-faint" />
 			<p className="text-[12px] text-text-tertiary">
-				{inheritsName ? `All ${inheritsName} features, plus:` : "Includes:"}
+				{inheritsName ? t("tier.inherits", { plan: inheritsName }) : t("tier.includes")}
 			</p>
 
 			<ul className="mt-4 m-0 list-none space-y-3 p-0">
@@ -227,7 +235,7 @@ function TierColumn({
 						disabled
 						aria-describedby={`${plan.id}-availability`}
 					>
-						{cta.label}
+						{t(`cta.${cta.label}`)}
 					</Button>
 				) : (
 					<Button
@@ -237,7 +245,7 @@ function TierColumn({
 						nativeButton={false}
 						render={<Link href={cta.href} />}
 					>
-						{cta.label}
+						{t(`cta.${cta.label}`)}
 					</Button>
 				)}
 				{ctaOff && trial.notice && (
@@ -271,12 +279,16 @@ function TierBox({
 	paid: PaidAvailabilityCopy;
 	trial: PaidAvailabilityCopy;
 }) {
+	const t = useTranslations("pricing");
 	return (
 		<section className="pb-[96px]">
 			<Wrap>
-				<div className="mb-4 flex justify-end">
+				{/* The interface language sits beside the currency: both are "how do I want to read
+				    these prices", and a buyer in Bulgaria finds BG here before choosing a plan. */}
+				<div className="mb-4 flex flex-wrap justify-end gap-3">
+					<LanguageSwitch />
 					<SegmentedControl
-						label="Currency"
+						label={t("tier.currency")}
 						mono
 						options={[
 							{ value: "usd" as SupportedCurrency, label: "usd" },
@@ -302,8 +314,8 @@ function TierBox({
 				</div>
 				<AiAddOns currency={currency} paid={paid} />
 				<p className="mt-6 text-[12.5px] leading-[1.6] text-text-tertiary">
-					Every plan provisions into your own cloud account. {paid.proBilling}{" "}
-					{TAX_LINE}
+					{t("tier.footnote")} {paid.proBilling}{" "}
+					{t("tax.line", { percent: EU_CONSUMER_VAT_PERCENT })}
 				</p>
 			</Wrap>
 		</section>
@@ -322,25 +334,29 @@ function AiAddOns({
 	currency: SupportedCurrency;
 	paid: PaidAvailabilityCopy;
 }) {
+	const t = useTranslations("pricing.aiAddOns");
 	return (
 		<div
 			className="flex flex-wrap items-baseline gap-x-8 gap-y-2 px-7 py-5"
 			style={{ border: "1px solid var(--border)", borderTop: 0, background: "var(--surface)" }}
 		>
-			<span style={{ ...eyebrow, fontSize: 9 }}>AI add-ons</span>
-			{PAID_AI_PLANS.map((tier) => (
+			<span style={{ ...eyebrow, fontSize: 9 }}>{t("label")}</span>
+			{PAID_AI_PLANS.map((tier) => {
+				const consumerPrice = eurConsumerPrice(tier.priceMonthly);
+				return (
 				<span key={tier.id} className="flex items-baseline gap-2">
 					<span className="text-ui-md font-semibold text-text-primary">{tier.name}</span>
 					<span className="font-mono text-ui-sm text-text-secondary">
 						{monthlyPriceLabel(tier, currency)}
 					</span>
-					{eurConsumerPrice(tier.priceMonthly) && (
+					{consumerPrice && (
 						<span className="text-ui-sm text-text-tertiary">
-							{eurConsumerPrice(tier.priceMonthly)} / mo {CONSUMER_VAT_SUFFIX}
+							{t("consumerPrice", { price: consumerPrice, percent: EU_CONSUMER_VAT_PERCENT })}
 						</span>
 					)}
 				</span>
-			))}
+				);
+			})}
 			<span className="text-ui-sm text-text-tertiary">
 				{paid.notice ? `${paid.notice}. ${paid.aiBilling}` : paid.aiBilling}
 			</span>
@@ -349,49 +365,55 @@ function AiAddOns({
 }
 
 /* ============ Comparison matrix (verified rows only) ============ */
-type MatrixValue = boolean | string;
+type MatrixCatalogue = Messages["pricing"]["matrix"];
+/** A group's heading, a row's feature, a cell's words — each by its key in `pricing.matrix`. */
+type MatrixGroupKey = keyof MatrixCatalogue["groups"];
+type MatrixRowKey = keyof MatrixCatalogue["rows"];
+type MatrixTextKey = keyof MatrixCatalogue["values"];
+/** A cell: included / not included, a bare number, or words from the catalogue. */
+type MatrixValue = boolean | number | MatrixTextKey;
 interface MatrixGroup {
-	label: string;
-	rows: [string, MatrixValue, MatrixValue, MatrixValue][];
+	label: MatrixGroupKey;
+	rows: [MatrixRowKey, MatrixValue, MatrixValue, MatrixValue][];
 }
 
 // Columns: Hobby (community) · Pro (id `team`) · Enterprise. Values are substantiated by
 // PLAN_CATALOG.included + enforced entitlements (plan_max_concurrency = 2/8/∞).
 const MATRIX: MatrixGroup[] = [
 	{
-		label: "Platform",
+		label: "platform",
 		rows: [
-			["Multi-cloud provisioning", true, true, true],
-			["Project designer — form + canvas", true, true, true],
-			["GitOps (ArgoCD)", true, true, true],
-			["Zero-trust cloud connections", true, true, true],
-			["Projects", "Unlimited", "Unlimited", "Unlimited"],
+			["multiCloud", true, true, true],
+			["designer", true, true, true],
+			["gitops", true, true, true],
+			["zeroTrust", true, true, true],
+			["projects", "unlimited", "unlimited", "unlimited"],
 		],
 	},
 	{
-		label: "Collaboration & governance",
+		label: "collaboration",
 		rows: [
-			["Organizations & teams", false, true, true],
-			["Built-in roles", true, true, true],
-			["Custom roles — granular RBAC", false, false, true],
-			["Audit log + export", false, false, true],
-			["SSO / SAML", false, false, true],
+			["orgsTeams", false, true, true],
+			["builtInRoles", true, true, true],
+			["customRoles", false, false, true],
+			["auditLog", false, false, true],
+			["sso", false, false, true],
 		],
 	},
 	{
-		label: "Scale",
-		rows: [["Concurrent jobs", "2", "8", "Unlimited"]],
+		label: "scale",
+		rows: [["concurrentJobs", 2, 8, "unlimited"]],
 	},
 	{
-		label: "AI",
-		rows: [["AI agent + repo scanner", true, true, true]],
+		label: "ai",
+		rows: [["aiAgent", true, true, true]],
 	},
 	{
-		label: "Support & deployment",
+		label: "support",
 		rows: [
 			// Hobby was "Self-hosted" while its CTA is the hosted signup. It is both.
-			["Deployment", "Hosted · self-hosted", "Hosted", "Hosted · self-managed"],
-			["Support", "Community", "Standard", "Dedicated + SLA"],
+			["deployment", "hostedSelfHosted", "hosted", "hostedSelfManaged"],
+			["support", "community", "standard", "dedicated"],
 		],
 	},
 ];
@@ -400,6 +422,7 @@ const POP_COL = 1; // Pro (id `team`), 0-based among the 3 plans
 
 /** One matrix cell — check / dash / text. */
 function MatrixCell({ value, head }: { value: MatrixValue; head: boolean }) {
+	const t = useTranslations("pricing.matrix.values");
 	if (value === true) {
 		return (
 			<span style={{ display: "grid", placeItems: "center", color: "var(--text-primary)" }}>
@@ -407,7 +430,7 @@ function MatrixCell({ value, head }: { value: MatrixValue; head: boolean }) {
 			</span>
 		);
 	}
-	if (value === false || value === "—") {
+	if (value === false) {
 		return <span style={{ display: "block", textAlign: "center", color: "var(--text-disabled)", fontSize: 14 }}>—</span>;
 	}
 	return (
@@ -415,7 +438,7 @@ function MatrixCell({ value, head }: { value: MatrixValue; head: boolean }) {
 			className="text-[10.5px] md:text-[11.5px]"
 			style={{ display: "block", textAlign: "center", ...mono, color: head ? "var(--text-primary)" : "var(--text-secondary)" }}
 		>
-			{value}
+			{typeof value === "number" ? value : t(value)}
 		</span>
 	);
 }
@@ -440,9 +463,11 @@ function Matrix({
 	query: string;
 	onQuery: (q: string) => void;
 }) {
+	const t = useTranslations("pricing.matrix");
+	// The search reads the feature names the visitor sees, in the language they are shown in.
 	const q = query.trim().toLowerCase();
 	const groups = q
-		? MATRIX.map((g) => ({ ...g, rows: g.rows.filter((r) => r[0].toLowerCase().includes(q)) })).filter(
+		? MATRIX.map((g) => ({ ...g, rows: g.rows.filter((r) => t(`rows.${r[0]}`).toLowerCase().includes(q)) })).filter(
 				(g) => g.rows.length > 0,
 			)
 		: MATRIX;
@@ -460,21 +485,21 @@ function Matrix({
 					className="font-grotesk text-display-sm font-bold tracking-display text-text-primary"
 					style={{ margin: "0 0 24px", lineHeight: 1.05 }}
 				>
-					Every plan, side by side.
+					{t("heading")}
 				</h2>
 				<div className="mb-5 max-w-[300px]">
 					<Input
 						type="search"
 						value={query}
 						onChange={(e) => onQuery(e.target.value)}
-						placeholder="Search features…"
-						aria-label="Search features"
+						placeholder={t("searchPlaceholder")}
+						aria-label={t("searchLabel")}
 						className="h-9 rounded-sm border-border-strong bg-surface-sunken text-[13px]"
 					/>
 					{/* The count is announced rather than shown: a sighted user sees rows
 					    disappear, and without this a screen-reader user gets nothing. */}
 					<p aria-live="polite" className="sr-only">
-						{matchCount} {matchCount === 1 ? "feature matches" : "features match"}
+						{t("matches", { count: matchCount })}
 					</p>
 				</div>
 				{/* `overflow-clip`, not `overflow-hidden`: both round the corners, but
@@ -493,14 +518,14 @@ function Matrix({
 					    get their full width and none of them is clipped. */}
 					<Table>
 						<caption className="sr-only">
-							Alethia plan comparison — features by plan
+							{t("caption")}
 						</caption>
 						{/* Sticky against the page, below the site header: the header is the
 						    frame inset, a 1px top pad, a 62px row and a 1px rule. */}
 						<TableHeader className="sticky top-[calc(var(--frame-inset)+64px)] z-[var(--z-sticky-head)]">
 							<TableRow className="border-border bg-surface-muted hover:bg-surface-muted">
 								<TableHead scope="col" className="px-2 py-4 md:px-[18px]">
-									<span style={{ ...eyebrow, fontSize: 9 }}>Plan</span>
+									<span style={{ ...eyebrow, fontSize: 9 }}>{t("plan")}</span>
 								</TableHead>
 								{PLAN_CATALOG.map((p, i) => (
 									<TableHead
@@ -516,7 +541,7 @@ function Matrix({
 										</span>
 										{consumerPriceFor(p) && (
 											<span style={{ ...mono, fontSize: 10, color: "var(--text-tertiary)", display: "block", marginTop: 2 }}>
-												{consumerPriceFor(p)} incl. {EU_CONSUMER_VAT_PERCENT}% VAT
+												{consumerPriceFor(p)} {t("consumerVat", { percent: EU_CONSUMER_VAT_PERCENT })}
 											</span>
 										)}
 									</TableHead>
@@ -527,7 +552,7 @@ function Matrix({
 							<TableBody key={group.label}>
 								<TableRow className="border-border-faint bg-surface-sunken hover:bg-surface-sunken">
 									<TableHead scope="colgroup" className="px-2 py-2.5 whitespace-normal md:px-[18px]">
-										<span style={{ ...eyebrow, fontSize: 9 }}>{group.label}</span>
+										<span style={{ ...eyebrow, fontSize: 9 }}>{t(`groups.${group.label}`)}</span>
 									</TableHead>
 									{/* Spacer cells, not a colspan: the popular column's tint has to
 									    run through the group header or it breaks into stripes. */}
@@ -541,7 +566,7 @@ function Matrix({
 											scope="row"
 											className="px-2 py-[11px] text-[12px] font-normal whitespace-normal text-text-secondary max-md:[overflow-wrap:anywhere] md:px-[18px] md:text-[12.5px]"
 										>
-											{row[0]}
+											{t(`rows.${row[0]}`)}
 										</TableHead>
 										{[1, 2, 3].map((c) => (
 											<TableCell key={c} className={cn("border-l border-border-faint px-1.5 py-[11px] whitespace-normal md:px-3", colClass(c - 1))}>
@@ -565,16 +590,17 @@ function Matrix({
  * here live on /open-source, which is where a reader who cares about them goes.
  */
 function OpenCore() {
+	const t = useTranslations("pricing.openCore");
 	return (
 		<section className="py-14" style={{ borderTop: "1px solid var(--border)" }}>
 			<Wrap>
 				<p className="m-0 flex flex-wrap items-baseline gap-x-4 gap-y-2 text-ui-md text-text-secondary">
-					<span>The single-tenant core is open source under AGPL-3.0.</span>
+					<span>{t("line")}</span>
 					<Link
 						href="/open-source"
 						className="vx-clamp vx-clamp--tight text-text-primary no-underline transition-colors hover:text-text-secondary"
 					>
-						Open source ›
+						{t("link")}
 					</Link>
 				</p>
 			</Wrap>
@@ -582,35 +608,38 @@ function OpenCore() {
 	);
 }
 
-/**
- * How tax is shown. Alethia sells card purchases itself (Stripe, from 1 Jan 2027), so listed prices
- * are net and checkout adds the tax before payment. EU consumers pay Bulgarian VAT, and the price
- * including it sits under each self-serve price (`eurConsumerPrice`); an EU business with a valid
- * VAT number is reverse-charged. Also the FAQ's tax answer.
- */
-const TAX_LINE = `Prices exclude VAT. Any tax is added at checkout and shown before you pay. EU consumers pay Bulgarian VAT at ${EU_CONSUMER_VAT_PERCENT}%, and the price including it is shown under each paid price. EU businesses with a valid VAT number are reverse-charged, so they pay no VAT to us.`;
-
-/* ============ FAQ ============ */
-/** The FAQ, with the billing answer taken from the launch state (`paidAvailabilityCopy`). */
-function faqFor(paid: PaidAvailabilityCopy): { q: string; a: string }[] {
-	return [
-		FAQ[0],
-		{
-			q: "How does per-seat billing work?",
-			a: paid.notice
-				? `${paid.proBilling} Seats follow your team as it changes. ${paid.notice}.`
-				: `${paid.proBilling} Seats follow your team as it changes.`,
-		},
-		...FAQ.slice(1),
-	];
+/** One FAQ entry: a stable id (the accordion's value, the same in every language) and its words. */
+interface FaqItem {
+	id: string;
+	q: string;
+	a: string;
 }
 
-const FAQ: [{ q: string; a: string }, ...{ q: string; a: string }[]] = [
-	{ q: "Is the free tier really free?", a: "Yes. The core is open source under AGPL-3.0, so you can self-host it in your own cloud and pay nothing." },
-	{ q: "Do prices include tax?", a: TAX_LINE },
-	{ q: "Can I self-host the paid features?", a: "Yes, with Enterprise. It includes a self-managed license for SSO, custom roles and audit in your own environment." },
-	{ q: "Do you store my cloud credentials?", a: "On AWS, GCP and Azure, no: the runner mints short-lived federated credentials per job, and no access key is written to disk or held in our database. Hetzner has no federation, so a scoped API token is stored encrypted at rest and decrypted only for the job — run a self-managed runner there and it never reaches us at all." },
-];
+/**
+ * The FAQ, in the visitor's language, with the billing answer taken from the launch state
+ * (`paidAvailabilityCopy`).
+ *
+ * The tax answer is the tier box's tax line. How tax is shown: Alethia sells card purchases itself
+ * (Stripe, from 1 Jan 2027), so listed prices are net and checkout adds the tax before payment. EU
+ * consumers pay Bulgarian VAT, and the price including it sits under each self-serve price
+ * (`eurConsumerPrice`); an EU business with a valid VAT number is reverse-charged.
+ */
+function useFaq(paid: PaidAvailabilityCopy): FaqItem[] {
+	const t = useTranslations("pricing");
+	return [
+		{ id: "free", q: t("faq.freeQ"), a: t("faq.freeA") },
+		{
+			id: "seats",
+			q: t("faq.seatsQ"),
+			a: paid.notice
+				? t("faq.seatsANotice", { proBilling: paid.proBilling, notice: paid.notice })
+				: t("faq.seatsA", { proBilling: paid.proBilling }),
+		},
+		{ id: "tax", q: t("faq.taxQ"), a: t("tax.line", { percent: EU_CONSUMER_VAT_PERCENT }) },
+		{ id: "self-host", q: t("faq.selfHostQ"), a: t("faq.selfHostA") },
+		{ id: "credentials", q: t("faq.credentialsQ"), a: t("faq.credentialsA") },
+	];
+}
 
 /**
  * Pricing FAQ.
@@ -620,7 +649,8 @@ const FAQ: [{ q: string; a: string }, ...{ q: string; a: string }[]] = [
  * open so the section still says something at a glance. The trigger holds its clamp
  * while its panel is open, straight off base-ui's `data-panel-open`.
  */
-function Faq({ items }: { items: { q: string; a: string }[] }) {
+function Faq({ items }: { items: FaqItem[] }) {
+	const t = useTranslations("pricing.faq");
 	return (
 		<section style={{ padding: "72px 0", borderTop: "1px solid var(--border)", background: "var(--surface-sunken)" }}>
 			<Wrap>
@@ -628,14 +658,14 @@ function Faq({ items }: { items: { q: string; a: string }[] }) {
 					className="font-grotesk text-display-sm font-bold tracking-display text-text-primary"
 					style={{ margin: "0 0 24px", lineHeight: 1.05 }}
 				>
-					Questions, answered.
+					{t("heading")}
 				</h2>
 				<Accordion
-					defaultValue={[items[0]?.q ?? ""]}
+					defaultValue={[items[0]?.id ?? ""]}
 					className="overflow-hidden rounded-lg border border-border bg-surface"
 				>
 					{items.map((item) => (
-						<AccordionItem key={item.q} value={item.q} className="border-b border-border-faint last:border-b-0">
+						<AccordionItem key={item.id} value={item.id} className="border-b border-border-faint last:border-b-0">
 							<AccordionHeader>
 								<AccordionTrigger className="group flex w-full items-center justify-between gap-6 px-[22px] py-5 text-left">
 									<span style={{ ...disp, fontSize: 15, fontWeight: 600, color: "var(--text-primary)" }}>{item.q}</span>
@@ -659,12 +689,13 @@ function Faq({ items }: { items: { q: string; a: string }[] }) {
 
 /* ============ Close ============ */
 function PricingClose() {
+	const t = useTranslations("pricing.close");
 	return (
 		<PageClose
-			line="Start free. Upgrade when your team does."
+			line={t("line")}
 			ctas={[
-				{ label: "Get started", href: "/signup" },
-				{ label: "Contact", href: CONTACT_DEMO, variant: "outline" },
+				{ label: t("getStarted"), href: "/signup" },
+				{ label: t("contact"), href: CONTACT_DEMO, variant: "outline" },
 			]}
 		/>
 	);
@@ -714,6 +745,7 @@ export function Pricing({ teamPrice, initialCurrency, launch }: PricingProps) {
 	const state = launch ?? paidLaunchState();
 	const paid = paidAvailabilityCopy(state.paid, formatLaunchDay, LAUNCH_WORDING);
 	const trial = paidAvailabilityCopy(state.trial, formatLaunchDay, LAUNCH_WORDING);
+	const faq = useFaq(paid);
 	return (
 		<div id="pricing">
 			<PricingOpen />
@@ -732,7 +764,7 @@ export function Pricing({ teamPrice, initialCurrency, launch }: PricingProps) {
 				onQuery={setQuery}
 			/>
 			<OpenCore />
-			<Faq items={faqFor(paid)} />
+			<Faq items={faq} />
 			<PricingClose />
 		</div>
 	);

@@ -6,6 +6,8 @@ import { PublicEnvScript } from "next-runtime-env";
 import { brandFontVariables } from "@repo/brand/fonts";
 import { INTRO_GATE_SCRIPT } from "@repo/brand/site-intro-gate";
 import { IntroSplash } from "@repo/brand/site-intro-splash";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale } from "next-intl/server";
 import { ThemeProvider } from "next-themes";
 import { Toaster } from "@repo/ui/sonner";
 import { ConsentProvider } from "@repo/privacy/consent-provider";
@@ -42,13 +44,18 @@ export const metadata: Metadata = {
 	},
 };
 
-export default function RootLayout({
+/**
+ * The document shell. `lang` follows the request's language (i18n/request.ts), and
+ * `NextIntlClientProvider` hands that language and its messages to client components.
+ */
+export default async function RootLayout({
 	children,
 }: Readonly<{
 	children: React.ReactNode;
 }>) {
+	const locale = await getLocale();
 	return (
-		<html lang="en" suppressHydrationWarning>
+		<html lang={locale} suppressHydrationWarning>
 			<head>
 				{/* The intro splash's once-per-session gate (#7742). Inline and first in <head>, so
 				    it runs before first paint: a repeat load in this session gets
@@ -78,10 +85,12 @@ export default function RootLayout({
 				    2026-11-30). A visitor who chose a theme in the console keeps it here: same
 				    host, same next-themes `theme` key. */}
 				<ThemeProvider attribute="class" defaultTheme="light" enableSystem>
-					<ConsentProvider>
-						{children}
-						<Toaster />
-					</ConsentProvider>
+					<NextIntlClientProvider>
+						<ConsentProvider>
+							{children}
+							<Toaster />
+						</ConsentProvider>
+					</NextIntlClientProvider>
 				</ThemeProvider>
 			</body>
 		</html>

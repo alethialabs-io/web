@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { describe, expect, it } from "vitest";
-import { CONSUMER_VAT_SUFFIX, EU_CONSUMER_VAT_PERCENT, eurConsumerPrice } from "../lib/billing/consumer-vat";
+import { EU_CONSUMER_VAT_PERCENT, eurConsumerPrice } from "../lib/billing/consumer-vat";
+import { EN_MESSAGES, MESSAGES } from "../i18n/messages";
 
 describe("eurConsumerPrice", () => {
 	it("adds 20% to the catalog's EUR minor units", () => {
@@ -21,9 +22,14 @@ describe("eurConsumerPrice", () => {
 	});
 });
 
-describe("CONSUMER_VAT_SUFFIX", () => {
+describe("the VAT-inclusive suffix", () => {
 	it("names the rate the arithmetic uses", () => {
 		expect(EU_CONSUMER_VAT_PERCENT).toBe(20);
-		expect(CONSUMER_VAT_SUFFIX).toBe("incl. 20% VAT for EU consumers");
+		// The page fills `{percent}` with EU_CONSUMER_VAT_PERCENT, so every language says the rate
+		// the arithmetic uses rather than a number typed into the copy.
+		const fill = (message: string): string => message.replace("{percent}", String(EU_CONSUMER_VAT_PERCENT));
+		expect(fill(EN_MESSAGES.pricing.tier.consumerVat)).toBe("incl. 20% VAT for EU consumers");
+		expect(fill(MESSAGES.bg.pricing.tier.consumerVat)).toContain("20%");
+		expect(MESSAGES.bg.pricing.tier.consumerVat).not.toMatch(/\d/);
 	});
 });

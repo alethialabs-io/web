@@ -1,0 +1,55 @@
+{
+	"shell": {
+		"lastUpdated": "Last updated · {date}",
+		"allDocuments": "All legal documents",
+		"navLabel": "Legal documents"
+	},
+	"bgNotice": {
+		"hasBulgarian": "This document also has a Bulgarian version on this page.",
+		"toBulgarian": "Go to the Bulgarian text",
+		"englishOnly": "This document is currently available in English only."
+	},
+	"documents": {
+		"privacy": "Privacy",
+		"privacyRequests": "Privacy requests",
+		"terms": "Terms",
+		"refunds": "Refunds",
+		"acceptableUse": "Acceptable use",
+		"cookies": "Cookies",
+		"dpa": "DPA",
+		"subprocessors": "Subprocessors",
+		"source": "Source & licenses",
+		"dataAct": "Data Act",
+		"aiTransparency": "AI transparency",
+		"consumerRights": "Consumer rights",
+		"imprint": "Imprint",
+		"security": "Security"
+	},
+	"index": {
+		"title": "Legal",
+		"description": "Every policy, notice and agreement that governs Alethia — privacy, terms, data protection, AI transparency and company information.",
+		"lede": "Every policy, notice and agreement that governs Alethia, in one place.",
+		"groups": {
+			"policies": "Policies",
+			"dataProtection": "Data protection",
+			"product": "Product",
+			"company": "Company"
+		},
+		"descriptions": {
+			"privacy": "What we collect, why, and for how long.",
+			"privacyRequests": "Exercise a data-protection right.",
+			"terms": "The agreement for using the hosted service.",
+			"refunds": "When we refund a payment, and how to ask for one.",
+			"acceptableUse": "What the service may not be used for.",
+			"cookies": "The cookies and similar technologies we use.",
+			"dpa": "GDPR processing terms for business customers.",
+			"subprocessors": "Providers that may process personal data for us.",
+			"source": "Licence boundaries, and where to get the AGPL source.",
+			"dataAct": "Switching providers and taking your data with you.",
+			"aiTransparency": "What the AI assistant is, what it can get wrong, and who provides it.",
+			"consumerRights": "Your statutory rights if you buy as a consumer.",
+			"imprint": "Registered company and contact information.",
+			"security": "How the service is protected, and how to report a vulnerability."
+		}
+	}
+}
