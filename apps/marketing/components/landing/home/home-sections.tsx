@@ -5,6 +5,7 @@ import { disp, eyebrow, mono, Wrap } from "@repo/brand/site-primitives";
 import { cloudListLabel } from "@repo/cloud-catalog";
 import { formatDate } from "@repo/format";
 import { openMarketSummary, RELEASE_STAGE } from "@repo/legal/launch";
+import { paidAvailability } from "@/lib/billing/paid-availability";
 import { releaseStageLine } from "@repo/plan-catalog";
 import { Badge } from "@repo/ui/badge";
 import { NewsCover } from "@repo/brand/cover";
@@ -35,8 +36,8 @@ function day(iso: string): string {
  * The stage line above the statement (REL-L17 #7100, EA-4 #7326): the stage badge, the clouds the
  * catalog offers — a hidden cloud drops out by itself — and `releaseStageLine`, which names who can
  * buy once a cell is open and otherwise says only that there is no uptime SLA. The stage name is
- * `RELEASE_STAGE` and the markets are `openMarketSummary()`, so the line changes by itself when a
- * cell opens. No launch date and no countdown: the 2027-01-31 release is not promoted (ruling
+ * `RELEASE_STAGE` and the markets are `openMarketSummary()` over `paidAvailability()`'s open cells,
+ * the same cells the pricing page words, so the line changes by itself when a cell opens. No launch date and no countdown: the 2027-01-31 release is not promoted (ruling
  * 2026-11-23).
  */
 function StageLine() {
@@ -49,7 +50,7 @@ function StageLine() {
 			<Badge variant="outline" className="vx-badge-mono px-1.5 py-px">
 				{RELEASE_STAGE}
 			</Badge>
-			{`On ${cloudListLabel()}. ${releaseStageLine({ stage: RELEASE_STAGE, openMarkets: openMarketSummary() })}`}
+			{`On ${cloudListLabel()}. ${releaseStageLine({ stage: RELEASE_STAGE, openMarkets: openMarketSummary(paidAvailability().openCells) })}`}
 			<span className="text-text-disabled">{t("getStarted")}</span>
 		</a>
 	);
