@@ -1,12 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Alethia Labs <legal@alethialabs.io>
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { SiteShell } from "@repo/brand/site-shell";
+import { SiteShell } from "@/components/site/site-shell";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { BulgarianVersionNotice } from "@/components/legal/bulgarian-version-notice";
-import { LanguageSwitch } from "@/components/i18n/language-switch";
 
 interface LegalShellProps {
 	/** Document title rendered as the page heading. */
@@ -121,9 +120,6 @@ export async function LegalShell({ title, lastUpdated, children }: LegalShellPro
 	return (
 		<SiteShell>
 			<div className="w-full max-w-2xl mx-auto px-6 pt-20 pb-24">
-				<div className="mb-6 flex justify-end">
-					<LanguageSwitch />
-				</div>
 				<header className="mb-10">
 					<h1 className="text-3xl font-semibold tracking-tight text-foreground">
 						{title}

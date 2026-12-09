@@ -19,8 +19,8 @@ const CODES: Readonly<Record<Locale, string>> = { en: "EN", bg: "BG" };
  * into a client form stays where it is. The console reads and writes the same cookie, so the
  * choice follows the buyer between the site and the console.
  *
- * On the site it sits in the header of every page (`SiteShell`'s `languageSwitch`) and above every
- * legal document; the console has its own copy of this component.
+ * On the site it sits in the header of every page (`components/site/site-shell.tsx` passes it as
+ * the brand shell's `languageSwitch`); the console has its own copy of this component.
  */
 export function LanguageSwitch({ className }: { className?: string }) {
 	const locale = useLocale();

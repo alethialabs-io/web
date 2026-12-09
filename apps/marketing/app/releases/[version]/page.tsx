@@ -4,7 +4,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { SiteShell } from "@repo/brand/site-shell";
+import { SiteShell } from "@/components/site/site-shell";
 import { disp, eyebrow, mono } from "@repo/brand/site-primitives";
 import { ReleaseMdx } from "@/components/releases/release-mdx";
 import { GRID_BACKDROP, InlineText, Numeral } from "@/components/releases/release-parts";

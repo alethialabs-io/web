@@ -11,7 +11,6 @@ import { NewsCover } from "@repo/brand/cover";
 import type { PostItem } from "@repo/brand/news-feeds";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { LanguageSwitch } from "@/components/i18n/language-switch";
 import { ActionLink } from "@/components/landing/editorial";
 import { ComponentChips, GoalBar, GRID_BACKDROP, InlineText, Numeral } from "@/components/releases/release-parts";
 import { countGoals } from "@/lib/releases/goals";
@@ -67,7 +66,6 @@ export function Statement() {
 			<Wrap>
 				<div className="mb-6 flex flex-wrap items-start justify-between gap-3">
 					<StageLine />
-					<LanguageSwitch />
 				</div>
 				<h1
 					className="text-display-md"

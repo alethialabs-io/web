@@ -3,7 +3,7 @@
 
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { SiteShell } from "@repo/brand/site-shell";
+import { SiteShell } from "@/components/site/site-shell";
 import { EnterpriseSections } from "@/components/landing/enterprise/page-sections";
 
 /** The page's title and description, in the visitor's language. */

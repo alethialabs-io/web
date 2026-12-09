@@ -10,7 +10,14 @@
 
 import { unstable_cache } from "next/cache";
 import Stripe from "stripe";
-import { asSupportedCurrency, type SupportedCurrency, formatSeatPrice, planMeta } from "@repo/plan-catalog";
+import {
+	asSupportedCurrency,
+	type CatalogLocale,
+	type SupportedCurrency,
+	formatSeatPrice,
+	localizePlan,
+	planMeta,
+} from "@repo/plan-catalog";
 
 let client: Stripe | null = null;
 
@@ -35,21 +42,27 @@ export type TeamPriceLabels = Record<SupportedCurrency, string>;
  *  to sit here — the marketing site's own copy of a conversion the console carried twice more —
  *  is gone. USD keeps its hand-written `priceLabel` because that string is the advertised copy,
  *  not a rendering of the number beside it. */
-function fallbackLabel(currency: SupportedCurrency): string {
-	const meta = planMeta("pro");
+function fallbackLabel(currency: SupportedCurrency, locale: CatalogLocale): string {
+	const meta = localizePlan(planMeta("pro"), locale);
 	if (currency === "usd") return meta.priceLabel;
 	const eur = meta.priceMonthly?.eur;
-	return eur != null ? formatSeatPrice(eur, "eur", "month") : meta.priceLabel;
+	return eur != null ? formatSeatPrice(eur, "eur", "month", locale) : meta.priceLabel;
 }
 
 /**
  * The Team per-seat price labels (USD + EUR), read live from Stripe (the EUR figure from the
  * price's `currency_options`) and cached for an hour. Falls back to the static catalog when
  * Stripe isn't configured or the retrieve fails — the public page must never throw.
+ *
+ * `locale` words the unit ("/ seat / mo", or „/ място / мес.“ in Bulgarian); it is an argument,
+ * so each language is cached under its own key.
  */
 export const getTeamPrice = unstable_cache(
-	async (): Promise<TeamPriceLabels> => {
-		const fallback: TeamPriceLabels = { usd: fallbackLabel("usd"), eur: fallbackLabel("eur") };
+	async (locale: CatalogLocale): Promise<TeamPriceLabels> => {
+		const fallback: TeamPriceLabels = {
+			usd: fallbackLabel("usd", locale),
+			eur: fallbackLabel("eur", locale),
+		};
 		const stripe = getStripe();
 		const priceId = process.env.STRIPE_PRICE_PRO;
 		if (!stripe || !priceId) return fallback;
@@ -61,12 +74,12 @@ export const getTeamPrice = unstable_cache(
 			const baseCurrency = asSupportedCurrency(price.currency);
 			if (!baseCurrency) return fallback;
 			return {
-				usd: baseCurrency === "usd" ? formatSeatPrice(price.unit_amount, baseCurrency, interval) : fallback.usd,
+				usd: baseCurrency === "usd" ? formatSeatPrice(price.unit_amount, baseCurrency, interval, locale) : fallback.usd,
 				eur:
 					typeof eurUnit === "number"
-						? formatSeatPrice(eurUnit, "eur", interval)
+						? formatSeatPrice(eurUnit, "eur", interval, locale)
 						: baseCurrency === "eur"
-							? formatSeatPrice(price.unit_amount, baseCurrency, interval)
+							? formatSeatPrice(price.unit_amount, baseCurrency, interval, locale)
 							: fallback.eur,
 			};
 		} catch {

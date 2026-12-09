@@ -4,9 +4,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { SiteShell } from "@repo/brand/site-shell";
+import { SiteShell } from "@/components/site/site-shell";
 import { Eyebrow, PageOpen, Section } from "@repo/brand/site-sections";
-import { LanguageSwitch } from "@/components/i18n/language-switch";
 import { LEGAL_GROUPS, type LegalGroup, legalDocumentsIn } from "@/components/legal/legal-shell";
 
 /** Each `/legal` group's key in the `legal.index.groups` catalogue. */
@@ -72,9 +71,6 @@ export default async function LegalIndexPage() {
 				}}
 			/>
 			<Section>
-				<div className="mb-10 flex justify-end">
-					<LanguageSwitch />
-				</div>
 				<div className="grid grid-cols-1 gap-x-16 gap-y-14 sm:grid-cols-2">
 					{LEGAL_GROUPS.map((group) => (
 						<div key={group} className="min-w-0">
