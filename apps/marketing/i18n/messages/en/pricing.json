@@ -18,7 +18,6 @@
 		"inherits": "All {plan} features, plus:",
 		"includes": "Includes:",
 		"consumerVat": "incl. {percent}% VAT for EU consumers",
-		"currency": "Currency",
 		"footnote": "Every plan provisions into your own cloud account."
 	},
 	"aiAddOns": {
