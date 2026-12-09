@@ -1,0 +1,48 @@
+{
+	"meta": {
+		"title": "Open source",
+		"description": "Control plane-ът на Alethia е open source под GNU AGPL-3.0. Пусни го на своя инфраструктура с Docker Compose, OpenTofu, Helm или с шаблон с един клик. Комерсиалният код е в една-единствена директория — ee/."
+	},
+	"opening": {
+		"lead": "Control plane-ът е open source.",
+		"rest": "Пускаш го на своя инфраструктура, четеш всеки ред от кода и го ползваш колкото искаш.",
+		"guide": "Ръководство за self-hosting ↗",
+		"github": "Виж в GitHub ↗"
+	},
+	"open": {
+		"title": "Кое е отворено и кое не",
+		"editions": "Издания ↗",
+		"caption": "Кое е open source и кое е комерсиално, компонент по компонент",
+		"part": "Компонент",
+		"openColumn": "Open source (AGPL-3.0)",
+		"enterpriseColumn": "Enterprise (ee/, комерсиално)",
+		"nothing": "Нищо допълнително",
+		"parts": {
+			"console": { "name": "Конзола", "open": "Целият control plane, дизайнер на проекти, GitOps", "enterprise": "Организации с много членове" },
+			"cli": { "name": "alethia CLI", "open": "Всички команди" },
+			"runner": { "name": "Runner", "open": "Runner-ът и провизиране в няколко облака", "enterprise": "Управляван пул от runner-и" },
+			"identity": { "name": "Идентичност", "open": "Вход, вградени роли", "enterprise": "SSO (OIDC, SAML), собствени роли" },
+			"record": { "name": "Запис", "open": "Лог на активността", "enterprise": "Експорт за одит, известия" }
+		},
+		"boundary": "Комерсиалният код е в една-единствена директория, <mono>ee/</mono>, а CI проверка спира всяка промяна, с която отвореното ядро би зависело от него."
+	},
+	"ways": {
+		"title": "Как да го пуснеш",
+		"allGuides": "Всички ръководства ↗",
+		"rows": {
+			"compose": { "d": "Една VM", "t": "Целият пакет зад Caddy, с една команда" },
+			"tofu": { "d": "За всеки облак", "t": "Под version control, без публичен origin, зад тунел" },
+			"helm": { "d": "Съществуващ клъстер", "t": "Същият пакет върху Kubernetes, който вече имаш" },
+			"oneClick": { "d": "AWS · Azure", "t": "Стартирай от готов шаблон" }
+		}
+	},
+	"licence": {
+		"blockLabel": "Лиценз и хостваната версия",
+		"label": "Лиценз",
+		"body": "Истински open source, одобрен от OSI, а не просто „source-available“. Ползвай го, променяй го, пускай го с комерсиална цел; споделяй промените, които предоставяш на други.",
+		"hostedLabel": "Не искаш да го поддържаш?",
+		"hostedTitle": "Ползвай хостваната версия",
+		"hostedBody": "Същият продукт, който ние поддържаме на наша инфраструктура.",
+		"pricing": "Виж цените"
+	}
+}

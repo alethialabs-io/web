@@ -18,6 +18,7 @@ import {
 	catalogItems,
 	compareRows,
 } from "../components/landing/enterprise/content";
+import { MESSAGES } from "../i18n/messages";
 
 describe("enterprise page content", () => {
 	it("compares Enterprise with the plan it builds on, by the catalog's own names", () => {
@@ -50,6 +51,17 @@ describe("enterprise page content", () => {
 		const scim = text.filter((t) => t.includes("SCIM"));
 		expect(scim.length).toBeGreaterThan(0);
 		for (const t of scim) expect(t.toLowerCase()).toContain("coming soon");
+	});
+
+	it("keeps SCIM as coming soon in Bulgarian too, and the page copy it renders there", () => {
+		const bg = MESSAGES.bg.enterprise;
+		const text = [
+			...Object.values(bg.pillars).flatMap((p) => (typeof p === "string" ? [p] : [p.body])),
+			...Object.values(bg.why.questions).map((q) => q.a),
+		];
+		const scim = text.filter((t) => t.includes("SCIM"));
+		expect(scim.length).toBeGreaterThan(0);
+		for (const t of scim) expect(t).toContain("скоро");
 	});
 
 	it("claims no reply time, uptime figure or signed activity record", () => {

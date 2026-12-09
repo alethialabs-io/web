@@ -1,0 +1,46 @@
+{
+	"meta": {
+		"title": "About",
+		"description": "Alethia Labs builds Alethia, the multi-cloud Kubernetes control plane: provision and govern Kubernetes on the clouds you already run."
+	},
+	"hero": {
+		"line1": "Built by engineers",
+		"line2": "who run what they ship.",
+		"lede": "Alethia Labs builds Alethia, the multi-cloud Kubernetes control plane. One console and one CLI to provision and govern Kubernetes across the clouds you already run."
+	},
+	"founder": {
+		"eyebrow": "Founder",
+		"name": "Borislav Borisov",
+		"role": "Founder & CEO, Alethia Labs · Co-founder, TOVR",
+		"studied": "Studied at Politecnico di Torino.",
+		"based": "Based between Sofia and Turin."
+	},
+	"whatWeDo": {
+		"eyebrow": "What we do",
+		"line1": "One product.",
+		"line2": "Built in the open.",
+		"alethia": {
+			"body": "The control plane: provision and govern Kubernetes on the clouds you already run, from a console or the CLI.",
+			"cta": "The product"
+		},
+		"openSource": {
+			"name": "Open source",
+			"body": "The control plane is open source under the GNU AGPL-3.0. Read the code, and run it on your own infrastructure.",
+			"cta": "Open source"
+		}
+	},
+	"company": {
+		"eyebrow": "Company",
+		"line1": "A Bulgarian company,",
+		"line2": "on the public register.",
+		"legalName": "Legal name",
+		"legalForm": "Legal form",
+		"registration": "Registration (EIK)",
+		"office": "Registered office",
+		"full": "Full company information →"
+	},
+	"close": {
+		"line": "Questions about Alethia?",
+		"contact": "Contact"
+	}
+}

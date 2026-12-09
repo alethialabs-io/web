@@ -2,15 +2,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { SiteShell } from "@repo/brand/site-shell";
 import { Wrap } from "@repo/brand/site-primitives";
 import { ConfirmRequest } from "@/components/contact-sales/confirm-request";
 
-export const metadata: Metadata = {
-	title: "Confirm your request",
-	description: "Confirm a request to Alethia sales.",
-	robots: { index: false, follow: false },
-};
+/** The page's title and description, in the visitor's language. Not indexed. */
+export async function generateMetadata(): Promise<Metadata> {
+	const t = await getTranslations("contact.confirm.meta");
+	return { title: t("title"), description: t("description"), robots: { index: false, follow: false } };
+}
 
 /**
  * The page a contact-sales confirmation email opens (#8257). The console's `ENTERPRISE_LEAD_CONFIRM_URL`

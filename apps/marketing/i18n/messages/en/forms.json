@@ -1,0 +1,30 @@
+{
+	"errors": {
+		"topic": "Choose what this is about.",
+		"companyEmail": "Enter a valid company email.",
+		"name": "Tell us your name.",
+		"country": "Select a country.",
+		"phone": "Enter a valid phone number.",
+		"website": "Enter a web address, like acme.com.",
+		"consent": "Please acknowledge to continue.",
+		"companySize": "Select a company size.",
+		"interest": "Select a product interest.",
+		"fieldsInvalid": "Some fields need another look.",
+		"contactRateLimited": "That is a lot of messages in a few minutes. Try again shortly, or email {email}.",
+		"contactFailed": "Your message did not go through on our side. Please email {email} and we will pick it up there.",
+		"workEmail": "Enter your work email.",
+		"emailTooLong": "That address is too long.",
+		"email": "Enter a valid email address.",
+		"emailRequired": "Enter your email.",
+		"company": "Enter your company's name.",
+		"companyTooLong": "At most 200 characters.",
+		"need": "Tell us what you need.",
+		"needTooLong": "At most 2,000 characters.",
+		"challengeFailed": "The bot check did not go through. Try sending again.",
+		"salesRateLimited": "You have sent this form several times today. Wait a few hours and try again, or email {email}.",
+		"salesUnavailable": "The form is not taking requests right now. Email {email} and a person will reply.",
+		"salesNetwork": "We could not reach our server. Check your connection and try again, or email {email}.",
+		"signupsDown": "Sign-ups are not working right now. Try again later.",
+		"signupsRateLimited": "That is a lot of sign-ups from your network. Try again in an hour."
+	}
+}

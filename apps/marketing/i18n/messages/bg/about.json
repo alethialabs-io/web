@@ -1,0 +1,46 @@
+{
+	"meta": {
+		"title": "За нас",
+		"description": "Alethia Labs прави Alethia — control plane за Kubernetes в няколко облака: създаваш и управляваш Kubernetes в облаците, които вече ползваш."
+	},
+	"hero": {
+		"line1": "Правят го инженери,",
+		"line2": "които сами поддържат каквото пускат.",
+		"lede": "Alethia Labs прави Alethia — control plane за Kubernetes в няколко облака. Една конзола и едно CLI, с които създаваш и управляваш Kubernetes в облаците, които вече ползваш."
+	},
+	"founder": {
+		"eyebrow": "Основател",
+		"name": "Борислав Борисов",
+		"role": "Основател и CEO, Alethia Labs · Съосновател, TOVR",
+		"studied": "Учил в Politecnico di Torino.",
+		"based": "Живее между София и Торино."
+	},
+	"whatWeDo": {
+		"eyebrow": "Какво правим",
+		"line1": "Един продукт.",
+		"line2": "Пишем го публично.",
+		"alethia": {
+			"body": "Control plane-ът: създаваш и управляваш Kubernetes в облаците, които вече ползваш — от конзолата или от CLI-я.",
+			"cta": "Продуктът"
+		},
+		"openSource": {
+			"name": "Open source",
+			"body": "Control plane-ът е open source под GNU AGPL-3.0. Чети кода и го пускай на своя инфраструктура.",
+			"cta": "Open source"
+		}
+	},
+	"company": {
+		"eyebrow": "Компания",
+		"line1": "Българска компания,",
+		"line2": "вписана в Търговския регистър.",
+		"legalName": "Наименование",
+		"legalForm": "Правна форма",
+		"registration": "ЕИК",
+		"office": "Седалище и адрес на управление",
+		"full": "Пълна информация за компанията →"
+	},
+	"close": {
+		"line": "Въпроси за Alethia?",
+		"contact": "Пиши ни"
+	}
+}

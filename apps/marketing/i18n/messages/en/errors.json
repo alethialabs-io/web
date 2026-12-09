@@ -1,0 +1,15 @@
+{
+	"notFound": {
+		"title": "Nothing here.",
+		"description": "There's no page at this address. The link may be out of date, or the page has moved.",
+		"home": "Back to home",
+		"contact": "Contact"
+	},
+	"error": {
+		"title": "Something broke on our side.",
+		"description": "This page didn't load. Try again, or come back in a moment.",
+		"retry": "Try again",
+		"contact": "Contact",
+		"ref": "ref {digest}"
+	}
+}

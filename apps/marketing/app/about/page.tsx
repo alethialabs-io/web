@@ -5,16 +5,18 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import { LEGAL_ENTITY } from "@repo/legal/entity";
 import { SiteShell } from "@repo/brand/site-shell";
 import { Band, Eyebrow, PageClose, PageOpen, Section } from "@repo/brand/site-sections";
 import { Reveal } from "@/components/landing/reveal";
 
-export const metadata: Metadata = {
-	title: "About",
-	description:
-		"Alethia Labs builds Alethia, the multi-cloud Kubernetes control plane: provision and govern Kubernetes on the clouds you already run.",
-};
+/** The page's title and description, in the visitor's language. */
+export async function generateMetadata(): Promise<Metadata> {
+	const t = await getTranslations("about.meta");
+	return { title: t("title"), description: t("description") };
+}
 
 /**
  * The founder photo, as the browser requests it and as it sits on disk.
@@ -36,41 +38,18 @@ const FOUNDER_LINKS: { label: string; href: string }[] = [
 	{ label: "tovr.eu", href: "https://tovr.eu" },
 ];
 
-/** The product, as tiles: what it is and where its source lives. */
-const WHAT_WE_DO: { name: string; body: string; href: string; cta: string }[] = [
-	{
-		name: "Alethia",
-		body: "The control plane: provision and govern Kubernetes on the clouds you already run, from a console or the CLI.",
-		href: "/",
-		cta: "The product",
-	},
-	{
-		name: "Open source",
-		body: "The control plane is open source under the GNU AGPL-3.0. Read the code, and run it on your own infrastructure.",
-		href: "/open-source",
-		cta: "Open source",
-	},
-];
-
-/** Company facts, read from the same record the imprint publishes. */
-const COMPANY_FACTS: { label: string; value: string }[] = [
-	{ label: "Legal name", value: `${LEGAL_ENTITY.legalName} (${LEGAL_ENTITY.legalNameBulgarian})` },
-	{ label: "Legal form", value: LEGAL_ENTITY.legalForm },
-	{ label: "Registration (EIK)", value: LEGAL_ENTITY.registrationNumber },
-	{ label: "Registered office", value: LEGAL_ENTITY.registeredAddress },
+/** Company facts, read from the same record the imprint publishes; labels by key in `about.company`. */
+const COMPANY_FACTS: { label: "legalName" | "legalForm" | "registration" | "office"; value: string }[] = [
+	{ label: "legalName", value: `${LEGAL_ENTITY.legalName} (${LEGAL_ENTITY.legalNameBulgarian})` },
+	{ label: "legalForm", value: LEGAL_ENTITY.legalForm },
+	{ label: "registration", value: LEGAL_ENTITY.registrationNumber },
+	{ label: "office", value: LEGAL_ENTITY.registeredAddress },
 ];
 
 /** Opening: the headline and one sentence on what the company is. */
 function Hero() {
-	return (
-		<PageOpen
-			lines={["Built by engineers", "who run what they ship."]}
-			side={{
-				kind: "lede",
-				text: "Alethia Labs builds Alethia, the multi-cloud Kubernetes control plane. One console and one CLI to provision and govern Kubernetes across the clouds you already run.",
-			}}
-		/>
-	);
+	const t = useTranslations("about.hero");
+	return <PageOpen lines={[t("line1"), t("line2")]} side={{ kind: "lede", text: t("lede") }} />;
 }
 
 /**
@@ -81,10 +60,11 @@ function Hero() {
  * the standalone server chdirs into this app, so `public/` resolves either way.
  */
 function Founder() {
+	const t = useTranslations("about.founder");
 	const hasPhoto = existsSync(FOUNDER_PHOTO_FILE);
 	return (
 		<Section>
-			<Eyebrow>Founder</Eyebrow>
+			<Eyebrow>{t("eyebrow")}</Eyebrow>
 			<div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:gap-12">
 				{hasPhoto ? (
 					// A plain <img>, not next/image: the optimiser's endpoint is not one of the
@@ -93,7 +73,7 @@ function Founder() {
 					// eslint-disable-next-line @next/next/no-img-element
 					<img
 						src={FOUNDER_PHOTO_URL}
-						alt="Borislav Borisov"
+						alt={t("name")}
 						width={160}
 						height={160}
 						className="shrink-0 rounded-[var(--radius-lg)] border border-[var(--border)] object-cover grayscale"
@@ -105,15 +85,15 @@ function Founder() {
 						className="font-grotesk text-display-sm font-bold tracking-[-0.025em] text-text-primary"
 						style={{ margin: "0 0 10px", lineHeight: 1.02 }}
 					>
-						Borislav Borisov
+						{t("name")}
 					</h2>
 					<p className="m-0 mb-5 text-[13px] text-text-tertiary">
-						Founder &amp; CEO, Alethia Labs · Co-founder, TOVR
+						{t("role")}
 					</p>
 					<p className="m-0 max-w-[52ch] text-[13.5px] leading-[1.65] text-text-secondary">
-						Studied at Politecnico di Torino.
+						{t("studied")}
 						<br />
-						Based between Sofia and Turin.
+						{t("based")}
 					</p>
 					<ul className="mt-6 flex list-none flex-wrap gap-x-6 gap-y-2 p-0">
 						{FOUNDER_LINKS.map((link) => (
@@ -137,15 +117,21 @@ function Founder() {
 
 /** The product: the control plane and its open-source core, side by side. */
 function WhatWeDo() {
+	const t = useTranslations("about.whatWeDo");
+	// The product, as tiles: what it is and where its source lives.
+	const tiles: { name: string; body: string; href: string; cta: string }[] = [
+		{ name: "Alethia", body: t("alethia.body"), href: "/", cta: t("alethia.cta") },
+		{ name: t("openSource.name"), body: t("openSource.body"), href: "/open-source", cta: t("openSource.cta") },
+	];
 	return (
 		<Band
-			eyebrow="What we do"
-			lines={["One product.", "Built in the open."]}
+			eyebrow={t("eyebrow")}
+			lines={[t("line1"), t("line2")]}
 			visual={
 				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-					{WHAT_WE_DO.map((tile) => (
+					{tiles.map((tile) => (
 						<Link
-							key={tile.name}
+							key={tile.href}
 							href={tile.href}
 							className="group flex flex-col rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface)] p-6 no-underline transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-muted)]"
 						>
@@ -166,10 +152,11 @@ function WhatWeDo() {
 
 /** The registered company, as the imprint states it, with a link to the imprint. */
 function Company() {
+	const t = useTranslations("about.company");
 	return (
 		<Band
-			eyebrow="Company"
-			lines={["A Bulgarian company,", "on the public register."]}
+			eyebrow={t("eyebrow")}
+			lines={[t("line1"), t("line2")]}
 			visual={
 				<div>
 					<dl className="m-0" style={{ borderTop: "1px solid var(--border)" }}>
@@ -180,7 +167,7 @@ function Company() {
 								style={{ borderBottom: "1px solid var(--border)" }}
 							>
 								<dt className="vx-eyebrow" style={{ margin: 0 }}>
-									{fact.label}
+									{t(fact.label)}
 								</dt>
 								<dd className="m-0 text-[13.5px] leading-[1.6] text-text-primary">{fact.value}</dd>
 							</div>
@@ -190,7 +177,7 @@ function Company() {
 						href="/imprint"
 						className="vx-clamp vx-clamp--tight mt-6 inline-block text-[13px] text-text-secondary no-underline transition-colors hover:text-text-primary"
 					>
-						Full company information →
+						{t("full")}
 					</Link>
 				</div>
 			}
@@ -207,6 +194,7 @@ function Company() {
  * silently kill every scroll animation on the page.
  */
 export default function AboutPage() {
+	const t = useTranslations("about.close");
 	return (
 		<SiteShell>
 			<Reveal>
@@ -214,7 +202,7 @@ export default function AboutPage() {
 				<Founder />
 				<WhatWeDo />
 				<Company />
-				<PageClose line="Questions about Alethia?" ctas={[{ label: "Contact", href: "/contact" }]} />
+				<PageClose line={t("line")} ctas={[{ label: t("contact"), href: "/contact" }]} />
 			</Reveal>
 		</SiteShell>
 	);

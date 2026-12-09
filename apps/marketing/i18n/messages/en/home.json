@@ -1,0 +1,28 @@
+{
+	"stage": {
+		"getStarted": "Get started ›"
+	},
+	"statement": {
+		"lead": "Alethia provisions Kubernetes into your own cloud and proves every change.",
+		"rest": "Keyless on AWS, GCP and Azure, with a signed receipt for every apply that you can check without us."
+	},
+	"film": {
+		"label": "The Alethia film"
+	},
+	"releases": {
+		"heading": "Releases",
+		"everyWithNext": "Every release, and what is next →",
+		"every": "Every release →",
+		"readAria": "Read {release}",
+		"latest": "Latest",
+		"readRelease": "Read the release",
+		"earlier": "Earlier releases",
+		"workingToward": "Working toward",
+		"releasedWhen": "{count}. Released when all {total} are met.",
+		"seeGoals": "See the goals →"
+	},
+	"news": {
+		"heading": "From News",
+		"all": "All news →"
+	}
+}

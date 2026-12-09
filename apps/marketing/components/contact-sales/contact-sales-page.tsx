@@ -6,31 +6,32 @@
 // else.
 
 import type { Metadata } from "next";
+import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import { SiteShell } from "@repo/brand/site-shell";
 import { disp, eyebrow, mono, Wrap } from "@repo/brand/site-primitives";
 import { contactSalesSiteKey } from "@/lib/contact-sales/intake";
+import { LanguageSwitch } from "@/components/i18n/language-switch";
 import { ContactSalesForm } from "./contact-sales-form";
 
-/** The metadata of the contact-sales page. */
-export const CONTACT_SALES_METADATA: Metadata = {
-	title: "Talk to sales",
-	description:
-		"Ask about Alethia Enterprise: single sign-on, custom roles, audit log export, an SLA and an annual contract. A person replies.",
-	alternates: { canonical: "/contact/sales" },
-};
+/** The metadata of the contact-sales page, in the visitor's language. */
+export async function contactSalesMetadata(): Promise<Metadata> {
+	const t = await getTranslations("contact.sales.meta");
+	return { title: t("title"), description: t("description"), alternates: { canonical: "/contact/sales" } };
+}
 
-/** What happens after Send, in order. */
-const NEXT_STEPS = [
-	"You confirm your email address.",
-	"Someone on our team replies with answers or a call time.",
-	"If it fits, we start a free 14 to 30 day pilot.",
-];
+/** What happens after Send, in order, by their keys in `contact.sales.steps`. */
+const NEXT_STEPS = ["confirm", "reply", "pilot"] as const;
 
 /** The left column: eyebrow, heading, one sentence, the next steps, and the signed-in route. */
 function Intro() {
+	const t = useTranslations("contact.sales");
 	return (
 		<div style={{ display: "flex", flexDirection: "column", gap: 20, minWidth: 0 }}>
-			<span style={eyebrow}>Enterprise</span>
+			<div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+				<span style={eyebrow}>{t("eyebrow")}</span>
+				<LanguageSwitch />
+			</div>
 			<h1
 				style={{
 					...disp,
@@ -42,10 +43,10 @@ function Intro() {
 					color: "var(--text-primary)",
 				}}
 			>
-				Talk to sales
+				{t("title")}
 			</h1>
 			<p style={{ margin: 0, maxWidth: 420, fontSize: 16, lineHeight: 1.55, color: "var(--text-secondary)" }}>
-				For SSO, custom roles, audit log export, an SLA and an annual contract. Tell us what you need and a person will reply.
+				{t("lede")}
 			</p>
 			<ol style={{ listStyle: "none", margin: "8px 0 0", padding: 0, borderTop: "1px solid var(--border)" }}>
 				{NEXT_STEPS.map((step, i) => (
@@ -56,16 +57,18 @@ function Intro() {
 						<span aria-hidden="true" style={{ ...mono, flex: "0 0 22px", fontSize: 12, color: "var(--text-primary)" }}>
 							{String(i + 1).padStart(2, "0")}
 						</span>
-						{step}
+						{t(`steps.${step}`)}
 					</li>
 				))}
 			</ol>
 			<p style={{ margin: 0, fontSize: 13, color: "var(--text-tertiary)" }}>
-				Already use Alethia?{" "}
-				<a href="/login" style={{ color: "var(--text-secondary)", textDecoration: "underline", textUnderlineOffset: 2 }}>
-					Sign in
-				</a>{" "}
-				and use Talk to sales on the Billing page. Your organization is filled in for you.
+				{t.rich("signedIn", {
+					signin: (chunks) => (
+						<a href="/login" style={{ color: "var(--text-secondary)", textDecoration: "underline", textUnderlineOffset: 2 }}>
+							{chunks}
+						</a>
+					),
+				})}
 			</p>
 		</div>
 	);

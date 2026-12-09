@@ -10,6 +10,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { AlethiaMark } from "@repo/brand/lockup";
 import { Button } from "@repo/ui/button";
 import { ErrorState } from "@repo/ui/error-state";
@@ -22,6 +23,7 @@ export default function MarketingError({
 	error: Error & { digest?: string };
 	reset: () => void;
 }) {
+	const t = useTranslations("errors.error");
 	useEffect(() => {
 		console.error("[marketing] render error:", error.digest ?? error.message, error);
 	}, [error]);
@@ -31,19 +33,19 @@ export default function MarketingError({
 			fullPage
 			// The hollow dot is the brand's "failed" shape: the mark's point, drawn as a ring.
 			mark={<AlethiaMark className="[&_circle]:fill-none [&_circle]:stroke-current [&_circle]:[stroke-width:1.6]" />}
-			title="Something broke on our side."
-			description="This page didn't load. Try again, or come back in a moment."
+			title={t("title")}
+			description={t("description")}
 			actions={
 				<>
 					<Button size="sm" onClick={reset}>
-						Try again
+						{t("retry")}
 					</Button>
 					<Button size="sm" variant="outline" nativeButton={false} render={<Link href="/contact" />}>
-						Contact
+						{t("contact")}
 					</Button>
 					{error.digest ? (
 						<span className="basis-full select-all font-mono text-ui-xs text-text-tertiary">
-							ref {error.digest}
+							{t("ref", { digest: error.digest })}
 						</span>
 					) : null}
 				</>

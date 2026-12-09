@@ -1,0 +1,150 @@
+{
+	"meta": {
+		"title": "Contact",
+		"description": "Ask for a product demo, or tell us about a platform, cloud or AI project. One form; we reply by email."
+	},
+	"page": {
+		"eyebrow": "Contact",
+		"title": "Tell us what you need.",
+		"intro": "Ask for a demo or tell us about a project. We reply by email. For Enterprise, <sales>talk to sales</sales>.",
+		"direct": "Or write directly",
+		"purpose": {
+			"sales": "Demos and Enterprise",
+			"security": "Vulnerability reports",
+			"privacy": "Data-protection requests"
+		}
+	},
+	"form": {
+		"header": "Tell us about your team",
+		"duration": "2 min",
+		"optional": "optional",
+		"topicLegend": "What is this about?",
+		"topics": {
+			"demo": "Product demo",
+			"other": "Something else"
+		},
+		"enterpriseHint": "Asking about Enterprise or a pilot? <sales>Talk to sales</sales>.",
+		"email": "Company email",
+		"name": "Your name",
+		"namePlaceholder": "Jordan Rivera",
+		"company": "Company",
+		"country": "Country",
+		"phone": "Phone number",
+		"phonePlaceholder": "Enter phone number",
+		"website": "Company website",
+		"size": "Company size",
+		"sizePlaceholder": "Choose a size",
+		"interest": "Primary product interest",
+		"interestPlaceholder": "Choose one",
+		"interests": {
+			"governance": "Enterprise governance",
+			"console": "Console — control plane",
+			"cli": "alethia CLI",
+			"runners": "Runners & jobs",
+			"ai": "AI agent & MCP",
+			"selfManaged": "Self-managed deployment",
+			"other": "Something else"
+		},
+		"message": "How can we help?",
+		"messagePlaceholder": {
+			"demo": "Your stack — which clouds, how many clusters, how many teams.",
+			"other": "What can we help with?"
+		},
+		"consent": "I understand Alethia Labs will use these details only to reply to this enquiry, as described in the <privacy>Privacy Policy</privacy>. We do not send marketing email and there is no mailing list to unsubscribe from.",
+		"submit": {
+			"demo": "Request a demo",
+			"other": "Send message"
+		},
+		"sending": "Sending…",
+		"thanks": "Thanks.",
+		"thanksNamed": "Thanks, {name}.",
+		"thanksText": "Your message is in. We reply by email, to the address you gave.",
+		"preferEmail": "Prefer email?",
+		"network": "We could not reach the server. Check your connection, or email {email}."
+	},
+	"sales": {
+		"meta": {
+			"title": "Talk to sales",
+			"description": "Ask about Alethia Enterprise: single sign-on, custom roles, audit log export, an SLA and an annual contract. A person replies."
+		},
+		"eyebrow": "Enterprise",
+		"title": "Talk to sales",
+		"lede": "For SSO, custom roles, audit log export, an SLA and an annual contract. Tell us what you need and a person will reply.",
+		"steps": {
+			"confirm": "You confirm your email address.",
+			"reply": "Someone on our team replies with answers or a call time.",
+			"pilot": "If it fits, we start a free 14 to 30 day pilot."
+		},
+		"signedIn": "Already use Alethia? <signin>Sign in</signin> and use Talk to sales on the Billing page. Your organization is filled in for you.",
+		"form": {
+			"label": "Contact sales",
+			"email": "Work email",
+			"company": "Company",
+			"name": "Your name",
+			"optional": "optional",
+			"need": "What do you need?",
+			"needPlaceholder": "How many engineers and cloud accounts, which identity provider, and anything about contracts or invoicing.",
+			"needHint": "Up to 2,000 characters.",
+			"notConfigured": "This form is not taking requests yet. Email <mail>{email}</mail> and a person will reply.",
+			"blocked": "The bot check could not load. A browser extension may be blocking challenges.cloudflare.com. Allow it for this page, or email {email}.",
+			"botCheck": "Bot check",
+			"sending": "Sending…",
+			"send": "Send",
+			"finishCheck": "Finish the bot check above to send.",
+			"privacyLine": "We use your email only to reply to this request.",
+			"privacy": "Privacy"
+		},
+		"check": {
+			"title": "Check your email",
+			"text": "We sent a link to <b>{email}</b>. Open it to confirm your request. Until you do, nothing is sent to our team.",
+			"resent": "Sent again. Open the newest email.",
+			"sending": "Sending…",
+			"resendIn": "Resend in {seconds} s",
+			"resend": "Resend the email",
+			"different": "Use a different address",
+			"cantFind": "Can't find it? Check spam or promotions. The subject is “Confirm your request to Alethia sales”."
+		}
+	},
+	"confirm": {
+		"meta": {
+			"title": "Confirm your request",
+			"description": "Confirm a request to Alethia sales."
+		},
+		"working": "Confirming your request",
+		"confirmed": {
+			"title": "Request confirmed",
+			"lead": "Thanks, it's with our team now."
+		},
+		"already_confirmed": {
+			"title": "Already confirmed",
+			"lead": "You confirmed this request before, so it is already with our team."
+		},
+		"replyTo": "{lead} We'll reply to",
+		"replyToGiven": "{lead} We'll reply to the address you gave.",
+		"expired": {
+			"title": "This link has expired",
+			"text": "Confirmation links work for 7 days. Send the form again and we'll email you a new one."
+		},
+		"not_found": {
+			"title": "This link doesn't work",
+			"text": "It may have been cut short when it was copied. Open the link from the email again, or send the form again."
+		},
+		"rate_limited": {
+			"title": "Too many tries",
+			"text": "This link was tried too many times from your network. Wait an hour, then open it again."
+		},
+		"unavailable": {
+			"title": "We couldn't confirm your request",
+			"text": "Something went wrong on our side. Open the link from the email again in a few minutes."
+		},
+		"summary": {
+			"company": "Company",
+			"message": "Message"
+		},
+		"actions": {
+			"docs": "Read about Enterprise",
+			"home": "Back to alethialabs.io",
+			"sendAgain": "Send the form again"
+		}
+	}
+}

@@ -8,12 +8,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Button } from "@repo/ui/button";
 import { MarkLoader } from "@repo/brand/loader";
 import { disp } from "@repo/brand/site-primitives";
 import { confirmReleaseEmails } from "@/app/server/actions/releases";
 import { tokenFromHash } from "@/lib/contact-sales/confirm";
-import { releaseConfirmCopy, type ReleaseConfirmOutcome } from "@/lib/releases/subscribe";
+import type { ReleaseConfirmOutcome } from "@/lib/releases/subscribe";
 
 /** What the page shows: waiting for the answer, or the answer. */
 type ConfirmView = { kind: "working" } | ReleaseConfirmOutcome;
@@ -31,6 +32,7 @@ function ConfirmedMark() {
 
 /** Reads the token from the fragment, confirms it once, and shows the answer. */
 export function ReleaseConfirm() {
+	const t = useTranslations("releases.confirm");
 	const [view, setView] = useState<ConfirmView>({ kind: "working" });
 	// React's development double-run of effects would confirm twice.
 	const started = useRef(false);
@@ -50,12 +52,14 @@ export function ReleaseConfirm() {
 	if (view.kind === "working") {
 		return (
 			<div style={{ display: "flex", justifyContent: "center", padding: "48px 0" }}>
-				<MarkLoader size="region" label="Confirming your subscription" />
+				<MarkLoader size="region" label={t("working")} />
 			</div>
 		);
 	}
 
-	const copy = releaseConfirmCopy(view);
+	// The catalogue carries one title and one text per outcome, keyed by the outcome's kind
+	// (`lib/releases/subscribe.ts` `releaseConfirmCopy` holds the same English, for its tests).
+	const confirmed = view.kind === "subscribed";
 
 	return (
 		<div
@@ -71,17 +75,17 @@ export function ReleaseConfirm() {
 				gap: 16,
 			}}
 		>
-			{copy.confirmed ? <ConfirmedMark /> : null}
+			{confirmed ? <ConfirmedMark /> : null}
 			<h1 style={{ ...disp, margin: 0, fontSize: 30, fontWeight: 600, lineHeight: 1.15, letterSpacing: "-0.03em", color: "var(--text-primary)" }}>
-				{copy.title}
+				{t(`${view.kind}.title`)}
 			</h1>
-			<p style={{ margin: 0, color: "var(--text-secondary)", lineHeight: 1.55 }}>{copy.text}</p>
+			<p style={{ margin: 0, color: "var(--text-secondary)", lineHeight: 1.55 }}>{t(`${view.kind}.text`)}</p>
 			<div style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 4 }}>
 				<Button variant="default" nativeButton={false} render={<Link href="/releases" />}>
-					See the releases
+					{t("seeReleases")}
 				</Button>
 				<Button variant="outline" nativeButton={false} render={<Link href="/" />}>
-					Back to alethialabs.io
+					{t("home")}
 				</Button>
 			</div>
 		</div>
