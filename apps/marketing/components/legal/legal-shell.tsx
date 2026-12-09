@@ -4,6 +4,9 @@
 import { SiteShell } from "@repo/brand/site-shell";
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
+import { BulgarianVersionNotice } from "@/components/legal/bulgarian-version-notice";
+import { LanguageSwitch } from "@/components/i18n/language-switch";
 
 interface LegalShellProps {
 	/** Document title rendered as the page heading. */
@@ -63,6 +66,29 @@ export const DOCUMENTS: readonly LegalDocumentLink[] = [
 	{ label: "Security", href: "/security", description: "How the service is protected, and how to report a vulnerability.", group: "Company" },
 ];
 
+/** Each document's key in the `legal.documents` catalogue, by its path. */
+const DOCUMENT_KEYS = {
+	"/privacy": "privacy",
+	"/privacy/requests": "privacyRequests",
+	"/terms": "terms",
+	"/refunds": "refunds",
+	"/acceptable-use": "acceptableUse",
+	"/cookies": "cookies",
+	"/legal/dpa": "dpa",
+	"/legal/subprocessors": "subprocessors",
+	"/legal/source": "source",
+	"/legal/data-act": "dataAct",
+	"/ai-transparency": "aiTransparency",
+	"/consumer-rights": "consumerRights",
+	"/imprint": "imprint",
+	"/security": "security",
+} as const satisfies Record<string, string>;
+
+/** Whether `href` names a document the catalogue has a label for. */
+function hasDocumentKey(href: string): href is keyof typeof DOCUMENT_KEYS {
+	return href in DOCUMENT_KEYS;
+}
+
 /** The documents in one `/legal` group, in list order. */
 export function legalDocumentsIn(group: LegalGroup): LegalDocumentLink[] {
 	return DOCUMENTS.filter((doc) => doc.group === group);
@@ -81,16 +107,29 @@ export function legalDocumentsIn(group: LegalGroup): LegalDocumentLink[] {
  * links to 10, so these documents are no longer named there; this is what keeps
  * them one click apart instead of orphaned. `DOCUMENTS` above is exported so
  * the `/legal` index reads the same list rather than a copy.
+ *
+ * In Bulgarian, the frame's own words are Bulgarian and a line above the document points at its
+ * Bulgarian section — the sealed text itself (`title`, `lastUpdated`, the body) is rendered exactly
+ * as `@alethialabs/legal` ships it.
  */
-export function LegalShell({ title, lastUpdated, children }: LegalShellProps) {
+export async function LegalShell({ title, lastUpdated, children }: LegalShellProps) {
+	const [t, tDocs, locale] = await Promise.all([
+		getTranslations("legal.shell"),
+		getTranslations("legal.documents"),
+		getLocale(),
+	]);
 	return (
 		<SiteShell>
 			<div className="w-full max-w-2xl mx-auto px-6 pt-20 pb-24">
+				<div className="mb-6 flex justify-end">
+					<LanguageSwitch />
+				</div>
 				<header className="mb-10">
 					<h1 className="text-3xl font-semibold tracking-tight text-foreground">
 						{title}
 					</h1>
-					<p className="vx-eyebrow mt-3">Last updated · {lastUpdated}</p>
+					<p className="vx-eyebrow mt-3">{t("lastUpdated", { date: lastUpdated })}</p>
+					{locale === "bg" ? <BulgarianVersionNotice /> : null}
 				</header>
 
 				<div className="vx-prose">
@@ -98,10 +137,10 @@ export function LegalShell({ title, lastUpdated, children }: LegalShellProps) {
 				</div>
 
 				<nav
-					aria-label="Legal documents"
+					aria-label={t("navLabel")}
 					className="mt-16 pt-6 border-t border-border/60"
 				>
-					<p className="vx-eyebrow mb-4">All legal documents</p>
+					<p className="vx-eyebrow mb-4">{t("allDocuments")}</p>
 					<ul className="flex flex-wrap gap-x-5 gap-y-2 list-none p-0 m-0">
 						{DOCUMENTS.map((doc) => (
 							<li key={doc.href}>
@@ -109,7 +148,7 @@ export function LegalShell({ title, lastUpdated, children }: LegalShellProps) {
 									href={doc.href}
 									className="vx-clamp vx-clamp--tight text-xs text-muted-foreground no-underline hover:text-foreground transition-colors duration-[var(--dur-1)]"
 								>
-									{doc.label}
+									{hasDocumentKey(doc.href) ? tDocs(DOCUMENT_KEYS[doc.href]) : doc.label}
 								</Link>
 							</li>
 						))}

@@ -3,7 +3,12 @@
 
 import path from "node:path";
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
 import { legacyReleaseRedirects } from "./lib/releases/legacy";
+
+// next-intl's request configuration: the language of each request and its messages, with no locale
+// in the URL (i18n/request.ts says why).
+const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
 const nextConfig: NextConfig = {
 	output: "standalone",
@@ -68,4 +73,4 @@ const nextConfig: NextConfig = {
 	assetPrefix: "/mkt-assets",
 };
 
-export default nextConfig;
+export default withNextIntl(nextConfig);

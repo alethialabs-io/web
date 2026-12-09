@@ -1,0 +1,94 @@
+{
+	"meta": {
+		"title": "Pricing",
+		"description": "Alethia pricing — start free with your own Projects, upgrade for teams, governance, and enterprise SSO. You only pay your own cloud for what you provision."
+	},
+	"hero": {
+		"line1": "Own your infrastructure.",
+		"line2": "Pay for the convenience."
+	},
+	"cta": {
+		"startProvisioning": "Start provisioning",
+		"startTrial": "Start free trial",
+		"contact": "Contact",
+		"getStarted": "Get started"
+	},
+	"tier": {
+		"popular": "Popular",
+		"inherits": "All {plan} features, plus:",
+		"includes": "Includes:",
+		"consumerVat": "incl. {percent}% VAT for EU consumers",
+		"currency": "Currency",
+		"footnote": "Every plan provisions into your own cloud account."
+	},
+	"aiAddOns": {
+		"label": "AI add-ons",
+		"consumerPrice": "{price} / mo incl. {percent}% VAT for EU consumers"
+	},
+	"tax": {
+		"line": "Prices exclude VAT. Any tax is added at checkout and shown before you pay. EU consumers pay Bulgarian VAT at {percent}%, and the price including it is shown under each paid price. EU businesses with a valid VAT number are reverse-charged, so they pay no VAT to us."
+	},
+	"matrix": {
+		"heading": "Every plan, side by side.",
+		"searchPlaceholder": "Search features…",
+		"searchLabel": "Search features",
+		"matches": "{count, plural, one {# feature matches} other {# features match}}",
+		"caption": "Alethia plan comparison — features by plan",
+		"plan": "Plan",
+		"consumerVat": "incl. {percent}% VAT",
+		"groups": {
+			"platform": "Platform",
+			"collaboration": "Collaboration & governance",
+			"scale": "Scale",
+			"ai": "AI",
+			"support": "Support & deployment"
+		},
+		"rows": {
+			"multiCloud": "Multi-cloud provisioning",
+			"designer": "Project designer — form + canvas",
+			"gitops": "GitOps (ArgoCD)",
+			"zeroTrust": "Zero-trust cloud connections",
+			"projects": "Projects",
+			"orgsTeams": "Organizations & teams",
+			"builtInRoles": "Built-in roles",
+			"customRoles": "Custom roles — granular RBAC",
+			"auditLog": "Audit log + export",
+			"sso": "SSO / SAML",
+			"concurrentJobs": "Concurrent jobs",
+			"aiAgent": "AI agent + repo scanner",
+			"deployment": "Deployment",
+			"support": "Support"
+		},
+		"values": {
+			"unlimited": "Unlimited",
+			"hostedSelfHosted": "Hosted · self-hosted",
+			"hosted": "Hosted",
+			"hostedSelfManaged": "Hosted · self-managed",
+			"community": "Community",
+			"standard": "Standard",
+			"dedicated": "Dedicated + SLA"
+		}
+	},
+	"openCore": {
+		"line": "The single-tenant core is open source under AGPL-3.0.",
+		"link": "Open source ›"
+	},
+	"faq": {
+		"heading": "Questions, answered.",
+		"freeQ": "Is the free tier really free?",
+		"freeA": "Yes. The core is open source under AGPL-3.0, so you can self-host it in your own cloud and pay nothing.",
+		"seatsQ": "How does per-seat billing work?",
+		"seatsA": "{proBilling} Seats follow your team as it changes.",
+		"seatsANotice": "{proBilling} Seats follow your team as it changes. {notice}.",
+		"taxQ": "Do prices include tax?",
+		"selfHostQ": "Can I self-host the paid features?",
+		"selfHostA": "Yes, with Enterprise. It includes a self-managed license for SSO, custom roles and audit in your own environment.",
+		"credentialsQ": "Do you store my cloud credentials?",
+		"credentialsA": "On AWS, GCP and Azure, no: the runner mints short-lived federated credentials per job, and no access key is written to disk or held in our database. Hetzner has no federation, so a scoped API token is stored encrypted at rest and decrypted only for the job — run a self-managed runner there and it never reaches us at all."
+	},
+	"close": {
+		"line": "Start free. Upgrade when your team does.",
+		"getStarted": "Get started",
+		"contact": "Contact"
+	}
+}

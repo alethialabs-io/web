@@ -4,20 +4,22 @@
 import type { Metadata } from "next";
 import { SiteShell } from "@repo/brand/site-shell";
 import { headers } from "next/headers";
+import { getTranslations } from "next-intl/server";
 import { resolveCurrency } from "@repo/plan-catalog";
 import { Pricing } from "@/components/landing/pricing";
 import { getTeamPrice } from "@/lib/billing/pricing-display";
 
-export const metadata: Metadata = {
-	title: "Pricing",
-	description:
-		"Alethia pricing — start free with your own Projects, upgrade for teams, governance, and enterprise SSO. You only pay your own cloud for what you provision.",
-};
+/** The page's title and description, in the visitor's language. */
+export async function generateMetadata(): Promise<Metadata> {
+	const t = await getTranslations("pricing.meta");
+	return { title: t("title"), description: t("description") };
+}
 
 /**
  * Public pricing page. Mirrors the home page chrome (landing Header + Footer) and
  * renders the three tiers from PLAN_CATALOG so it stays in lockstep with the in-app
- * billing picker. The Pricing body renders its own hero. Served at /pricing.
+ * billing picker. The Pricing body renders its own hero, and the language switch beside its
+ * currency toggle. Served at /pricing.
  */
 export default async function PricingPage() {
 	const [teamPrice, headerList] = await Promise.all([getTeamPrice(), headers()]);
