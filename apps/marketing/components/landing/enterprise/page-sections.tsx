@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { ReactNode } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { disp, eyebrow, Wrap } from "@repo/brand/site-primitives";
 import { ActionLink, Actions } from "@/components/landing/editorial";
 import { DecisionTrace } from "@/components/landing/enterprise/decision-trace";
@@ -14,6 +14,7 @@ import {
 	PILOT,
 	PRO,
 	QUESTIONS,
+	catalogLineIn,
 	compareRows,
 } from "@/components/landing/enterprise/content";
 
@@ -145,6 +146,7 @@ function Lines({ lines }: { lines: string[] }) {
 function ProToEnterprise() {
 	const t = useTranslations("enterprise.compare");
 	const rows = compareRows();
+	const line = catalogLineIn(useLocale());
 	const proName = PRO?.name ?? "Pro";
 	const cell = "px-5 py-3.5 align-top";
 	const names = { pro: proName, enterprise: ENTERPRISE.name };
@@ -186,10 +188,10 @@ function ProToEnterprise() {
 										{t(`areas.${r.key}`)}
 									</th>
 									<td className={`${cell} text-text-secondary`}>
-										<Lines lines={r.proKey ? [t(`pro.${r.proKey}`)] : r.pro} />
+										<Lines lines={r.proKey ? [t(`pro.${r.proKey}`)] : r.pro.map(line)} />
 									</td>
 									<td className={`${cell} bg-surface-muted text-text-primary`}>
-										<Lines lines={r.enterprise} />
+										<Lines lines={r.enterprise.map(line)} />
 									</td>
 								</tr>
 							))}

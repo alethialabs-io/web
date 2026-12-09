@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Alethia Labs <legal@alethialabs.io>
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { releases as allReleases, type Release } from "#velite";
-import { formatDate } from "@repo/format";
+import { releases as allReleases, releasesBg as allReleasesBg, type Release } from "#velite";
+import { type DateLocale, formatDate } from "@repo/format";
+import type { Locale } from "@/i18n/locales";
 import { releaseUrl, type ReleaseComponent } from "@repo/brand/news-feeds";
 import { newerRelease, newestFirst } from "./order";
 
@@ -18,27 +19,54 @@ export type { Release };
 
 const isProd = process.env.NODE_ENV === "production";
 
-/** Published releases (drafts hidden in production), newest first. */
-export function getReleases(): Release[] {
-	return newestFirst(allReleases.filter((r) => !r.draft || !isProd));
+/**
+ * `release` in `locale`: for Bulgarian, the words of its post under content/releases/bg/ (title,
+ * summary, highlights, upgrade line, goals, body) over the English post's facts. A release with no
+ * Bulgarian post stays English rather than disappearing; tests/releases.test.ts keeps that from
+ * happening to a published one.
+ */
+export function localizedRelease(release: Release, locale: Locale): Release {
+	if (locale === "en") return release;
+	const bg = allReleasesBg.find((r) => r.version === release.version);
+	if (!bg) return release;
+	return {
+		...release,
+		title: bg.title,
+		summary: bg.summary,
+		highlights: bg.highlights,
+		upgrade: bg.upgrade ?? release.upgrade,
+		goals: bg.goals ?? release.goals,
+		code: bg.code,
+	};
+}
+
+/** Published releases (drafts hidden in production), newest first, in `locale` (English by default). */
+export function getReleases(locale: Locale = "en"): Release[] {
+	return newestFirst(allReleases.filter((r) => !r.draft || !isProd)).map((r) => localizedRelease(r, locale));
 }
 
 /** One published release by its version ("1.0.0-alpha.3"), or undefined. */
-export function getRelease(version: string): Release | undefined {
-	return getReleases().find((r) => r.version === version);
+export function getRelease(version: string, locale: Locale = "en"): Release | undefined {
+	return getReleases(locale).find((r) => r.version === version);
 }
 
 /** The release published right after `version`, if there is one. */
-export function getNewerRelease(version: string): Release | undefined {
-	return newerRelease(getReleases(), version);
+export function getNewerRelease(version: string, locale: Locale = "en"): Release | undefined {
+	return newerRelease(getReleases(locale), version);
+}
+
+/** The `@repo/format` date language for a page language. */
+export function dateLocaleOf(locale: Locale): DateLocale {
+	return locale === "bg" ? "bg-BG" : "en-GB";
 }
 
 /**
- * A release's date as the site prints it: "30 Nov 2026", pinned to UTC so server and browser agree.
- * Also prints the day the next release's goals were last checked.
+ * A release's date as the site prints it: "30 Nov 2026" ("30.11.2026 г." in Bulgarian, as
+ * `@repo/format` words it), pinned to UTC so server and browser agree. Also prints the day the
+ * next release's goals were last checked.
  */
-export function releaseDate(iso: string): string {
-	return formatDate(iso, "date", "UTC");
+export function releaseDate(iso: string, locale: Locale = "en"): string {
+	return formatDate(iso, "date", "UTC", dateLocaleOf(locale));
 }
 
 /** The path of a News changelog post a release covers: "/news/changelog-2026-11". */
@@ -47,10 +75,10 @@ export function changelogHref(slug: string): string {
 }
 
 /** "November 2026" for "changelog-2026-11": the month a changelog post covers. */
-export function changelogMonth(slug: string): string {
+export function changelogMonth(slug: string, locale: Locale = "en"): string {
 	const match = /^changelog-(\d{4})-(\d{2})$/.exec(slug);
 	if (!match) return slug;
-	return formatDate(Date.UTC(Number(match[1]), Number(match[2]) - 1, 1), "month", "UTC");
+	return formatDate(Date.UTC(Number(match[1]), Number(match[2]) - 1, 1), "month", "UTC", dateLocaleOf(locale));
 }
 
 /** One component a release contains, as its chip shows it. */

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Alethia Labs <legal@alethialabs.io>
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { planMeta, type PlanCatalogEntry } from "@repo/plan-catalog";
+import { type CatalogLocale, localizePlan, planMeta, type PlanCatalogEntry } from "@repo/plan-catalog";
 import copy from "@/i18n/messages/en/enterprise.json";
 
 /**
@@ -211,4 +211,30 @@ export function compareRows(pro: PlanCatalogEntry | null = PRO, enterprise: Plan
 		proKey: row.proItems ? null : (row.proKey ?? null),
 		enterprise: row.enterprise.filter((l) => entLines.has(l)),
 	})).filter((row) => row.enterprise.length > 0);
+}
+
+/** `plan`'s feature lines, each mapped to its wording in `locale` (the catalog's own translation). */
+function lineWordings(plan: PlanCatalogEntry | null, locale: CatalogLocale): Map<string, string> {
+	const out = new Map<string, string>();
+	if (!plan) return out;
+	const localized = localizePlan(plan, locale);
+	plan.included.forEach((group, g) => {
+		group.items.forEach((line, i) => {
+			const wording = localized.included[g]?.items[i];
+			if (wording) out.set(line, wording);
+		});
+	});
+	return out;
+}
+
+/**
+ * Words a catalog line of the compare table in `locale`. The table resolves rows against the
+ * English catalog (so a line the catalog drops is dropped here); this then shows each surviving
+ * line as the catalog words it in the visitor's language, matched by its place in the same group.
+ * A line with no translation is shown as the catalog's English.
+ */
+export function catalogLineIn(locale: CatalogLocale): (line: string) => string {
+	if (locale === "en") return (line) => line;
+	const wordings = new Map([...lineWordings(PRO, locale), ...lineWordings(ENTERPRISE, locale)]);
+	return (line) => wordings.get(line) ?? line;
 }

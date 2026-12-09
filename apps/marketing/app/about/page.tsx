@@ -5,7 +5,8 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import type { Locale } from "@/i18n/locales";
 import { getTranslations } from "next-intl/server";
 import { LEGAL_ENTITY } from "@repo/legal/entity";
 import { SiteShell } from "@/components/site/site-shell";
@@ -38,13 +39,22 @@ const FOUNDER_LINKS: { label: string; href: string }[] = [
 	{ label: "tovr.eu", href: "https://tovr.eu" },
 ];
 
-/** Company facts, read from the same record the imprint publishes; labels by key in `about.company`. */
-const COMPANY_FACTS: { label: "legalName" | "legalForm" | "registration" | "office"; value: string }[] = [
-	{ label: "legalName", value: `${LEGAL_ENTITY.legalName} (${LEGAL_ENTITY.legalNameBulgarian})` },
-	{ label: "legalForm", value: LEGAL_ENTITY.legalForm },
-	{ label: "registration", value: LEGAL_ENTITY.registrationNumber },
-	{ label: "office", value: LEGAL_ENTITY.registeredAddress },
-];
+/** A company fact's label, by key in `about.company`. */
+type FactLabel = "legalName" | "legalForm" | "registration" | "office";
+
+/**
+ * Company facts, read from the same record the imprint publishes, in the page's language: the
+ * record carries the legal form and the registered office in Bulgarian too.
+ */
+function companyFacts(locale: Locale): { label: FactLabel; value: string }[] {
+	const bg = locale === "bg";
+	return [
+		{ label: "legalName", value: `${LEGAL_ENTITY.legalName} (${LEGAL_ENTITY.legalNameBulgarian})` },
+		{ label: "legalForm", value: bg ? LEGAL_ENTITY.legalFormBulgarian : LEGAL_ENTITY.legalForm },
+		{ label: "registration", value: LEGAL_ENTITY.registrationNumber },
+		{ label: "office", value: bg ? LEGAL_ENTITY.registeredAddressBulgarian : LEGAL_ENTITY.registeredAddress },
+	];
+}
 
 /** Opening: the headline and one sentence on what the company is. */
 function Hero() {
@@ -153,6 +163,7 @@ function WhatWeDo() {
 /** The registered company, as the imprint states it, with a link to the imprint. */
 function Company() {
 	const t = useTranslations("about.company");
+	const facts = companyFacts(useLocale());
 	return (
 		<Band
 			eyebrow={t("eyebrow")}
@@ -160,7 +171,7 @@ function Company() {
 			visual={
 				<div>
 					<dl className="m-0" style={{ borderTop: "1px solid var(--border)" }}>
-						{COMPANY_FACTS.map((fact) => (
+						{facts.map((fact) => (
 							<div
 								key={fact.label}
 								className="grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-[200px_minmax(0,1fr)] sm:gap-6"

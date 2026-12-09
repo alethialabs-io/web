@@ -49,3 +49,46 @@ export const BETA_GOAL_COPY: Record<BetaId, { title: string; detail: string }> =
 		detail: "Tests leave no cloud resources behind, and the nightly run passes on all four clouds",
 	},
 };
+
+/**
+ * The same goals in Bulgarian, for a Bulgarian reader. Same rule as the English: the words follow
+ * the predicate's definition, and a change to an English line is a change here in the same edit.
+ */
+export const BETA_GOAL_COPY_BG: Record<BetaId, { title: string; detail: string }> = {
+	B1: {
+		title: "Четири облака",
+		detail: "AWS, GCP, Azure и Hetzner, и никакви други, предлагани по един и същи начин",
+	},
+	B2: {
+		title: "От регистрация до работещ клъстер, на production",
+		detail: "Нов акаунт във всеки облак се регистрира, deploy-ва проект, вижда го да работи и го destroy-ва",
+	},
+	B3: {
+		title: "Един и същ път от CLI-я и от AI агент",
+		detail: "Във всеки облак, като човек одобрява deploy-а на агента",
+	},
+	B4: {
+		title: "Пълен истински apply, доказан във всеки облак",
+		detail: "Най-голямата конфигурация с всички добавки, приложена върху истински акаунт и стабилизирана",
+	},
+	B5: {
+		title: "Платените планове са отворени",
+		detail: "В продажба, с покупка, подновяване, възстановяване на сума и данъчна фактура, видени да работят на живо",
+	},
+	B6: {
+		title: "Публикувани условия за бетата",
+		detail: "Всеки правен документ в запечатана версия, като Общите условия покриват бетата",
+	},
+	B7: {
+		title: "Backup-и, които можеш да възстановиш, и работещи публични хостове",
+		detail: "Пресни backup-и извън площадката, тренировка по възстановяване с време и публичните хостове, проверени след всеки deploy",
+	},
+	B8: {
+		title: "Self-hosted и enterprise изданията минават летвата",
+		detail: "Hosted, self-hosted и enterprise минават всяко своите проверки",
+	},
+	B9: {
+		title: "Нищо не остава да работи, нощните тестове са зелени",
+		detail: "Тестовете не оставят ресурси в облака, а нощното пускане минава и в четирите облака",
+	},
+};

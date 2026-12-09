@@ -44,14 +44,15 @@ const PARTS = ["console", "cli", "runner", "identity", "record"] as const;
 
 /**
  * The four documented ways to run a self-hosted control plane, by their keys in
- * `openSource.ways.rows`. The tool names (`k`) are not translated. The OpenTofu row is scoped to
+ * `openSource.ways.rows`. The tool names (`k`) are not translated; the one-click row has no tool
+ * name, so its `k` is a word, in the catalogue (`rows.oneClick.k`). The OpenTofu row is scoped to
  * the per-cloud stacks on purpose: the one-click templates open 22/80/443.
  */
 const WAYS = [
 	{ key: "compose", k: "Docker Compose", href: "/docs/self-host" },
 	{ key: "tofu", k: "OpenTofu", href: "/docs/self-host/terraform" },
 	{ key: "helm", k: "Helm", href: "/docs/self-host/helm" },
-	{ key: "oneClick", k: "One-click", href: "/docs/self-host/one-click" },
+	{ key: "oneClick", k: null, href: "/docs/self-host/one-click" },
 ] as const;
 
 /** The opening statement, the install command, the two actions and the language switch. */
@@ -102,7 +103,7 @@ function WhatIsOpen() {
 /** The ways to run it, as ruled link rows into the self-hosting guides. */
 function WaysToRun() {
 	const t = useTranslations("openSource.ways");
-	const rows: Row[] = WAYS.map((w) => ({ d: t(`rows.${w.key}.d`), k: w.k, t: t(`rows.${w.key}.t`), href: w.href }));
+	const rows: Row[] = WAYS.map((w) => ({ d: t(`rows.${w.key}.d`), k: w.k ?? t("rows.oneClick.k"), t: t(`rows.${w.key}.t`), href: w.href }));
 	return (
 		<Block label={t("title")}>
 			<RuleHead title={t("title")} action={{ label: t("allGuides"), href: "/docs/self-host", external: true }} />

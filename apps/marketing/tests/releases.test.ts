@@ -4,10 +4,11 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { FALLBACK_BETA_GOALS, nextReleaseFrom } from "../content/releases/next";
-import { BETA_GOAL_COPY } from "../content/releases/beta-goals-copy";
+import { FALLBACK_BETA_GOALS, localizeNextRelease, nextReleaseFrom } from "../content/releases/next";
+import { BETA_GOAL_COPY, BETA_GOAL_COPY_BG } from "../content/releases/beta-goals-copy";
 import betaGoalsJson from "../content/releases/beta-goals.json";
-import { changelogHref, changelogMonth, componentChips, getNewerRelease, getRelease, getReleases } from "../lib/releases";
+import { releasesBg } from "#velite";
+import { changelogHref, changelogMonth, componentChips, getNewerRelease, getRelease, getReleases, releaseDate } from "../lib/releases";
 import { BETA_IDS, parseBetaPredicates, readBetaGoalsFile } from "../lib/releases/beta-goals";
 import { releasesRss } from "../lib/releases/feed";
 import { BETA_GOALS_REVALIDATE_SECONDS, getBetaGoals, getNextRelease } from "../lib/releases/live-goals";
@@ -370,6 +371,52 @@ describe("the release posts", () => {
 
 	it("use only the MDX components the post renderer provides", () => {
 		const dir = join(import.meta.dirname, "../content/releases");
+		for (const file of readdirSync(dir).filter((f) => f.endsWith(".mdx"))) {
+			const body = readFileSync(join(dir, file), "utf8").replace(/^---[\s\S]*?\n---\n/, "");
+			const used = new Set([...body.matchAll(/<([A-Z]\w*)/g)].map((m) => m[1]));
+			for (const name of used) expect(["Changes", "Change"], `${file} uses <${name}>`).toContain(name);
+		}
+	});
+});
+
+describe("the Bulgarian releases", () => {
+	it("give every release a Bulgarian post with the same number of highlights, and nothing extra", () => {
+		const english = getReleases();
+		expect(releasesBg.map((r) => r.version).sort()).toEqual(english.map((r) => r.version).sort());
+		for (const release of english) {
+			const bg = releasesBg.find((r) => r.version === release.version);
+			expect(bg?.highlights.length, release.version).toBe(release.highlights.length);
+			expect(Boolean(bg?.upgrade), `${release.version} upgrade line`).toBe(Boolean(release.upgrade));
+		}
+	});
+
+	it("overlay the Bulgarian words on the English facts", () => {
+		const bg = getRelease("1.0.0-alpha.3", "bg");
+		const en = getRelease("1.0.0-alpha.3");
+		expect(bg?.title).toBe("Изтривания, които не те изненадват");
+		expect(bg?.date).toBe(en?.date);
+		expect(bg?.components).toEqual(en?.components);
+		expect(bg?.covers).toEqual(en?.covers);
+		expect(getNewerRelease("1.0.0-alpha.1", "bg")?.title).toBe(getRelease("1.0.0-alpha.2", "bg")?.title);
+	});
+
+	it("print dates in the page's language", () => {
+		expect(releaseDate("2026-11-30", "en")).toBe("30 Nov 2026");
+		expect(releaseDate("2026-11-30", "bg")).toBe("30.11.2026 г.");
+		expect(changelogMonth("changelog-2026-11", "bg")).toBe("ноември 2026 г.");
+	});
+
+	it("name the next release and every goal in Bulgarian, with the same states", () => {
+		const bg = localizeNextRelease(NEXT_RELEASE, "bg");
+		expect(bg.title).toBe("публичната бета");
+		expect(bg.goals.map((g) => [g.id, g.state])).toEqual(NEXT_RELEASE.goals.map((g) => [g.id, g.state]));
+		for (const goal of bg.goals) expect(goal.title).toBe(BETA_GOAL_COPY_BG[goal.id].title);
+		expect(Object.keys(BETA_GOAL_COPY_BG).sort()).toEqual(Object.keys(BETA_GOAL_COPY).sort());
+		expect(localizeNextRelease(NEXT_RELEASE, "en")).toBe(NEXT_RELEASE);
+	});
+
+	it("use only the MDX components the post renderer provides", () => {
+		const dir = join(import.meta.dirname, "../content/releases/bg");
 		for (const file of readdirSync(dir).filter((f) => f.endsWith(".mdx"))) {
 			const body = readFileSync(join(dir, file), "utf8").replace(/^---[\s\S]*?\n---\n/, "");
 			const used = new Set([...body.matchAll(/<([A-Z]\w*)/g)].map((m) => m[1]));

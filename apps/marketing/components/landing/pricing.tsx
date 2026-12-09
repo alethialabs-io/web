@@ -80,11 +80,11 @@ function ctaFor(plan: PlanId): Cta {
 }
 
 /**
- * The launch date as a calendar day, e.g. `15 Feb 2027`. Pinned to UTC: the date is a day, not an
+ * The launch date as a calendar day in `locale`, e.g. `15 Feb 2027`, `15.02.2027 г.`. Pinned to UTC: the date is a day, not an
  * instant, and an unpinned zone would let a visitor west of Greenwich read the day before.
  */
-function formatLaunchDay(isoDate: string): string {
-	return formatDate(isoDate, "date", "UTC");
+function formatLaunchDay(locale: CatalogLocale): (isoDate: string) => string {
+	return (isoDate) => formatDate(isoDate, "date", "UTC", locale === "bg" ? "bg-BG" : "en-GB");
 }
 
 /**
@@ -765,8 +765,8 @@ export function Pricing({ teamPrice, initialCurrency, launch }: PricingProps) {
 	const locale = catalogLocale(useLocale());
 	const teamConsumerPrice = proConsumerPrice(teamPrice.eur, locale);
 	const wording = launchWording(locale, launch.openCells);
-	const paid = paidAvailabilityCopy(launch.paid, formatLaunchDay, wording, locale);
-	const trial = paidAvailabilityCopy(launch.trial, formatLaunchDay, wording, locale);
+	const paid = paidAvailabilityCopy(launch.paid, formatLaunchDay(locale), wording, locale);
+	const trial = paidAvailabilityCopy(launch.trial, formatLaunchDay(locale), wording, locale);
 	const faq = useFaq(paid);
 	return (
 		<div id="pricing">

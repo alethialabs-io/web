@@ -1,6 +1,7 @@
 {
 	"stage": {
-		"getStarted": "Започни ›"
+		"getStarted": "Започни ›",
+		"line": "В {clouds}. {stage}"
 	},
 	"statement": {
 		"lead": "Alethia вдига Kubernetes в твоя собствен облак и доказва всяка промяна.",

@@ -5,6 +5,8 @@ import { SiteShell } from "@/components/site/site-shell";
 import { getLatestPosts } from "@repo/brand/news-feeds";
 import { getReleases } from "@/lib/releases";
 import { getNextRelease } from "@/lib/releases/live-goals";
+import { localizeNextRelease } from "@/content/releases/next";
+import { getLocale } from "next-intl/server";
 import { Film, FromNews, Releases, Statement } from "./home-sections";
 
 /**
@@ -15,12 +17,13 @@ import { Film, FromNews, Releases, Statement } from "./home-sections";
  * section, and the goals failing falls back to their committed snapshot.
  */
 export async function MarketingHome({ homeHref = "/" }: { homeHref?: "/" | "/home" }) {
-	const [posts, next] = await Promise.all([getLatestPosts(4), getNextRelease()]);
+	const [posts, live, locale] = await Promise.all([getLatestPosts(4), getNextRelease(), getLocale()]);
+	const next = localizeNextRelease(live, locale);
 	return (
 		<SiteShell homeHref={homeHref}>
 			<Statement />
 			<Film src="/mkt-assets/home/film.mp4" />
-			<Releases releases={getReleases()} next={next} />
+			<Releases releases={getReleases(locale)} next={next} />
 			<FromNews posts={posts} />
 		</SiteShell>
 	);

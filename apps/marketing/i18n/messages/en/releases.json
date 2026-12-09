@@ -64,5 +64,25 @@
 		},
 		"seeReleases": "See the releases",
 		"home": "Back to alethialabs.io"
+	},
+	"post": {
+		"allReleases": "← All releases",
+		"goalsMet": "{total} of {total, plural, one {# goal} other {# goals}} met",
+		"inThisRelease": "In this release",
+		"console": "Console",
+		"hosted": "Hosted",
+		"liveForEveryone": "Live for everyone",
+		"whatChanged": "What changed ↗",
+		"upgrade": "Upgrade:",
+		"fullList": "The full list",
+		"fullListLead": "Every smaller improvement and fix is in the",
+		"and": " and ",
+		"changelog": "{month} changelog",
+		"nextNewer": "Next: {release}, {title}",
+		"readNewer": "Read {release} →",
+		"shipsWhen": "It ships when all {total} of its goals are met.",
+		"seeGoals": "See the goals and how far along they are →",
+		"goalsFor": "Goals for {release}",
+		"about": "About {release}"
 	}
 }

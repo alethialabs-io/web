@@ -64,5 +64,25 @@
 		},
 		"seeReleases": "Виж релийзите",
 		"home": "Обратно към alethialabs.io"
+	},
+	"post": {
+		"allReleases": "← Всички версии",
+		"goalsMet": "{total} от {total, plural, one {# цел} other {# цели}} изпълнени",
+		"inThisRelease": "В тази версия",
+		"console": "Конзола",
+		"hosted": "Hosted",
+		"liveForEveryone": "На живо за всички",
+		"whatChanged": "Какво се промени ↗",
+		"upgrade": "Обновяване:",
+		"fullList": "Пълният списък",
+		"fullListLead": "Всяко по-малко подобрение и поправка са в",
+		"and": " и ",
+		"changelog": "changelog-а за {month}",
+		"nextNewer": "Следва: {release}, {title}",
+		"readNewer": "Прочети {release} →",
+		"shipsWhen": "Излиза, когато всички {total} цели са изпълнени.",
+		"seeGoals": "Виж целите и докъде са стигнали →",
+		"goalsFor": "Цели за {release}",
+		"about": "За {release}"
 	}
 }
