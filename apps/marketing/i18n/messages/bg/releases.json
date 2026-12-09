@@ -70,7 +70,7 @@
 		"goalsMet": "{total} от {total, plural, one {# цел} other {# цели}} изпълнени",
 		"inThisRelease": "В тази версия",
 		"console": "Конзола",
-		"hosted": "Hosted",
+		"hosted": "Хостван",
 		"liveForEveryone": "На живо за всички",
 		"whatChanged": "Какво се промени ↗",
 		"upgrade": "Обновяване:",
