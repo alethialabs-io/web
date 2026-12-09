@@ -8,7 +8,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { LEGAL_ENTITY } from "@repo/legal/entity";
-import { SiteShell } from "@repo/brand/site-shell";
+import { SiteShell } from "@/components/site/site-shell";
 import { Band, Eyebrow, PageClose, PageOpen, Section } from "@repo/brand/site-sections";
 import { Reveal } from "@/components/landing/reveal";
 

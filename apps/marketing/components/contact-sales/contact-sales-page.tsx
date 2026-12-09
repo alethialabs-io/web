@@ -8,10 +8,9 @@
 import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import { SiteShell } from "@repo/brand/site-shell";
+import { SiteShell } from "@/components/site/site-shell";
 import { disp, eyebrow, mono, Wrap } from "@repo/brand/site-primitives";
 import { contactSalesSiteKey } from "@/lib/contact-sales/intake";
-import { LanguageSwitch } from "@/components/i18n/language-switch";
 import { ContactSalesForm } from "./contact-sales-form";
 
 /** The metadata of the contact-sales page, in the visitor's language. */
@@ -30,7 +29,6 @@ function Intro() {
 		<div style={{ display: "flex", flexDirection: "column", gap: 20, minWidth: 0 }}>
 			<div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
 				<span style={eyebrow}>{t("eyebrow")}</span>
-				<LanguageSwitch />
 			</div>
 			<h1
 				style={{

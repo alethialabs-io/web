@@ -17,7 +17,6 @@ import {
 	TableBox,
 	type Row,
 } from "@/components/landing/editorial";
-import { LanguageSwitch } from "@/components/i18n/language-switch";
 
 /**
  * The /open-source page, editorial: one statement with the install command, an honest table of
@@ -66,7 +65,6 @@ function Opening() {
 			<Actions>
 				<ActionLink link={{ label: t("guide"), href: "/docs/self-host", external: true }} />
 				<ActionLink variant="outline" link={{ label: t("github"), href: REPO_URL, external: true }} />
-				<LanguageSwitch className="ml-auto" />
 			</Actions>
 		</EditorialStatement>
 	);

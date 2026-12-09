@@ -7,7 +7,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { mono, Wrap } from "@repo/brand/site-primitives";
-import { SiteShell } from "@repo/brand/site-shell";
+import { SiteShell } from "@/components/site/site-shell";
 import { SECURITY_PAGE, type SecurityInline } from "@repo/legal/pages/security-text";
 import { Block, Card, Cell, EditorialStatement, RowHead, TableBox } from "@/components/landing/editorial";
 

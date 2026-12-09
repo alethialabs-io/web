@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import { SiteShell } from "@repo/brand/site-shell";
+import { SiteShell } from "@/components/site/site-shell";
 import { disp, eyebrow, mono, Wrap } from "@repo/brand/site-primitives";
 import { EditorialStatement } from "@/components/landing/editorial";
 import { ComponentChips, GoalBar, GoalList, Numeral } from "@/components/releases/release-parts";

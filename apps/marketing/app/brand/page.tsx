@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { AlethiaLockup, AlethiaMark } from "@repo/brand/lockup";
-import { SiteShell } from "@repo/brand/site-shell";
+import { SiteShell } from "@/components/site/site-shell";
 import { Button } from "@repo/ui/button";
 import { Card } from "@repo/ui/card";
 import { StatusBadge } from "@repo/ui/status-badge";

@@ -4,7 +4,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@repo/ui/button";
 import { Badge } from "@repo/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@repo/ui/table";
@@ -21,7 +21,10 @@ import {
 } from "@repo/brand/site-primitives";
 import { PageClose } from "@repo/brand/site-sections";
 import {
+	type CatalogLocale,
 	formatSeatPrice,
+	localizeAiPlan,
+	localizePlan,
 	monthlyPriceLabel,
 	PAID_AI_PLANS,
 	type PaidAvailabilityCopy,
@@ -32,6 +35,7 @@ import {
 	type SupportedCurrency,
 } from "@repo/plan-catalog";
 import { formatDate } from "@repo/format";
+import { PAID_MARKETS } from "@repo/legal/commerce";
 import {
 	type LaunchState,
 	openMarketSummary,
@@ -41,7 +45,6 @@ import {
 import { splitPriceLabel } from "@/lib/billing/price-label";
 import { EU_CONSUMER_VAT_PERCENT, eurConsumerPrice } from "@/lib/billing/consumer-vat";
 import type { Messages } from "@/i18n/messages";
-import { LanguageSwitch } from "@/components/i18n/language-switch";
 
 /** Every "talk to us" path on the site is the one contact form. */
 const CONTACT_ENTERPRISE = "/contact/sales";
@@ -90,13 +93,27 @@ function formatLaunchDay(isoDate: string): string {
 
 /**
  * The stage name and the open markets, from `@repo/legal/launch` — the only words this page uses
- * for the commercial stage (EA-4, #7326). The markets are derived from the cells, so the sentence
- * changes by itself when a cell opens.
+ * for the commercial stage (EA-4, #7326), in the page's language. The markets are derived from the
+ * cells, so the sentence changes by itself when a cell opens.
  */
-const LAUNCH_WORDING: LaunchWording = {
-	stage: RELEASE_STAGE,
-	openMarkets: openMarketSummary(),
-};
+function launchWording(locale: CatalogLocale): LaunchWording {
+	return { stage: RELEASE_STAGE, openMarkets: openMarketSummary(PAID_MARKETS, locale) };
+}
+
+/** The page's language as the plan catalog names it; anything unknown reads as English. */
+function catalogLocale(locale: string): CatalogLocale {
+	return locale === "bg" ? "bg" : "en";
+}
+
+/** The workspace plans with their words in `locale` (ids, prices and numbers are unchanged). */
+function plansIn(locale: CatalogLocale): (typeof PLAN_CATALOG)[number][] {
+	return PLAN_CATALOG.map((plan) => localizePlan(plan, locale));
+}
+
+/** A feature line the catalog marks as not yet available, in either language. */
+function isComingSoon(item: string): boolean {
+	return item.includes("(coming soon)") || item.includes("(очаквайте скоро)");
+}
 
 /* ============ Hero ============ */
 /**
@@ -141,12 +158,15 @@ function PricingOpen() {
  */
 function TierColumn({
 	plan,
+	plans,
 	priceLabel,
 	consumerPrice,
 	paid,
 	trial,
 }: {
 	plan: (typeof PLAN_CATALOG)[number];
+	/** Every plan, in the page's language — for the name of the plan this one inherits from. */
+	plans: readonly (typeof PLAN_CATALOG)[number][];
 	priceLabel: string;
 	/** The VAT-inclusive EUR price an EU consumer pays, or null when there is none to show. */
 	consumerPrice: string | null;
@@ -165,11 +185,11 @@ function TierColumn({
 	const ctaOff = selfServe && !trial.onSale;
 	const { amount, suffix } = splitPriceLabel(priceLabel);
 	const inheritsName = plan.inheritsFrom
-		? PLAN_CATALOG.find((p) => p.id === plan.inheritsFrom)?.name
+		? plans.find((p) => p.id === plan.inheritsFrom)?.name
 		: undefined;
 	const rows = plan.included
 		.flatMap((group) => group.items)
-		.filter((item) => !item.includes("(coming soon)"))
+		.filter((item) => !isComingSoon(item))
 		.slice(0, 6);
 	return (
 		<div className={cn("flex flex-col px-7 py-8", popular && "bg-surface-muted")}>
@@ -280,13 +300,11 @@ function TierBox({
 	trial: PaidAvailabilityCopy;
 }) {
 	const t = useTranslations("pricing");
+	const plans = plansIn(catalogLocale(useLocale()));
 	return (
 		<section className="pb-[96px]">
 			<Wrap>
-				{/* The interface language sits beside the currency: both are "how do I want to read
-				    these prices", and a buyer in Bulgaria finds BG here before choosing a plan. */}
 				<div className="mb-4 flex flex-wrap justify-end gap-3">
-					<LanguageSwitch />
 					<SegmentedControl
 						label={t("tier.currency")}
 						mono
@@ -300,10 +318,11 @@ function TierBox({
 				</div>
 				<div style={{ border: "1px solid var(--border)", background: "var(--surface)" }}>
 					<div className="grid grid-cols-1 divide-y divide-border md:grid-cols-3 md:divide-x md:divide-y-0">
-						{PLAN_CATALOG.map((plan) => (
+						{plans.map((plan) => (
 							<TierColumn
 								key={plan.id}
 								plan={plan}
+								plans={plans}
 								priceLabel={plan.id === "pro" ? teamPriceLabel : plan.priceLabel}
 								consumerPrice={plan.id === "pro" ? teamConsumerPrice : eurConsumerPrice(plan.priceMonthly)}
 								paid={paid}
@@ -335,19 +354,21 @@ function AiAddOns({
 	paid: PaidAvailabilityCopy;
 }) {
 	const t = useTranslations("pricing.aiAddOns");
+	const locale = catalogLocale(useLocale());
 	return (
 		<div
 			className="flex flex-wrap items-baseline gap-x-8 gap-y-2 px-7 py-5"
 			style={{ border: "1px solid var(--border)", borderTop: 0, background: "var(--surface)" }}
 		>
 			<span style={{ ...eyebrow, fontSize: 9 }}>{t("label")}</span>
-			{PAID_AI_PLANS.map((tier) => {
+			{PAID_AI_PLANS.map((entry) => {
+				const tier = localizeAiPlan(entry, locale);
 				const consumerPrice = eurConsumerPrice(tier.priceMonthly);
 				return (
 				<span key={tier.id} className="flex items-baseline gap-2">
 					<span className="text-ui-md font-semibold text-text-primary">{tier.name}</span>
 					<span className="font-mono text-ui-sm text-text-secondary">
-						{monthlyPriceLabel(tier, currency)}
+						{monthlyPriceLabel(tier, currency, locale)}
 					</span>
 					{consumerPrice && (
 						<span className="text-ui-sm text-text-tertiary">
@@ -464,6 +485,7 @@ function Matrix({
 	onQuery: (q: string) => void;
 }) {
 	const t = useTranslations("pricing.matrix");
+	const plans = plansIn(catalogLocale(useLocale()));
 	// The search reads the feature names the visitor sees, in the language they are shown in.
 	const q = query.trim().toLowerCase();
 	const groups = q
@@ -527,7 +549,7 @@ function Matrix({
 								<TableHead scope="col" className="px-2 py-4 md:px-[18px]">
 									<span style={{ ...eyebrow, fontSize: 9 }}>{t("plan")}</span>
 								</TableHead>
-								{PLAN_CATALOG.map((p, i) => (
+								{plans.map((p, i) => (
 									<TableHead
 										key={p.id}
 										scope="col"
@@ -556,7 +578,7 @@ function Matrix({
 									</TableHead>
 									{/* Spacer cells, not a colspan: the popular column's tint has to
 									    run through the group header or it breaks into stripes. */}
-									{PLAN_CATALOG.map((p, i) => (
+									{plans.map((p, i) => (
 										<td key={p.id} className={cn("border-l border-border-faint", colClass(i))} />
 									))}
 								</TableRow>
@@ -707,10 +729,10 @@ function PricingClose() {
  * price ever differs from the catalog, a figure computed from the catalog would contradict the
  * price right above it, so the line is left out until the two agree again.
  */
-function proConsumerPrice(shownEurLabel: string): string | null {
+function proConsumerPrice(shownEurLabel: string, locale: CatalogLocale): string | null {
 	const pro = PLAN_CATALOG.find((p) => p.id === "pro");
 	const eur = pro?.priceMonthly?.eur;
-	if (eur == null || shownEurLabel !== formatSeatPrice(eur, "eur", "month")) return null;
+	if (eur == null || shownEurLabel !== formatSeatPrice(eur, "eur", "month", locale)) return null;
 	return eurConsumerPrice(pro?.priceMonthly);
 }
 
@@ -741,10 +763,12 @@ export function Pricing({ teamPrice, initialCurrency, launch }: PricingProps) {
 	const [currency, setCurrency] = useState<SupportedCurrency>(initialCurrency);
 	const [query, setQuery] = useState("");
 	const teamPriceLabel = teamPrice[currency];
-	const teamConsumerPrice = proConsumerPrice(teamPrice.eur);
+	const locale = catalogLocale(useLocale());
+	const teamConsumerPrice = proConsumerPrice(teamPrice.eur, locale);
 	const state = launch ?? paidLaunchState();
-	const paid = paidAvailabilityCopy(state.paid, formatLaunchDay, LAUNCH_WORDING);
-	const trial = paidAvailabilityCopy(state.trial, formatLaunchDay, LAUNCH_WORDING);
+	const wording = launchWording(locale);
+	const paid = paidAvailabilityCopy(state.paid, formatLaunchDay, wording, locale);
+	const trial = paidAvailabilityCopy(state.trial, formatLaunchDay, wording, locale);
 	const faq = useFaq(paid);
 	return (
 		<div id="pricing">

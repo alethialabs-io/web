@@ -6,10 +6,9 @@ import { headers } from "next/headers";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { LEGAL_ENTITY } from "@repo/legal/entity";
-import { SiteShell } from "@repo/brand/site-shell";
+import { SiteShell } from "@/components/site/site-shell";
 import { disp, eyebrow, mono, Wrap } from "@repo/brand/site-primitives";
 import { SALES_MAIL, visitorCountry, type ContactTopic } from "@/lib/validations/contact.schema";
-import { LanguageSwitch } from "@/components/i18n/language-switch";
 import { ContactForm } from "./contact-form";
 
 /**
@@ -34,7 +33,6 @@ function LeftRail() {
 					—
 				</span>
 				<span style={eyebrow}>{t("eyebrow")}</span>
-				<LanguageSwitch className="ml-auto" />
 			</div>
 			<h1
 				style={{
