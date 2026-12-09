@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Alethia Labs <legal@alethialabs.io>
 // SPDX-License-Identifier: AGPL-3.0-only
 
+import { BULGARIAN_TRANSLATIONS } from "@repo/legal/pages/bulgarian-translations";
 import { SiteShell } from "@/components/site/site-shell";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -110,6 +111,11 @@ export function legalDocumentsIn(group: LegalGroup): LegalDocumentLink[] {
  * In Bulgarian, the frame's own words are Bulgarian and a line above the document points at its
  * Bulgarian section — the sealed text itself (`title`, `lastUpdated`, the body) is rendered exactly
  * as `@alethialabs/legal` ships it.
+ *
+ * A document with no Bulgarian text inside its own sealed file (Privacy, Cookies, Acceptable use)
+ * may have a translation in `BULGARIAN_TRANSLATIONS`, keyed by the English title this shell is
+ * given. It is rendered after the English body, in every language, as that page's `#bg` section —
+ * the same place the bilingual pages keep theirs — so the sealed English bytes never change.
  */
 export async function LegalShell({ title, lastUpdated, children }: LegalShellProps) {
 	const [t, tDocs, locale] = await Promise.all([
@@ -117,6 +123,7 @@ export async function LegalShell({ title, lastUpdated, children }: LegalShellPro
 		getTranslations("legal.documents"),
 		getLocale(),
 	]);
+	const Translation = BULGARIAN_TRANSLATIONS[title];
 	return (
 		<SiteShell>
 			<div className="w-full max-w-2xl mx-auto px-6 pt-20 pb-24">
@@ -130,6 +137,7 @@ export async function LegalShell({ title, lastUpdated, children }: LegalShellPro
 
 				<div className="vx-prose">
 					{children}
+					{Translation ? <Translation /> : null}
 				</div>
 
 				<nav
