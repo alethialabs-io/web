@@ -2,9 +2,9 @@
 // SPDX-FileCopyrightText: 2026 Alethia Labs <legal@alethialabs.io>
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { type ComponentProps, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
@@ -21,6 +21,8 @@ import {
 } from "@repo/ui/select";
 import { CountrySelect } from "@repo/ui/country-select";
 import { isPhoneCountry, PhoneInput } from "@repo/ui/phone-input";
+import { COUNTRY_OPTIONS } from "@repo/ui/countries";
+import type { Locale } from "@/i18n/locales";
 import { submitContactLead } from "@/app/server/actions/contact";
 import { TranslatedFormMessage, useFormErrorText } from "@/components/i18n/form-message";
 import { disp, Icon, mono } from "@repo/brand/site-primitives";
@@ -128,6 +130,23 @@ export interface ContactFormProps {
 	defaultCountry?: string;
 }
 
+/** The country names the phone field's flag menu shows. */
+type PhoneLabels = NonNullable<ComponentProps<typeof PhoneInput>["labels"]>;
+
+/**
+ * The phone field's country names in `locale`, from the browser's own region names
+ * (`Intl.DisplayNames`), or undefined for English, which the field already speaks.
+ */
+function phoneCountryLabels(locale: Locale): PhoneLabels | undefined {
+	if (locale === "en") return undefined;
+	const names = new Intl.DisplayNames([locale], { type: "region" });
+	const labels: PhoneLabels = {};
+	for (const { code } of COUNTRY_OPTIONS) {
+		if (isPhoneCountry(code)) labels[code] = names.of(code) ?? code;
+	}
+	return labels;
+}
+
 /**
  * The one contact form on the site. Wires react-hook-form + the shared zod
  * schema into our UI kit, posts to the public `submitContactLead` server action,
@@ -135,6 +154,8 @@ export interface ContactFormProps {
  * company-size and product-interest fields are asked, and what the button says.
  */
 export function ContactForm({ topic, submitLabel, showTopic = false, defaultCountry }: ContactFormProps) {
+	const locale = useLocale();
+	const phoneLabels = useMemo(() => phoneCountryLabels(locale), [locale]);
 	// The visitor's country when the phone field supports it, else the schema default.
 	const openingCountry = defaultCountry && isPhoneCountry(defaultCountry) ? defaultCountry : DEFAULT_COUNTRY;
 	const [sent, setSent] = useState(false);
@@ -496,6 +517,7 @@ export function ContactForm({ topic, submitLabel, showTopic = false, defaultCoun
 										onChange={field.onChange}
 										onBlur={field.onBlur}
 										defaultCountry={openingCountry}
+										labels={phoneLabels}
 										autoComplete="tel"
 										placeholder={t("phonePlaceholder")}
 									/>

@@ -3,14 +3,14 @@
 
 import type { Metadata } from "next";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
-import { getTranslations } from "next-intl/server";
+import { useLocale, useTranslations } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 import { SiteShell } from "@/components/site/site-shell";
 import { disp, eyebrow, mono, Wrap } from "@repo/brand/site-primitives";
 import { EditorialStatement } from "@/components/landing/editorial";
 import { ComponentChips, GoalBar, GoalList, Numeral } from "@/components/releases/release-parts";
 import { ReleaseSubscribe } from "@/components/releases/release-subscribe";
-import { NEXT_RELEASE_PLAN } from "@/content/releases/next";
+import { localizeNextRelease, NEXT_RELEASE_PLAN } from "@/content/releases/next";
 import { getReleases, releaseDate, releaseLabel, type Release } from "@/lib/releases";
 import { countGoals, type NextRelease } from "@/lib/releases/goals";
 import { getNextRelease } from "@/lib/releases/live-goals";
@@ -28,6 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
 /** The goals of the release being worked toward, with the count of those met. */
 function NextReleasePanel({ next }: { next: NextRelease }) {
 	const t = useTranslations("releases");
+	const locale = useLocale();
 	if (!next.published) return null;
 	const { met, total } = countGoals(next.goals);
 	return (
@@ -49,7 +50,7 @@ function NextReleasePanel({ next }: { next: NextRelease }) {
 						{t("goals.count", { met, total })}
 					</span>
 					<span className="text-ui-xs text-text-tertiary" style={mono}>
-						{t("goals.lastChecked", { date: releaseDate(next.checkedAt) })}
+						{t("goals.lastChecked", { date: releaseDate(next.checkedAt, locale) })}
 					</span>
 				</div>
 			</div>
@@ -61,6 +62,7 @@ function NextReleasePanel({ next }: { next: NextRelease }) {
 /** One release in the list: its numeral, date, title, summary and component versions. */
 function ReleaseRow({ release, latest }: { release: Release; latest: boolean }) {
 	const t = useTranslations("releases.list");
+	const locale = useLocale();
 	const label = releaseLabel(release.version);
 	return (
 		<li style={{ borderBottom: "1px solid var(--border)" }}>
@@ -70,7 +72,7 @@ function ReleaseRow({ release, latest }: { release: Release; latest: boolean }) 
 				</span>
 				<span className="flex min-w-0 flex-[1_1_420px] flex-col gap-2.5">
 					<span style={eyebrow}>
-						{label.full} · {releaseDate(release.date)}
+						{label.full} · {releaseDate(release.date, locale)}
 						{latest ? ` · ${t("latest")}` : ""}
 					</span>
 					<span
@@ -92,8 +94,10 @@ function ReleaseRow({ release, latest }: { release: Release; latest: boolean }) 
  * Served by the marketing zone; the detailed monthly log stays in News.
  */
 export default async function ReleasesPage() {
-	const releases = getReleases();
-	const [next, t] = await Promise.all([getNextRelease(), getTranslations("releases")]);
+	const locale = await getLocale();
+	const releases = getReleases(locale);
+	const [live, t] = await Promise.all([getNextRelease(), getTranslations("releases")]);
+	const next = localizeNextRelease(live, locale);
 	return (
 		<SiteShell>
 			<EditorialStatement lead={t("statement.lead")} rest={t("statement.rest")} />

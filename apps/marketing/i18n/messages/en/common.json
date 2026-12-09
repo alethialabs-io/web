@@ -1,5 +1,8 @@
 {
 	"language": {
 		"label": "Language"
+	},
+	"site": {
+		"description": "Configure multi-cloud infrastructure in the browser. Deploy from the terminal. In {stage} on {clouds}."
 	}
 }

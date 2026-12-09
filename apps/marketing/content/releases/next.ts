@@ -3,7 +3,8 @@
 
 import { BETA_PREDICATES_EVIDENCE_URL, readBetaGoalsFile, type BetaGoalsFile } from "../../lib/releases/beta-goals";
 import type { NextRelease } from "../../lib/releases/goals";
-import { BETA_GOAL_COPY } from "./beta-goals-copy";
+import type { Locale } from "../../i18n/locales";
+import { BETA_GOAL_COPY, BETA_GOAL_COPY_BG } from "./beta-goals-copy";
 import betaGoalsJson from "./beta-goals.json";
 
 /**
@@ -33,5 +34,21 @@ export function nextReleaseFrom(goals: BetaGoalsFile): NextRelease {
 		goals: goals.goals.map(({ id, state }) => ({ id, state, ...BETA_GOAL_COPY[id] })),
 		checkedAt: goals.snapshotAt,
 		evidenceUrl: BETA_PREDICATES_EVIDENCE_URL,
+	};
+}
+
+/** The next release's name in Bulgarian ("the public beta"). */
+const NEXT_RELEASE_TITLE_BG = "публичната бета";
+
+/**
+ * `next` in `locale`: for Bulgarian, its name and each goal's title and detail in Bulgarian. The
+ * goals' states, the check date and the evidence link are the same in every language.
+ */
+export function localizeNextRelease(next: NextRelease, locale: Locale): NextRelease {
+	if (locale === "en") return next;
+	return {
+		...next,
+		title: next.version === NEXT_RELEASE_PLAN.version ? NEXT_RELEASE_TITLE_BG : next.title,
+		goals: next.goals.map((goal) => ({ ...goal, ...BETA_GOAL_COPY_BG[goal.id] })),
 	};
 }

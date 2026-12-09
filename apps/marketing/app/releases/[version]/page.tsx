@@ -4,6 +4,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 import { SiteShell } from "@/components/site/site-shell";
 import { disp, eyebrow, mono } from "@repo/brand/site-primitives";
 import { ReleaseMdx } from "@/components/releases/release-mdx";
@@ -22,6 +24,7 @@ import {
 } from "@/lib/releases";
 import type { NextRelease } from "@/lib/releases/goals";
 import { getNextRelease } from "@/lib/releases/live-goals";
+import { localizeNextRelease } from "@/content/releases/next";
 
 /**
  * Only the published releases have a page; any other version is a 404. The old major.minor URLs
@@ -37,7 +40,7 @@ export function generateStaticParams() {
 /** The page title is the release's full name; its summary is the description. */
 export async function generateMetadata(props: { params: Promise<{ version: string }> }): Promise<Metadata> {
 	const { version } = await props.params;
-	const release = getRelease(version);
+	const release = getRelease(version, await getLocale());
 	if (!release) return {};
 	return {
 		title: `${releaseLabel(release.version).full}: ${release.title}`,
@@ -49,24 +52,24 @@ export async function generateMetadata(props: { params: Promise<{ version: strin
 
 /** The header band: back link, the meta line, the title and summary, and the numeral. */
 function PostHeader({ release }: { release: Release }) {
+	const t = useTranslations("releases.post");
+	const locale = useLocale();
 	const label = releaseLabel(release.version);
 	return (
 		<header style={{ ...GRID_BACKDROP, borderBottom: "1px solid var(--border)" }}>
 			<div className="vx-wrap flex flex-wrap items-end gap-10 pt-14 max-[640px]:pt-10">
 				<div className="flex min-w-0 flex-[2_1_560px] flex-col gap-5 pb-12 max-[640px]:pb-8">
 					<Link href="/releases" className="text-ui-lg text-text-secondary no-underline hover:text-text-primary">
-						← All releases
+						{t("allReleases")}
 					</Link>
 					<p className="flex flex-wrap gap-3" style={{ ...eyebrow, color: "var(--text-secondary)" }}>
 						<span>{label.full}</span>
 						<span aria-hidden="true">·</span>
-						<time dateTime={release.date}>{releaseDate(release.date)}</time>
+						<time dateTime={release.date}>{releaseDate(release.date, locale)}</time>
 						{release.goals && (
 							<>
 								<span aria-hidden="true">·</span>
-								<span>
-									{release.goals.length} of {release.goals.length} goals met
-								</span>
+								<span>{t("goalsMet", { total: release.goals.length })}</span>
 							</>
 						)}
 					</p>
@@ -117,6 +120,7 @@ function StripCell({ label, value, note, href, first }: { label: string; value: 
 
 /** What the release contains: the hosted console, then the CLI and runner versions, and how to upgrade. */
 function InThisRelease({ release }: { release: Release }) {
+	const t = useTranslations("releases.post");
 	return (
 		<section aria-labelledby="in-this-release" className="mb-12" style={{ border: "1px solid var(--border)", background: "var(--surface)" }}>
 			<h2
@@ -124,17 +128,17 @@ function InThisRelease({ release }: { release: Release }) {
 				className="m-0 px-5 py-3.5 text-ui-xs font-medium text-text-tertiary uppercase"
 				style={{ ...mono, letterSpacing: "0.14em", borderBottom: "1px solid var(--border)" }}
 			>
-				In this release
+				{t("inThisRelease")}
 			</h2>
 			<div className="flex flex-wrap">
-				<StripCell first label="Console" value="Hosted" note="Live for everyone" />
+				<StripCell first label={t("console")} value={t("hosted")} note={t("liveForEveryone")} />
 				{componentChips(release.components).map((c) => (
-					<StripCell key={c.component} label={c.name} value={c.version} note="What changed ↗" href={c.href} />
+					<StripCell key={c.component} label={c.name} value={c.version} note={t("whatChanged")} href={c.href} />
 				))}
 			</div>
 			{release.upgrade && (
 				<p className="m-0 px-5 py-3 text-ui-md text-text-secondary" style={{ borderTop: "1px solid var(--border)", background: "var(--surface-sunken)", lineHeight: 1.5 }}>
-					<span className="font-semibold text-text-primary">Upgrade:</span> <InlineText value={release.upgrade} />
+					<span className="font-semibold text-text-primary">{t("upgrade")}</span> <InlineText value={release.upgrade} />
 				</p>
 			)}
 		</section>
@@ -143,21 +147,23 @@ function InThisRelease({ release }: { release: Release }) {
 
 /** The pointer to the News changelog posts this release rolls up. */
 function FullList({ covers }: { covers: string[] }) {
+	const t = useTranslations("releases.post");
+	const locale = useLocale();
 	return (
 		<>
 			<h2
 				className="mt-12 mb-3 text-display-xs text-text-primary"
 				style={{ ...disp, fontWeight: 600, letterSpacing: "var(--tracking-display)", lineHeight: 1.2 }}
 			>
-				The full list
+				{t("fullList")}
 			</h2>
 			<p className="mt-0 mb-10 text-text-secondary">
-				Every smaller improvement and fix is in the{" "}
+				{t("fullListLead")}{" "}
 				{covers.map((slug, i) => (
 					<span key={slug}>
-						{i > 0 && (i === covers.length - 1 ? " and " : ", ")}
+						{i > 0 && (i === covers.length - 1 ? t("and") : ", ")}
 						<a href={changelogHref(slug)} className="text-text-primary underline underline-offset-4 hover:no-underline">
-							{changelogMonth(slug)} changelog
+							{t("changelog", { month: changelogMonth(slug, locale) })}
 						</a>
 					</span>
 				))}
@@ -169,7 +175,9 @@ function FullList({ covers }: { covers: string[] }) {
 
 /** The foot of the post: the newer release when there is one, otherwise the release being worked toward. */
 function Next({ release, next }: { release: Release; next: NextRelease }) {
-	const newer = getNewerRelease(release.version);
+	const t = useTranslations("releases.post");
+	const locale = useLocale();
+	const newer = getNewerRelease(release.version, locale);
 	// The latest release points at the next one only once its goals are published.
 	if (!newer && !next.published) return null;
 	return (
@@ -177,24 +185,24 @@ function Next({ release, next }: { release: Release; next: NextRelease }) {
 			{newer ? (
 				<>
 					<h2 id="next" className="m-0 mb-2 text-display-xs text-text-primary" style={{ ...disp, fontWeight: 600 }}>
-						Next: {releaseLabel(newer.version).full}, {newer.title}
+						{t("nextNewer", { release: releaseLabel(newer.version).full, title: newer.title })}
 					</h2>
 					<p className="m-0 text-ui-lg text-text-secondary">
 						{newer.summary}{" "}
 						<Link href={newer.permalink} className="text-text-primary underline-offset-4 hover:underline">
-							Read {releaseLabel(newer.version).full} →
+							{t("readNewer", { release: releaseLabel(newer.version).full })}
 						</Link>
 					</p>
 				</>
 			) : (
 				<>
 					<h2 id="next" className="m-0 mb-2 text-display-xs text-text-primary" style={{ ...disp, fontWeight: 600 }}>
-						Next: {releaseLabel(next.version).full}, {next.title}
+						{t("nextNewer", { release: releaseLabel(next.version).full, title: next.title })}
 					</h2>
 					<p className="m-0 text-ui-lg text-text-secondary">
-						It ships when all {next.goals.length} of its goals are met.{" "}
+						{t("shipsWhen", { total: next.goals.length })}{" "}
 						<Link href="/releases" className="text-text-primary underline-offset-4 hover:underline">
-							See the goals and how far along they are →
+							{t("seeGoals")}
 						</Link>
 					</p>
 				</>
@@ -205,10 +213,11 @@ function Next({ release, next }: { release: Release; next: NextRelease }) {
 
 /** The goals a release was declared against. Only a release planned against goals has them. */
 function ReleaseGoals({ release }: { release: Release }) {
+	const t = useTranslations("releases.post");
 	if (!release.goals) return null;
 	return (
 		<div className="flex flex-col gap-3 p-5" style={{ border: "1px solid var(--border)", background: "var(--surface)" }}>
-			<p style={eyebrow}>Goals for {releaseLabel(release.version).short}</p>
+			<p style={eyebrow}>{t("goalsFor", { release: releaseLabel(release.version).short })}</p>
 			<ul className="m-0 flex list-none flex-col gap-2 p-0 text-ui-lg text-text-primary">
 				{release.goals.map((g) => (
 					<li key={g}>
@@ -228,9 +237,10 @@ function ReleaseGoals({ release }: { release: Release }) {
  */
 export default async function ReleasePage(props: { params: Promise<{ version: string }> }) {
 	const { version } = await props.params;
-	const release = getRelease(version);
+	const locale = await getLocale();
+	const release = getRelease(version, locale);
 	if (!release) notFound();
-	const next = await getNextRelease();
+	const [next, t] = await Promise.all([getNextRelease(), getTranslations("releases.post")]);
 	return (
 		<SiteShell>
 			<PostHeader release={release} />
@@ -239,9 +249,9 @@ export default async function ReleasePage(props: { params: Promise<{ version: st
 					<InThisRelease release={release} />
 					<ReleaseMdx code={release.code} />
 					<FullList covers={release.covers} />
-					<Next release={release} next={next} />
+					<Next release={release} next={localizeNextRelease(next, locale)} />
 				</article>
-				<aside aria-label={`About ${releaseLabel(release.version).full}`} className="flex flex-[1_1_260px] flex-col gap-6 self-start py-12">
+				<aside aria-label={t("about", { release: releaseLabel(release.version).full })} className="flex flex-[1_1_260px] flex-col gap-6 self-start py-12">
 					<ReleaseGoals release={release} />
 					<ReleaseSubscribe />
 				</aside>

@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { disp, eyebrow, mono, Wrap } from "@repo/brand/site-primitives";
-import { cloudListLabel } from "@repo/cloud-catalog";
 import { formatDate } from "@repo/format";
 import { openMarketSummary, RELEASE_STAGE } from "@repo/legal/launch";
 import { paidAvailability } from "@/lib/billing/paid-availability";
@@ -11,11 +10,13 @@ import { Badge } from "@repo/ui/badge";
 import { NewsCover } from "@repo/brand/cover";
 import type { PostItem } from "@repo/brand/news-feeds";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { ActionLink } from "@/components/landing/editorial";
 import { ComponentChips, GoalBar, GRID_BACKDROP, InlineText, Numeral } from "@/components/releases/release-parts";
 import { countGoals } from "@/lib/releases/goals";
-import { releaseDate, releaseLabel, type Release } from "@/lib/releases";
+import { dateLocaleOf, releaseDate, releaseLabel, type Release } from "@/lib/releases";
+import type { Locale } from "@/i18n/locales";
+import { cloudList } from "@/lib/cloud-list";
 import type { NextRelease } from "@/lib/releases/goals";
 
 /**
@@ -28,8 +29,8 @@ import type { NextRelease } from "@/lib/releases/goals";
  */
 
 /** Dates are pinned to UTC so a server render and a client hydration can never disagree. */
-function day(iso: string): string {
-	return formatDate(iso, "date", "UTC");
+function day(iso: string, locale: Locale): string {
+	return formatDate(iso, "date", "UTC", dateLocaleOf(locale));
 }
 
 /**
@@ -42,6 +43,7 @@ function day(iso: string): string {
  */
 function StageLine() {
 	const t = useTranslations("home.stage");
+	const locale = useLocale();
 	return (
 		<a
 			href="/docs/get-started"
@@ -50,7 +52,10 @@ function StageLine() {
 			<Badge variant="outline" className="vx-badge-mono px-1.5 py-px">
 				{RELEASE_STAGE}
 			</Badge>
-			{`On ${cloudListLabel()}. ${releaseStageLine({ stage: RELEASE_STAGE, openMarkets: openMarketSummary(paidAvailability().openCells) })}`}
+			{t("line", {
+				clouds: cloudList(locale),
+				stage: releaseStageLine({ stage: RELEASE_STAGE, openMarkets: openMarketSummary(paidAvailability().openCells, locale) }, locale),
+			})}
 			<span className="text-text-disabled">{t("getStarted")}</span>
 		</a>
 	);
@@ -119,6 +124,7 @@ export function Film({ src }: { src?: string }) {
 /** The latest release, as the large card that opens the Releases block. */
 function LatestRelease({ release }: { release: Release }) {
 	const t = useTranslations("home.releases");
+	const locale = useLocale();
 	const label = releaseLabel(release.version);
 	return (
 		<article className="flex flex-wrap" style={{ border: "1px solid var(--border)", background: "var(--surface)" }}>
@@ -143,7 +149,7 @@ function LatestRelease({ release }: { release: Release }) {
 					<span style={{ background: "var(--ink)", color: "var(--ink-foreground)", padding: "3px 8px" }}>{t("latest")}</span>
 					<span>{label.full}</span>
 					<span aria-hidden="true">·</span>
-					<span>{releaseDate(release.date)}</span>
+					<span>{releaseDate(release.date, locale)}</span>
 				</p>
 				<h3
 					className="text-display-sm"
@@ -179,6 +185,7 @@ function LatestRelease({ release }: { release: Release }) {
 /** The releases before the latest one, one ruled row each. */
 function EarlierReleases({ releases }: { releases: Release[] }) {
 	const t = useTranslations("home.releases");
+	const locale = useLocale();
 	return (
 		<ol aria-label={t("earlier")} className="m-0 min-w-0 flex-[999_1_560px] list-none p-0" style={{ borderTop: "1px solid var(--border)" }}>
 			{releases.map((r) => (
@@ -198,7 +205,7 @@ function EarlierReleases({ releases }: { releases: Release[] }) {
 							<span className="text-ui-lg text-text-secondary">{r.summary}</span>
 						</span>
 						<span className="text-ui-sm text-text-tertiary uppercase" style={{ ...mono, letterSpacing: "0.08em" }}>
-							{releaseDate(r.date)} →
+							{releaseDate(r.date, locale)} →
 						</span>
 					</Link>
 				</li>
@@ -211,6 +218,7 @@ function EarlierReleases({ releases }: { releases: Release[] }) {
 function WorkingToward({ next }: { next: NextRelease }) {
 	const t = useTranslations("home.releases");
 	const tr = useTranslations("releases.goals");
+	const locale = useLocale();
 	if (!next.published) return null;
 	const { met, total } = countGoals(next.goals);
 	return (
@@ -228,7 +236,7 @@ function WorkingToward({ next }: { next: NextRelease }) {
 				{t("releasedWhen", { count: tr("count", { met, total }), total })}
 			</p>
 			<p className="m-0 text-ui-xs text-text-tertiary" style={mono}>
-				{tr("lastChecked", { date: releaseDate(next.checkedAt) })}
+				{tr("lastChecked", { date: releaseDate(next.checkedAt, locale) })}
 			</p>
 			<Link href="/releases" className="text-ui-lg text-text-primary underline-offset-4 hover:underline">
 				{t("seeGoals")}
@@ -273,6 +281,7 @@ export function Releases({ releases, next }: { releases: Release[]; next: NextRe
  */
 export function FromNews({ posts }: { posts: PostItem[] }) {
 	const t = useTranslations("home.news");
+	const locale = useLocale();
 	if (posts.length === 0) return null;
 	return (
 		<section className="pb-24 max-[640px]:pb-14">
@@ -289,7 +298,7 @@ export function FromNews({ posts }: { posts: PostItem[] }) {
 							<div className="aspect-[4/3]" style={{ border: "1px solid var(--border)", overflow: "hidden" }}>
 								<NewsCover slug={p.slug} kind={p.kind} aspect="card" />
 							</div>
-							<span style={{ ...mono, ...eyebrow, fontSize: 10.5 }}>{day(p.date)}</span>
+							<span style={{ ...mono, ...eyebrow, fontSize: 10.5 }}>{day(p.date, locale)}</span>
 							<span className="text-text-primary group-hover:underline" style={{ ...disp, fontSize: 17, fontWeight: 600, lineHeight: 1.25, letterSpacing: "var(--tracking-display)", textUnderlineOffset: 4 }}>
 								{p.title}
 							</span>

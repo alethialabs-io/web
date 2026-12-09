@@ -33,7 +33,7 @@
 			"compose": { "d": "One VM", "t": "The whole bundle behind Caddy, one command" },
 			"tofu": { "d": "Per cloud", "t": "Version-controlled, closed-origin behind a tunnel" },
 			"helm": { "d": "Existing cluster", "t": "The same bundle on Kubernetes you already run" },
-			"oneClick": { "d": "AWS · Azure", "t": "Launch from a prefilled template" }
+			"oneClick": { "k": "One-click", "d": "AWS · Azure", "t": "Launch from a prefilled template" }
 		}
 	},
 	"licence": {

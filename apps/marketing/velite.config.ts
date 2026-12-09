@@ -53,9 +53,33 @@ const releases = defineCollection({
 		.transform((data) => ({ ...data, permalink: `/releases/${data.version}` })),
 });
 
+/**
+ * The Bulgarian text of the release posts: one MDX file per release under content/releases/bg/,
+ * named by the release's `version`, carrying the words a reader sees (title, summary, highlights,
+ * upgrade line, goals and the body) and nothing else. The facts — date, components, covers — are
+ * the English post's, so a translation cannot drift from them. `lib/releases` overlays these on
+ * the English posts for a Bulgarian reader (`localizedRelease`), and tests/releases.test.ts fails
+ * when a release has no Bulgarian post or a different number of highlights.
+ *
+ * The RSS feed and the release emails stay English.
+ */
+const releasesBg = defineCollection({
+	name: "ReleaseBg",
+	pattern: "releases/bg/*.mdx",
+	schema: s.object({
+		version: s.string().refine(isReleaseVersion, { message: "version is the English post's version" }),
+		title: s.string().max(110),
+		summary: s.string().max(340),
+		highlights: s.array(s.string().max(140)).length(3),
+		upgrade: s.string().max(480).optional(),
+		goals: s.array(s.string().max(100)).optional(),
+		code: s.mdx(),
+	}),
+});
+
 export default defineConfig({
 	root: "content",
-	collections: { releases },
+	collections: { releases, releasesBg },
 	mdx: {
 		// Keep the output portable, as apps/blog does: no remark or rehype extras.
 	},

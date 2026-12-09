@@ -92,10 +92,11 @@ export function ComponentChips({
 	onSurface?: boolean;
 	vertical?: boolean;
 }) {
+	const t = useTranslations("releases.post");
 	const chips = componentChips(components);
 	return (
 		<span className={vertical ? "flex flex-col items-end gap-1.5" : "flex flex-wrap gap-1.5"}>
-			{withConsole && <Chip onSurface={onSurface}>Console</Chip>}
+			{withConsole && <Chip onSurface={onSurface}>{t("console")}</Chip>}
 			{chips.map((c) => (
 				<Chip key={c.component} onSurface={onSurface}>{`${c.name} ${c.version.replace(/^v/, "")}`}</Chip>
 			))}

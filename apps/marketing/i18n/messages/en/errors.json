@@ -1,5 +1,6 @@
 {
 	"notFound": {
+		"tabTitle": "Not found",
 		"title": "Nothing here.",
 		"description": "There's no page at this address. The link may be out of date, or the page has moved.",
 		"home": "Back to home",

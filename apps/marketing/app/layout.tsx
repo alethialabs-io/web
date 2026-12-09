@@ -7,42 +7,47 @@ import { brandFontVariables } from "@repo/brand/fonts";
 import { INTRO_GATE_SCRIPT } from "@repo/brand/site-intro-gate";
 import { IntroSplash } from "@repo/brand/site-intro-splash";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { ThemeProvider } from "next-themes";
 import { Toaster } from "@repo/ui/sonner";
 import { ConsentProvider } from "@repo/privacy/consent-provider";
-import { cloudListLabel } from "@repo/cloud-catalog";
 import { RELEASE_STAGE } from "@repo/legal/launch";
 import { SITE_URL } from "@/lib/site";
+import { cloudList } from "@/lib/cloud-list";
 import "./globals.css";
 
 // The description is what a search result and a link preview show, so it carries the stage
 // name too — `RELEASE_STAGE`, never a literal (EA-4, #7326). The cloud names come from the
-// catalog, never a literal list.
-const SITE_DESCRIPTION = `Configure multi-cloud infrastructure in the browser. Deploy from the terminal. In ${RELEASE_STAGE} on ${cloudListLabel()}.`;
+// catalog, never a literal list. It is in the visitor's language, like the page it describes.
 
-export const metadata: Metadata = {
-	metadataBase: new URL(SITE_URL),
-	title: {
-		default: "Alethia",
-		// Pages set the bare name ("Pricing"); the template adds the product once.
-		template: "%s · Alethia",
-	},
-	description: SITE_DESCRIPTION,
-	applicationName: "Alethia",
-	openGraph: {
-		title: "Alethia",
-		description: SITE_DESCRIPTION,
-		url: "/",
-		siteName: "Alethia",
-		type: "website",
-	},
-	twitter: {
-		card: "summary_large_image",
-		title: "Alethia",
-		description: SITE_DESCRIPTION,
-	},
-};
+/** The site-wide metadata, with the description in the request's language. */
+export async function generateMetadata(): Promise<Metadata> {
+	const locale = await getLocale();
+	const t = await getTranslations("common.site");
+	const description = t("description", { stage: RELEASE_STAGE, clouds: cloudList(locale) });
+	return {
+		metadataBase: new URL(SITE_URL),
+		title: {
+			default: "Alethia",
+			// Pages set the bare name ("Pricing"); the template adds the product once.
+			template: "%s · Alethia",
+		},
+		description,
+		applicationName: "Alethia",
+		openGraph: {
+			title: "Alethia",
+			description,
+			url: "/",
+			siteName: "Alethia",
+			type: "website",
+		},
+		twitter: {
+			card: "summary_large_image",
+			title: "Alethia",
+			description,
+		},
+	};
+}
 
 /**
  * The document shell. `lang` follows the request's language (i18n/request.ts), and
