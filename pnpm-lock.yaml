@@ -235,8 +235,8 @@ importers:
         specifier: npm:@alethialabs/assets@^0.1.0
         version: '@alethialabs/assets@0.1.0'
       '@repo/brand':
-        specifier: npm:@alethialabs/brand@^0.5.0
-        version: '@alethialabs/brand@0.5.0(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.5.0(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)'
+        specifier: npm:@alethialabs/brand@^0.5.1
+        version: '@alethialabs/brand@0.5.1(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.5.0(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)'
       '@repo/cloud-catalog':
         specifier: npm:@alethialabs/cloud-catalog@^0.1.0
         version: '@alethialabs/cloud-catalog@0.1.0'
@@ -247,11 +247,11 @@ importers:
         specifier: npm:@alethialabs/format@^0.1.1
         version: '@alethialabs/format@0.1.1'
       '@repo/legal':
-        specifier: npm:@alethialabs/legal@^0.10.0
-        version: '@alethialabs/legal@0.10.0(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.5.0(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)'
+        specifier: npm:@alethialabs/legal@^0.11.0
+        version: '@alethialabs/legal@0.11.0(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.5.0(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)'
       '@repo/plan-catalog':
-        specifier: npm:@alethialabs/plan-catalog@^2.1.0
-        version: '@alethialabs/plan-catalog@2.1.0'
+        specifier: npm:@alethialabs/plan-catalog@^2.1.1
+        version: '@alethialabs/plan-catalog@2.1.1'
       '@repo/privacy':
         specifier: npm:@alethialabs/privacy@^0.1.1
         version: '@alethialabs/privacy@0.1.1(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(react@19.3.1)'
@@ -391,8 +391,8 @@ packages:
       react: 19.3.1
       react-dom: 19.3.1
 
-  '@alethialabs/brand@0.5.0':
-    resolution: {integrity: sha512-1CAiNhtmLyzFq7qOveBK8rtKExGDccLXIgY30Q7QPdNpmQMsG1yp6c+/ZW4ecwDTzCoj2PoUGGiuaCYvUaJMdA==}
+  '@alethialabs/brand@0.5.1':
+    resolution: {integrity: sha512-gh0CHp9sb+HO74tiGuFddRibFH1d5G/HvhqCy58VUGKGxBvIk0wxihuSjRGtGzVkzInS8HkTV4LodiDRpyNUsg==}
     peerDependencies:
       next: '>=15'
       react: 19.3.1
@@ -419,8 +419,8 @@ packages:
   '@alethialabs/legal@0.1.2':
     resolution: {integrity: sha512-IMDYbh+UTh7zN5D5J4oXEDyMSk1pTBU034fn7JG3A/jd43GhQUwX1s5eZ2/bnJepBPhjqizQ42St+YX7ajvvxg==}
 
-  '@alethialabs/legal@0.10.0':
-    resolution: {integrity: sha512-3Wn347eE8j7uZ4/9Q7F0+zsddA12DTSv75WNQFWjZSPfMV39qF1UvMtULszO6t35YOtqPBgQnBu6izerDC0kHQ==}
+  '@alethialabs/legal@0.11.0':
+    resolution: {integrity: sha512-E8cKjgcmDQe9lt+mee9qSl4doixYFPWMqqyDu1G1ZWuOqQaoKoQ+fvpGfVHtrA0rBtHQVxdKLOUymNC8qGLj7g==}
     peerDependencies:
       next: '>=15'
       react: 19.3.1
@@ -437,8 +437,8 @@ packages:
   '@alethialabs/plan-catalog@1.0.2':
     resolution: {integrity: sha512-Q+G7XcYWU32rZrSFoanxJaAAMChEP4vWYQnL6GZa80+SR7cL7Z8Y4FmoluL6SehlNjLnCvvKtdmomlmIF7CnEw==}
 
-  '@alethialabs/plan-catalog@2.1.0':
-    resolution: {integrity: sha512-WJv9/tHquJ5y5nEpfBxR7J4JdRJjYj4cMQjUoP8G9nKRG3AVSuI6eDKe6biBN/cgEZKkbSZgL7n88jabfm+aHg==}
+  '@alethialabs/plan-catalog@2.1.1':
+    resolution: {integrity: sha512-UuylMkUfF7fzSHZ1xlT4ovsF7xUMma6PZwfZG/IfZ1T7zSwxHjynRhuMUVIUtB+WchPmk5ddBKs12KZgnVsorw==}
 
   '@alethialabs/platform@0.5.0':
     resolution: {integrity: sha512-IxhuLXQEbNPa+yhyMJ+YKsXiSf7yHOLwuZe/+vFGZvV+ZyFaZr7MNHKB29kol9rLOW3Ih3dOJHCDPJR4aeqTbA==}
@@ -4800,9 +4800,9 @@ snapshots:
       - vest
       - yup
 
-  '@alethialabs/brand@0.5.0(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.5.0(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@alethialabs/brand@0.5.1(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.5.0(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@alethialabs/legal': 0.10.0(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.5.0(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      '@alethialabs/legal': 0.11.0(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.5.0(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@alethialabs/privacy': 0.1.2(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(react@19.3.1)
       '@alethialabs/ui': 0.4.6(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       lucide-react: 0.577.0(react@19.3.1)
@@ -4871,10 +4871,10 @@ snapshots:
 
   '@alethialabs/legal@0.1.2': {}
 
-  '@alethialabs/legal@0.10.0(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.5.0(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
+  '@alethialabs/legal@0.11.0(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.5.0(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@alethialabs/format': 0.2.0
-      '@alethialabs/plan-catalog': 2.1.0
+      '@alethialabs/plan-catalog': 2.1.1
       '@alethialabs/privacy': 0.1.2(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(react@19.3.1)
       next: 16.5.0(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
@@ -4976,7 +4976,7 @@ snapshots:
     dependencies:
       '@alethialabs/cloud-catalog': 0.1.1
 
-  '@alethialabs/plan-catalog@2.1.0':
+  '@alethialabs/plan-catalog@2.1.1':
     dependencies:
       '@alethialabs/cloud-catalog': 0.1.1
 
