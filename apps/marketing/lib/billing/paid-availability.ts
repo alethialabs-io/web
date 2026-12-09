@@ -137,7 +137,7 @@ export interface PaidAvailability {
  *
  * Open when a live direct sale is configured (`directSaleConfigured`) AND the opening day has come in
  * Sofia (`directSaleDayReached`); otherwise exactly `paidLaunchState()` over the PAID_MARKETS table,
- * which today reads "closed".
+ * which today reads "closed". An invalid `now` reads as closed.
  *
  * @param now the moment asked about; the clock by default.
  * @param env the environment; `process.env` by default.
@@ -146,6 +146,11 @@ export function paidAvailability(now: Date = new Date(), env: Env = process.env)
 	if (directSaleConfigured(env) && directSaleDayReached(now)) {
 		const open: LaunchState = { status: "open" };
 		return { paid: open, trial: open, openCells: [...PAID_MARKETS, ...directSaleCells()] };
+	}
+	if (Number.isNaN(now.getTime())) {
+		// An unreadable clock cannot place the day, so nothing is announced and nothing is open.
+		const closed: LaunchState = { status: "closed", lapsedAnnouncement: null };
+		return { paid: closed, trial: closed, openCells: PAID_MARKETS };
 	}
 	const state = paidLaunchState(currentPaidLaunchInputs(now));
 	return { paid: state.paid, trial: state.trial, openCells: PAID_MARKETS };
