@@ -21,7 +21,8 @@
 		"lastChecked": "Last checked {date}",
 		"met": "Met",
 		"notMet": "Not met",
-		"evidence": "{id} evidence ↗",
+		"evidence": "{id} evidence →",
+		"allEvidence": "Every goal, cloud by cloud, with its evidence →",
 		"evidenceAria": "Evidence for {id}, {title}"
 	},
 	"subscribe": {

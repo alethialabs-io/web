@@ -6,10 +6,11 @@ import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { FALLBACK_BETA_GOALS, localizeNextRelease, nextReleaseFrom } from "../content/releases/next";
 import { BETA_GOAL_COPY, BETA_GOAL_COPY_BG } from "../content/releases/beta-goals-copy";
-import betaGoalsJson from "../content/releases/beta-goals.json";
+import betaProgrammeJson from "../content/releases/beta-programme.json";
 import { releasesBg } from "#velite";
 import { changelogHref, changelogMonth, componentChips, getNewerRelease, getRelease, getReleases, releaseDate } from "../lib/releases";
-import { BETA_IDS, parseBetaPredicates, readBetaGoalsFile } from "../lib/releases/beta-goals";
+import { BETA_IDS, betaGoalsFromProgramme } from "../lib/releases/beta-goals";
+import { BETA_PROGRAMME_URL, readBetaProgramme } from "../lib/releases/beta-programme";
 import { releasesRss } from "../lib/releases/feed";
 import { BETA_GOALS_REVALIDATE_SECONDS, getBetaGoals, getNextRelease } from "../lib/releases/live-goals";
 import { countGoals, goalCountLabel, GOAL_STATE_LABELS, type GoalState } from "../lib/releases/goals";
@@ -113,71 +114,40 @@ describe("goal counting", () => {
 	});
 });
 
-/** A beta section shaped as the public repo's PROGRAMME.md writes it, with the per-cloud table after it. */
-const PROGRAMME = `# Programme
+/** The committed copy of the published programme, as a fresh mutable value for each test. */
+const programmeJson = (): { [key: string]: unknown } => JSON.parse(JSON.stringify(betaProgrammeJson));
 
-## Something before
-
-| # | predicate | state |
-|---|---|:---:|
-| B1 | not this table | ❌ not met |
-
-## Beta predicates — B1 to B9
-
-**2 of 9 beta predicates are met.** 5 not met · 2 not measured. Evaluated on this tree at the snapshot instant **2026-12-03T10:43:10Z**, over the 4 scored clouds.
-
-| # | predicate | state |
-|---|---|:---:|
-| B1 | Exactly four clouds are offered | ✅ met |
-| B2 | Golden path observed on production | ❌ not met |
-| B3 | Same path from the CLI and through an outside agent | ❌ not met |
-| B4 | A full-bar real-apply proof | ❌ not met |
-| B5 | Paid plans are open, with live evidence | ❌ not met |
-| B6 | Legal set published at sealed versions, including beta terms | ? not measured |
-| B7 | Operations: backup, restore drill, public hosts | ✅ met |
-| B8 | Editions meet their own predicates | ❌ not met |
-| B9 | Nothing left standing; nightly green | ? not measured |
-
-| cloud | B2 | B3 | B4 | B9 |
-|---|:---:|:---:|:---:|:---:|
-| **aws** | ✅ met | ❌ not met | ❌ not met | ? not measured |
-
-## After
-`;
+/** The published document with B2 met and a later snapshot instant: what a live read returns. */
+function liveDocument(): string {
+	const doc = programmeJson();
+	doc.derived_at = "2026-12-04T08:00:00Z";
+	const text = JSON.stringify(doc).replace(/"id":"B2","title":"([^"]*)","per_cloud":true,"state":"unmet"/, '"id":"B2","title":"$1","per_cloud":true,"state":"met"');
+	if (!text.includes('"id":"B2"') || text === JSON.stringify(doc)) throw new Error("fixture: B2 was not rewritten");
+	return text;
+}
 
 describe("the beta predicates", () => {
-	it("are read from the beta section's table and snapshot line only", () => {
-		const { snapshotAt, goals } = parseBetaPredicates(PROGRAMME);
-		expect(snapshotAt).toBe("2026-12-03T10:43:10Z");
-		expect(goals).toEqual([
-			{ id: "B1", state: "met" },
-			{ id: "B2", state: "not-met" },
-			{ id: "B3", state: "not-met" },
-			{ id: "B4", state: "not-met" },
-			{ id: "B5", state: "not-met" },
-			{ id: "B6", state: "not-measured" },
-			{ id: "B7", state: "met" },
-			{ id: "B8", state: "not-met" },
-			{ id: "B9", state: "not-measured" },
-		]);
-	});
-
-	it("refuse anything unexpected instead of guessing", () => {
-		expect(() => parseBetaPredicates(PROGRAMME.replace("## Beta predicates — B1 to B9", "## Beta"))).toThrow(/section/);
-		expect(() => parseBetaPredicates(PROGRAMME.replace(/Evaluated on this tree[^*]*\*\*[^*]*\*\*/, "Evaluated."))).toThrow(/snapshot/);
-		expect(() => parseBetaPredicates(PROGRAMME.replace("**2026-12-03T10:43:10Z**", "**2026-13-03T10:43:10Z**"))).toThrow(/real UTC instant/);
-		expect(() => parseBetaPredicates(PROGRAMME.replace(/\| B9 \|[^\n]*\n/, ""))).toThrow(/9 predicate rows, found 8/);
-		expect(() => parseBetaPredicates(PROGRAMME.replace("| B4 |", "| B10 |"))).toThrow(/expected B4/);
-		expect(() => parseBetaPredicates(PROGRAMME.replace("| B7 | Operations: backup, restore drill, public hosts | ✅ met |", "| B7 | Operations | 🟡 partly |"))).toThrow(/B7: state/);
-		expect(() => parseBetaPredicates(PROGRAMME.replace("| # | predicate | state |\n|---|---|:---:|\n| B1 | Exactly", "| # | predicate |\n|---|---|\n| B1 | Exactly"))).toThrow(/table/);
-	});
-
-	it("the committed beta-goals.json is valid, B1..B9 in order", () => {
-		const file = readBetaGoalsFile(betaGoalsJson);
+	it("the committed beta-programme.json is valid and carries B1..B9 in order", () => {
+		const programme = readBetaProgramme(betaProgrammeJson);
+		const file = betaGoalsFromProgramme(programme, BETA_PROGRAMME_URL);
 		expect(file.goals.map((g) => g.id)).toEqual([...BETA_IDS]);
-		expect(() => readBetaGoalsFile({ ...file, goals: file.goals.slice(1) })).toThrow(/goals/);
-		expect(() => readBetaGoalsFile({ ...file, snapshotAt: "yesterday" })).toThrow(/snapshotAt/);
-		expect(() => readBetaGoalsFile({ ...file, goals: file.goals.map((g) => ({ ...g, state: "in-progress" })) })).toThrow(/unknown state/);
+		expect(file.snapshotAt).toBe(programme.derivedAt);
+		expect(FALLBACK_BETA_GOALS).toEqual(file);
+	});
+
+	it("are mapped to the releases page's words: unmet is not met, unmeasured is not measured", () => {
+		const programme = readBetaProgramme(betaProgrammeJson);
+		const file = betaGoalsFromProgramme(programme, BETA_PROGRAMME_URL);
+		programme.predicates.forEach((p, i) => {
+			expect(file.goals[i]?.state).toBe({ met: "met", unmet: "not-met", unmeasured: "not-measured" }[p.state]);
+		});
+	});
+
+	it("refuse a programme that is not exactly B1..B9 in order, or has no snapshot instant", () => {
+		const programme = readBetaProgramme(betaProgrammeJson);
+		expect(() => betaGoalsFromProgramme({ ...programme, predicates: programme.predicates.slice(1) }, BETA_PROGRAMME_URL)).toThrow(/expected B1/);
+		expect(() => betaGoalsFromProgramme({ ...programme, predicates: [...programme.predicates].reverse() }, BETA_PROGRAMME_URL)).toThrow(/expected B1/);
+		expect(() => betaGoalsFromProgramme({ ...programme, derivedAt: null }, BETA_PROGRAMME_URL)).toThrow(/snapshot/);
 	});
 
 	it("each have plain-English copy, which is not the predicate text", () => {
@@ -192,24 +162,20 @@ describe("the beta predicates", () => {
 describe("the live read of the beta goals", () => {
 	/** A fetch that answers every request with `body` and `status`. */
 	const answering = (body: string, status = 200) => vi.fn<typeof fetch>(async () => new Response(body, { status }));
-	const LIVE = PROGRAMME.replace("2026-12-03T10:43:10Z", "2026-12-04T08:00:00Z").replace(
-		"| B2 | Golden path observed on production | ❌ not met |",
-		"| B2 | Golden path observed on production | ✅ met |",
-	);
 
-	it("parses main's PROGRAMME.md, fetched with an hour's revalidation", async () => {
-		const fetchStub = answering(LIVE);
+	it("reads the published JSON, fetched with five minutes' revalidation", async () => {
+		const fetchStub = answering(liveDocument());
 		const goals = await getBetaGoals(fetchStub);
 		expect(goals.snapshotAt).toBe("2026-12-04T08:00:00Z");
 		expect(goals.goals.find((g) => g.id === "B2")?.state).toBe("met");
-		expect(goals.source).toBe("https://raw.githubusercontent.com/alethialabs-io/alethialabs/main/PROGRAMME.md");
+		expect(goals.source).toBe(BETA_PROGRAMME_URL);
 		const [url, init] = fetchStub.mock.calls[0] ?? [];
-		expect(String(url)).toBe(goals.source);
+		expect(String(url)).toBe("https://github.com/alethialabs-io/alethialabs/releases/download/programme-live/beta-programme.json");
 		expect(init?.next).toEqual({ revalidate: BETA_GOALS_REVALIDATE_SECONDS });
-		expect(BETA_GOALS_REVALIDATE_SECONDS).toBe(3600);
-		const next = await getNextRelease(answering(LIVE));
+		expect(BETA_GOALS_REVALIDATE_SECONDS).toBe(300);
+		const next = await getNextRelease(answering(liveDocument()));
 		expect(next.checkedAt).toBe("2026-12-04T08:00:00Z");
-		expect(countGoals(next.goals)).toEqual({ met: 3, total: 9 });
+		expect(countGoals(next.goals).met).toBe(countGoals(NEXT_RELEASE.goals).met + 1);
 	});
 
 	it("falls back to the committed snapshot when the fetch fails or answers non-2xx", async () => {
@@ -218,19 +184,20 @@ describe("the live read of the beta goals", () => {
 		});
 		expect(await getBetaGoals(throwing)).toEqual(FALLBACK_BETA_GOALS);
 		expect(await getBetaGoals(answering("Not Found", 404))).toEqual(FALLBACK_BETA_GOALS);
-		expect(await getBetaGoals(answering(LIVE, 500))).toEqual(FALLBACK_BETA_GOALS);
+		expect(await getBetaGoals(answering(liveDocument(), 500))).toEqual(FALLBACK_BETA_GOALS);
 	});
 
-	it("falls back WHOLE when the live file is malformed: no partial table, no mix", async () => {
-		const missingRow = LIVE.replace(/\| B9 \|[^\n]*\n/, "");
-		const unknownState = LIVE.replace("| B7 | Operations: backup, restore drill, public hosts | ✅ met |", "| B7 | Operations | 🟡 partly |");
-		for (const body of [missingRow, unknownState, "", "<html>rate limited</html>"]) {
+	it("falls back WHOLE when the live document is malformed: no partial table, no mix", async () => {
+		const live = JSON.parse(liveDocument());
+		const missingB9 = JSON.stringify({ ...live, predicates: live.predicates.slice(0, 8) });
+		const unknownState = liveDocument().replace('"state":"met"', '"state":"partly"');
+		for (const body of [missingB9, unknownState, "", "<html>rate limited</html>"]) {
 			const goals = await getBetaGoals(answering(body));
 			expect(goals).toEqual(FALLBACK_BETA_GOALS);
-			// Nothing from the malformed file leaks through: not its snapshot, not its B2.
+			// Nothing from the malformed document leaks through: not its snapshot, not its B2.
 			expect(goals.snapshotAt).not.toBe("2026-12-04T08:00:00Z");
 		}
-		expect(await getNextRelease(answering(missingRow))).toEqual(NEXT_RELEASE);
+		expect(await getNextRelease(answering(missingB9))).toEqual(NEXT_RELEASE);
 	});
 });
 
@@ -240,11 +207,11 @@ describe("the next release", () => {
 		expect(releaseLabel(NEXT_RELEASE.version).full).toBe("Alethia 1.0 Beta 1");
 		expect(NEXT_RELEASE.title).toBe("the public beta");
 		expect(NEXT_RELEASE.published).toBe(true);
-		const file = readBetaGoalsFile(betaGoalsJson);
+		const file = betaGoalsFromProgramme(readBetaProgramme(betaProgrammeJson), BETA_PROGRAMME_URL);
 		expect(NEXT_RELEASE.goals.map((g) => [g.id, g.state])).toEqual(file.goals.map((g) => [g.id, g.state]));
 		expect(NEXT_RELEASE.goals.map((g) => g.title)).toEqual(BETA_IDS.map((id) => BETA_GOAL_COPY[id].title));
 		expect(NEXT_RELEASE.checkedAt).toBe(file.snapshotAt);
-		expect(NEXT_RELEASE.evidenceUrl).toMatch(/^https:\/\/github\.com\/alethialabs-io\/alethialabs\/blob\/main\/PROGRAMME\.md#beta-predicates/);
+		expect(NEXT_RELEASE.evidenceUrl).toBe("/beta");
 	});
 
 	it("names no date: a check date is not a launch date", () => {

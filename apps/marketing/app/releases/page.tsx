@@ -52,6 +52,9 @@ function NextReleasePanel({ next }: { next: NextRelease }) {
 					<span className="text-ui-xs text-text-tertiary" style={mono}>
 						{t("goals.lastChecked", { date: releaseDate(next.checkedAt, locale) })}
 					</span>
+					<Link href={next.evidenceUrl} className="text-ui-sm text-text-primary underline-offset-4 hover:underline">
+						{t("goals.allEvidence")}
+					</Link>
 				</div>
 			</div>
 			<GoalList goals={next.goals} evidenceUrl={next.evidenceUrl} />

@@ -1,11 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Alethia Labs <legal@alethialabs.io>
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { BETA_PREDICATES_EVIDENCE_URL, readBetaGoalsFile, type BetaGoalsFile } from "../../lib/releases/beta-goals";
+import { betaGoalsFromProgramme, type BetaGoalsFile } from "../../lib/releases/beta-goals";
+import { BETA_PROGRAMME_URL, readBetaProgramme, type BetaProgramme } from "../../lib/releases/beta-programme";
 import type { NextRelease } from "../../lib/releases/goals";
 import type { Locale } from "../../i18n/locales";
 import { BETA_GOAL_COPY, BETA_GOAL_COPY_BG } from "./beta-goals-copy";
-import betaGoalsJson from "./beta-goals.json";
+import betaProgrammeJson from "./beta-programme.json";
 
 /**
  * The release being worked toward, shown on /releases, on the home page and at the foot of the
@@ -13,9 +14,9 @@ import betaGoalsJson from "./beta-goals.json";
  *
  * Alethia 1.0 Beta 1, the public beta: the December and January work, shipped together (founder
  * ruling 2026-12-03). Its goals are the beta predicates B1–B9. Their states are NOT written here:
- * the site reads them live from the public repo's generated PROGRAMME.md (getNextRelease() in
- * lib/releases/live-goals.ts, cached for an hour), and falls back to beta-goals.json, the last
- * snapshot refreshed by hand with scripts/sync-beta-goals.ts. The words a reader sees are curated in
+ * the site reads them live from the JSON the public repo publishes every hour (getNextRelease() in
+ * lib/releases/live-goals.ts, cached for five minutes), and falls back to beta-programme.json, the
+ * last copy refreshed by hand with scripts/sync-beta-goals.ts. The words a reader sees are curated in
  * beta-goals-copy.ts. No date appears anywhere: it ships when all nine are met.
  */
 export const NEXT_RELEASE_PLAN = {
@@ -24,8 +25,14 @@ export const NEXT_RELEASE_PLAN = {
 	published: true,
 } satisfies Pick<NextRelease, "version" | "title" | "published">;
 
-/** The committed snapshot of the B1–B9 states: the fallback when the live read fails. */
-export const FALLBACK_BETA_GOALS: BetaGoalsFile = readBetaGoalsFile(betaGoalsJson);
+/** Where a reader checks each goal's evidence: the beta page, which links every goal to its proof. */
+export const BETA_PAGE_PATH = "/beta";
+
+/** The committed copy of the published programme: the fallback when the live read fails. */
+export const FALLBACK_BETA_PROGRAMME: BetaProgramme = readBetaProgramme(betaProgrammeJson);
+
+/** The committed snapshot of the B1–B9 states, from {@link FALLBACK_BETA_PROGRAMME}. */
+export const FALLBACK_BETA_GOALS: BetaGoalsFile = betaGoalsFromProgramme(FALLBACK_BETA_PROGRAMME, BETA_PROGRAMME_URL);
 
 /** The release being worked toward, with its goals' states taken from `goals`. */
 export function nextReleaseFrom(goals: BetaGoalsFile): NextRelease {
@@ -33,7 +40,7 @@ export function nextReleaseFrom(goals: BetaGoalsFile): NextRelease {
 		...NEXT_RELEASE_PLAN,
 		goals: goals.goals.map(({ id, state }) => ({ id, state, ...BETA_GOAL_COPY[id] })),
 		checkedAt: goals.snapshotAt,
-		evidenceUrl: BETA_PREDICATES_EVIDENCE_URL,
+		evidenceUrl: BETA_PAGE_PATH,
 	};
 }
 

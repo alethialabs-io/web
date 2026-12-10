@@ -241,6 +241,9 @@ function WorkingToward({ next }: { next: NextRelease }) {
 			<Link href="/releases" className="text-ui-lg text-text-primary underline-offset-4 hover:underline">
 				{t("seeGoals")}
 			</Link>
+			<Link href={next.evidenceUrl} className="text-ui-md text-text-secondary underline-offset-4 hover:text-text-primary hover:underline">
+				{t("seeEvidence")}
+			</Link>
 		</aside>
 	);
 }

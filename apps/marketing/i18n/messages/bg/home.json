@@ -20,7 +20,8 @@
 		"earlier": "Предишни релийзи",
 		"workingToward": "Работим по",
 		"releasedWhen": "{count}. Излиза, щом се изпълнят всичките {total}.",
-		"seeGoals": "Виж целите →"
+		"seeGoals": "Виж целите →",
+		"seeEvidence": "Провери доказателствата за всяка цел →"
 	},
 	"news": {
 		"heading": "Новини",
