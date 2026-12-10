@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { CSSProperties } from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { disp, mono } from "@repo/brand/site-primitives";
 import { componentChips, releaseLabel, type Release } from "@/lib/releases";
@@ -125,7 +126,7 @@ const GOAL_GLYPHS: Record<GoalState, { glyph: string; color: string }> = {
 	"not-measured": { glyph: "○", color: "var(--text-tertiary)" },
 };
 
-/** The goals of the next release, each with its state as a glyph and as words, and a link to its evidence. */
+/** The goals of the next release, each with its state as a glyph and as words, and a link to its evidence on the beta page. */
 export function GoalList({ goals, evidenceUrl }: { goals: NextRelease["goals"]; evidenceUrl: string }) {
 	const t = useTranslations("releases.goals");
 	return (
@@ -143,15 +144,13 @@ export function GoalList({ goals, evidenceUrl }: { goals: NextRelease["goals"]; 
 							<span className="flex flex-wrap gap-3 text-ui-xs text-text-tertiary uppercase" style={{ ...mono, letterSpacing: "0.12em" }}>
 								{/* Not measured reads as not met: it is not met, and the reader cannot act on the difference. */}
 								<span>{g.state === "met" ? t("met") : t("notMet")}</span>
-								<a
-									href={evidenceUrl}
-									target="_blank"
-									rel="noreferrer"
+								<Link
+									href={`${evidenceUrl}#${g.id.toLowerCase()}`}
 									aria-label={t("evidenceAria", { id: g.id, title: g.title })}
 									className="text-text-tertiary no-underline hover:text-text-primary hover:underline"
 								>
 									{t("evidence", { id: g.id })}
-								</a>
+								</Link>
 							</span>
 						</span>
 					</li>

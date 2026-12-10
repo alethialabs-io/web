@@ -17,6 +17,7 @@ export const MARKETING_SITEMAP_PATHS = [
 	"/",
 	"/pricing",
 	"/releases",
+	"/beta",
 	"/enterprise",
 	"/open-source",
 	"/brand",
