@@ -20,7 +20,8 @@
 		"earlier": "Earlier releases",
 		"workingToward": "Working toward",
 		"releasedWhen": "{count}. Released when all {total} are met.",
-		"seeGoals": "See the goals →"
+		"seeGoals": "See the goals →",
+		"seeEvidence": "Check the evidence for each goal →"
 	},
 	"news": {
 		"heading": "From News",

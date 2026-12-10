@@ -1,0 +1,552 @@
+{
+  "schemaVersion": 1,
+  "kind": "alethia-beta-programme",
+  "derived_at": "2026-12-09T23:44:08Z",
+  "published_at": "2026-12-10T09:13:12.741Z",
+  "source": {
+    "repository": "alethialabs-io/alethialabs",
+    "commit": "898254ba67c71677b0972279f05fa018eb815294",
+    "definition_url": "https://github.com/alethialabs-io/alethialabs/blob/898254ba67c71677b0972279f05fa018eb815294/docs/beta/README.md",
+    "run_url": null
+  },
+  "clouds": [
+    "aws",
+    "gcp",
+    "azure",
+    "hetzner"
+  ],
+  "totals": {
+    "predicates": 9,
+    "met": 2,
+    "unmet": 5,
+    "unmeasured": 2
+  },
+  "predicates": [
+    {
+      "id": "B1",
+      "title": "Exactly four clouds are offered",
+      "per_cloud": false,
+      "state": "met",
+      "parts": [
+        {
+          "label": "offered set",
+          "state": "met",
+          "reason": "Go (`Catalog.OfferedProviders`, via the mirror) and TypeScript (`AVAILABLE_CLOUDS`) both offer exactly {aws, azure, gcp, hetzner}",
+          "evidence": [
+            {
+              "kind": "file",
+              "label": "packages/core/catalog/catalog.json",
+              "url": "https://github.com/alethialabs-io/alethialabs/blob/898254ba67c71677b0972279f05fa018eb815294/packages/core/catalog/catalog.json"
+            },
+            {
+              "kind": "file",
+              "label": "packages/cloud-catalog/src/generated.ts",
+              "url": "https://github.com/alethialabs-io/alethialabs/blob/898254ba67c71677b0972279f05fa018eb815294/packages/cloud-catalog/src/generated.ts"
+            }
+          ]
+        }
+      ],
+      "cells": []
+    },
+    {
+      "id": "B2",
+      "title": "Golden path observed on production",
+      "per_cloud": true,
+      "state": "unmet",
+      "parts": [
+        {
+          "label": "aws",
+          "state": "unmet",
+          "reason": "no B2 record",
+          "evidence": []
+        },
+        {
+          "label": "gcp",
+          "state": "unmet",
+          "reason": "no B2 record",
+          "evidence": []
+        },
+        {
+          "label": "azure",
+          "state": "unmet",
+          "reason": "no B2 record",
+          "evidence": []
+        },
+        {
+          "label": "hetzner",
+          "state": "unmet",
+          "reason": "no B2 record",
+          "evidence": []
+        }
+      ],
+      "cells": [
+        {
+          "cloud": "aws",
+          "state": "unmet",
+          "reason": "no B2 record",
+          "evidence": []
+        },
+        {
+          "cloud": "gcp",
+          "state": "unmet",
+          "reason": "no B2 record",
+          "evidence": []
+        },
+        {
+          "cloud": "azure",
+          "state": "unmet",
+          "reason": "no B2 record",
+          "evidence": []
+        },
+        {
+          "cloud": "hetzner",
+          "state": "unmet",
+          "reason": "no B2 record",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "B3",
+      "title": "Same path from the CLI and through an outside agent",
+      "per_cloud": true,
+      "state": "unmet",
+      "parts": [
+        {
+          "label": "aws CLI",
+          "state": "met",
+          "reason": "`demos/proofs/aws/20260930T061330Z`",
+          "evidence": [
+            {
+              "kind": "bundle",
+              "label": "demos/proofs/aws/20260930T061330Z",
+              "url": "https://github.com/alethialabs-io/alethialabs/tree/898254ba67c71677b0972279f05fa018eb815294/demos/proofs/aws/20260930T061330Z"
+            }
+          ]
+        },
+        {
+          "label": "aws agent",
+          "state": "unmet",
+          "reason": "no agent-path record",
+          "evidence": []
+        },
+        {
+          "label": "gcp CLI",
+          "state": "met",
+          "reason": "`demos/proofs/gcp/20260930T065516Z`",
+          "evidence": [
+            {
+              "kind": "bundle",
+              "label": "demos/proofs/gcp/20260930T065516Z",
+              "url": "https://github.com/alethialabs-io/alethialabs/tree/898254ba67c71677b0972279f05fa018eb815294/demos/proofs/gcp/20260930T065516Z"
+            }
+          ]
+        },
+        {
+          "label": "gcp agent",
+          "state": "unmet",
+          "reason": "no agent-path record",
+          "evidence": []
+        },
+        {
+          "label": "azure CLI",
+          "state": "met",
+          "reason": "`demos/proofs/azure/20260930T095658Z`",
+          "evidence": [
+            {
+              "kind": "bundle",
+              "label": "demos/proofs/azure/20260930T095658Z",
+              "url": "https://github.com/alethialabs-io/alethialabs/tree/898254ba67c71677b0972279f05fa018eb815294/demos/proofs/azure/20260930T095658Z"
+            }
+          ]
+        },
+        {
+          "label": "azure agent",
+          "state": "unmet",
+          "reason": "no agent-path record",
+          "evidence": []
+        },
+        {
+          "label": "hetzner CLI",
+          "state": "met",
+          "reason": "`demos/proofs/hetzner/20260930T011519Z`",
+          "evidence": [
+            {
+              "kind": "bundle",
+              "label": "demos/proofs/hetzner/20260930T011519Z",
+              "url": "https://github.com/alethialabs-io/alethialabs/tree/898254ba67c71677b0972279f05fa018eb815294/demos/proofs/hetzner/20260930T011519Z"
+            }
+          ]
+        },
+        {
+          "label": "hetzner agent",
+          "state": "unmet",
+          "reason": "no agent-path record",
+          "evidence": []
+        }
+      ],
+      "cells": [
+        {
+          "cloud": "aws",
+          "state": "unmet",
+          "reason": "CLI: `demos/proofs/aws/20260930T061330Z` · agent: no agent-path record",
+          "evidence": [
+            {
+              "kind": "bundle",
+              "label": "demos/proofs/aws/20260930T061330Z",
+              "url": "https://github.com/alethialabs-io/alethialabs/tree/898254ba67c71677b0972279f05fa018eb815294/demos/proofs/aws/20260930T061330Z"
+            }
+          ]
+        },
+        {
+          "cloud": "gcp",
+          "state": "unmet",
+          "reason": "CLI: `demos/proofs/gcp/20260930T065516Z` · agent: no agent-path record",
+          "evidence": [
+            {
+              "kind": "bundle",
+              "label": "demos/proofs/gcp/20260930T065516Z",
+              "url": "https://github.com/alethialabs-io/alethialabs/tree/898254ba67c71677b0972279f05fa018eb815294/demos/proofs/gcp/20260930T065516Z"
+            }
+          ]
+        },
+        {
+          "cloud": "azure",
+          "state": "unmet",
+          "reason": "CLI: `demos/proofs/azure/20260930T095658Z` · agent: no agent-path record",
+          "evidence": [
+            {
+              "kind": "bundle",
+              "label": "demos/proofs/azure/20260930T095658Z",
+              "url": "https://github.com/alethialabs-io/alethialabs/tree/898254ba67c71677b0972279f05fa018eb815294/demos/proofs/azure/20260930T095658Z"
+            }
+          ]
+        },
+        {
+          "cloud": "hetzner",
+          "state": "unmet",
+          "reason": "CLI: `demos/proofs/hetzner/20260930T011519Z` · agent: no agent-path record",
+          "evidence": [
+            {
+              "kind": "bundle",
+              "label": "demos/proofs/hetzner/20260930T011519Z",
+              "url": "https://github.com/alethialabs-io/alethialabs/tree/898254ba67c71677b0972279f05fa018eb815294/demos/proofs/hetzner/20260930T011519Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "B4",
+      "title": "A full-bar real-apply proof",
+      "per_cloud": true,
+      "state": "unmet",
+      "parts": [
+        {
+          "label": "aws",
+          "state": "unmet",
+          "reason": "no successful bundle with `dimension: full`",
+          "evidence": []
+        },
+        {
+          "label": "gcp",
+          "state": "unmet",
+          "reason": "no successful bundle with `dimension: full`",
+          "evidence": []
+        },
+        {
+          "label": "azure",
+          "state": "unmet",
+          "reason": "no successful bundle with `dimension: full`",
+          "evidence": []
+        },
+        {
+          "label": "hetzner",
+          "state": "unmet",
+          "reason": "no successful bundle with `dimension: full`",
+          "evidence": []
+        }
+      ],
+      "cells": [
+        {
+          "cloud": "aws",
+          "state": "unmet",
+          "reason": "no successful bundle with `dimension: full`",
+          "evidence": []
+        },
+        {
+          "cloud": "gcp",
+          "state": "unmet",
+          "reason": "no successful bundle with `dimension: full`",
+          "evidence": []
+        },
+        {
+          "cloud": "azure",
+          "state": "unmet",
+          "reason": "no successful bundle with `dimension: full`",
+          "evidence": []
+        },
+        {
+          "cloud": "hetzner",
+          "state": "unmet",
+          "reason": "no successful bundle with `dimension: full`",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "B5",
+      "title": "Paid plans are open, with live evidence",
+      "per_cloud": false,
+      "state": "unmet",
+      "parts": [
+        {
+          "label": "paid state",
+          "state": "unmet",
+          "reason": "`PAID_MARKETS` is empty, so `paidLaunchState()` is not `open` (announced for: no date); decision M15 counts `announced` as not met",
+          "evidence": [
+            {
+              "kind": "file",
+              "label": "packages/legal/src/paid-markets.ts",
+              "url": "https://github.com/alethialabs-io/alethialabs/blob/898254ba67c71677b0972279f05fa018eb815294/packages/legal/src/paid-markets.ts"
+            }
+          ]
+        },
+        {
+          "label": "live evidence",
+          "state": "unmet",
+          "reason": "no B5 live-billing record",
+          "evidence": []
+        }
+      ],
+      "cells": []
+    },
+    {
+      "id": "B6",
+      "title": "Legal set published at sealed versions, including beta terms",
+      "per_cloud": false,
+      "state": "unmeasured",
+      "parts": [
+        {
+          "label": "sealed register",
+          "state": "met",
+          "reason": "`terms` is sealed at 2026-12-07; the hashes themselves are held by `pnpm check:legal-hashes` and `pnpm check:legal-set` in CI",
+          "evidence": [
+            {
+              "kind": "file",
+              "label": "docs/legal/legal-set.json",
+              "url": "https://github.com/alethialabs-io/alethialabs/blob/898254ba67c71677b0972279f05fa018eb815294/docs/legal/legal-set.json"
+            }
+          ]
+        },
+        {
+          "label": "beta terms",
+          "state": "unmeasured",
+          "reason": "nothing in the register records which `terms` version carries the beta and no-SLA wording (LEG-L2 writes it)",
+          "evidence": []
+        }
+      ],
+      "cells": []
+    },
+    {
+      "id": "B7",
+      "title": "Operations: backup, restore drill, public hosts",
+      "per_cloud": false,
+      "state": "met",
+      "parts": [
+        {
+          "label": "off-box backup",
+          "state": "met",
+          "reason": "newest complete copy `20261209T023148Z` finished 2026-12-09T02:31:52Z, 21.2 h before 2026-12-09T23:44:08Z (backup-status.yml run 48408344740 at 2026-12-09T21:22:42Z)",
+          "evidence": [
+            {
+              "kind": "run",
+              "label": "backup-status.yml run 48408344740 (private repository)",
+              "url": null
+            }
+          ]
+        },
+        {
+          "label": "restore drill",
+          "state": "met",
+          "reason": "`docs/beta/evidence/b7/2026-12-07-restore-drill.md` (2026-12-07T20:13:19Z) · 216s · tombstones replayed",
+          "evidence": [
+            {
+              "kind": "file",
+              "label": "docs/beta/evidence/b7/2026-12-07-restore-drill.md",
+              "url": "https://github.com/alethialabs-io/alethialabs/blob/898254ba67c71677b0972279f05fa018eb815294/docs/beta/evidence/b7/2026-12-07-restore-drill.md"
+            },
+            {
+              "kind": "file",
+              "label": "docs/beta/evidence/b7/2026-12-07-restore-drill.log",
+              "url": "https://github.com/alethialabs-io/alethialabs/blob/898254ba67c71677b0972279f05fa018eb815294/docs/beta/evidence/b7/2026-12-07-restore-drill.log"
+            },
+            {
+              "kind": "file",
+              "label": "scripts/ops/restore-drill.sh",
+              "url": "https://github.com/alethialabs-io/alethialabs/blob/898254ba67c71677b0972279f05fa018eb815294/scripts/ops/restore-drill.sh"
+            },
+            {
+              "kind": "file",
+              "label": "docs/ops/restore-runbook.md",
+              "url": "https://github.com/alethialabs-io/alethialabs/blob/898254ba67c71677b0972279f05fa018eb815294/docs/ops/restore-runbook.md"
+            }
+          ]
+        },
+        {
+          "label": "public hosts",
+          "state": "met",
+          "reason": "every check passed, including installer and status-page — 13/13 checks against https://alethialabs.io at 2026-12-09T20:37:29.171Z, 0.1 d before 2026-12-09T23:44:08Z (deploy-console.yml run 48396690893 at 2026-12-09T20:37:34Z, ebfcc65)",
+          "evidence": [
+            {
+              "kind": "run",
+              "label": "deploy-console.yml run 48396690893",
+              "url": "https://github.com/alethialabs-io/alethialabs/actions/runs/48396690893"
+            }
+          ]
+        }
+      ],
+      "cells": []
+    },
+    {
+      "id": "B8",
+      "title": "Editions meet their own predicates",
+      "per_cloud": false,
+      "state": "unmet",
+      "parts": [
+        {
+          "label": "hosted",
+          "state": "unmet",
+          "reason": "no B8 record",
+          "evidence": []
+        },
+        {
+          "label": "enterprise",
+          "state": "unmet",
+          "reason": "no B8 record",
+          "evidence": []
+        },
+        {
+          "label": "self-hosted",
+          "state": "unmet",
+          "reason": "no B8 record",
+          "evidence": []
+        }
+      ],
+      "cells": []
+    },
+    {
+      "id": "B9",
+      "title": "Nothing left standing; nightly green",
+      "per_cloud": true,
+      "state": "unmeasured",
+      "parts": [
+        {
+          "label": "aws reaper",
+          "state": "met",
+          "reason": "run 48420111566 at 2026-12-09T22:27:53Z reclaimed 1 orphan run(s) / 1 resource(s), then verified clean",
+          "evidence": [
+            {
+              "kind": "run",
+              "label": "e2e-orphan-reaper.yml run 48420111566",
+              "url": "https://github.com/alethialabs-io/alethialabs/actions/runs/48420111566"
+            }
+          ]
+        },
+        {
+          "label": "gcp reaper",
+          "state": "met",
+          "reason": "run 48420111566 at 2026-12-09T22:27:53Z found no orphan runs and verified clean",
+          "evidence": [
+            {
+              "kind": "run",
+              "label": "e2e-orphan-reaper.yml run 48420111566",
+              "url": "https://github.com/alethialabs-io/alethialabs/actions/runs/48420111566"
+            }
+          ]
+        },
+        {
+          "label": "azure reaper",
+          "state": "met",
+          "reason": "run 48420111566 at 2026-12-09T22:27:53Z found no orphan runs and verified clean",
+          "evidence": [
+            {
+              "kind": "run",
+              "label": "e2e-orphan-reaper.yml run 48420111566",
+              "url": "https://github.com/alethialabs-io/alethialabs/actions/runs/48420111566"
+            }
+          ]
+        },
+        {
+          "label": "hetzner reaper",
+          "state": "unmeasured",
+          "reason": "run 48420111566 at 2026-12-09T22:27:53Z found 1 unattributable resource(s)",
+          "evidence": [
+            {
+              "kind": "run",
+              "label": "e2e-orphan-reaper.yml run 48420111566",
+              "url": "https://github.com/alethialabs-io/alethialabs/actions/runs/48420111566"
+            }
+          ]
+        },
+        {
+          "label": "nightly 6 of 7",
+          "state": "unmeasured",
+          "reason": "the snapshot does not record the scheduled nightly's per-cloud verdicts, so 6 green of the last 7 cannot be counted",
+          "evidence": []
+        }
+      ],
+      "cells": [
+        {
+          "cloud": "aws",
+          "state": "unmeasured",
+          "reason": "reaper: run 48420111566 at 2026-12-09T22:27:53Z reclaimed 1 orphan run(s) / 1 resource(s), then verified clean · nightly: the snapshot does not record the scheduled nightly's per-cloud verdicts, so 6 green of the last 7 cannot be counted",
+          "evidence": [
+            {
+              "kind": "run",
+              "label": "e2e-orphan-reaper.yml run 48420111566",
+              "url": "https://github.com/alethialabs-io/alethialabs/actions/runs/48420111566"
+            }
+          ]
+        },
+        {
+          "cloud": "gcp",
+          "state": "unmeasured",
+          "reason": "reaper: run 48420111566 at 2026-12-09T22:27:53Z found no orphan runs and verified clean · nightly: the snapshot does not record the scheduled nightly's per-cloud verdicts, so 6 green of the last 7 cannot be counted",
+          "evidence": [
+            {
+              "kind": "run",
+              "label": "e2e-orphan-reaper.yml run 48420111566",
+              "url": "https://github.com/alethialabs-io/alethialabs/actions/runs/48420111566"
+            }
+          ]
+        },
+        {
+          "cloud": "azure",
+          "state": "unmeasured",
+          "reason": "reaper: run 48420111566 at 2026-12-09T22:27:53Z found no orphan runs and verified clean · nightly: the snapshot does not record the scheduled nightly's per-cloud verdicts, so 6 green of the last 7 cannot be counted",
+          "evidence": [
+            {
+              "kind": "run",
+              "label": "e2e-orphan-reaper.yml run 48420111566",
+              "url": "https://github.com/alethialabs-io/alethialabs/actions/runs/48420111566"
+            }
+          ]
+        },
+        {
+          "cloud": "hetzner",
+          "state": "unmeasured",
+          "reason": "reaper: run 48420111566 at 2026-12-09T22:27:53Z found 1 unattributable resource(s) · nightly: the snapshot does not record the scheduled nightly's per-cloud verdicts, so 6 green of the last 7 cannot be counted",
+          "evidence": [
+            {
+              "kind": "run",
+              "label": "e2e-orphan-reaper.yml run 48420111566",
+              "url": "https://github.com/alethialabs-io/alethialabs/actions/runs/48420111566"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "integrity_failures": []
+}
