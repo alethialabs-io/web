@@ -25,7 +25,8 @@
 		"consumerPrice": "{price} / mo incl. {percent}% VAT for EU consumers"
 	},
 	"tax": {
-		"line": "Prices exclude VAT. Any tax is added at checkout and shown before you pay. EU consumers pay Bulgarian VAT at {percent}%, and the price including it is shown under each paid price. EU businesses with a valid VAT number are reverse-charged, so they pay no VAT to us."
+		"line": "Prices exclude VAT. Any tax is added at checkout and shown before you pay. EU consumers pay Bulgarian VAT at {percent}%, and the price including it is shown under each paid price. EU businesses with a valid VAT number are reverse-charged, so they pay no VAT to us.",
+		"eurForEuConsumers": "Prices here are in US dollars. If you buy as a consumer in the EU, you pay in euros with VAT included, and checkout shows that price before you pay."
 	},
 	"matrix": {
 		"heading": "Every plan, side by side.",
