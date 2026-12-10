@@ -59,8 +59,13 @@ interface Cta {
  * One CTA per tier. Enterprise used to carry two ("Get a demo" + "Request trial"),
  * which made its column a different shape from the other two and asked the visitor
  * to choose twice. It goes to the contact form with the enterprise topic preset.
+ *
+ * The trial link carries the page's `currency` through sign-up to the console's `/start`, which
+ * charges it after checking it against the live Stripe prices: the buyer pays in the currency
+ * they read the price in. (A declared EU consumer is billed in EUR with VAT; Checkout shows that
+ * amount, with a note, before payment.)
  */
-function ctaFor(plan: PlanId): Cta {
+function ctaFor(plan: PlanId, currency: SupportedCurrency): Cta {
 	switch (plan) {
 		case "community":
 			return { label: "startProvisioning", href: "/signup", variant: "outline" };
@@ -69,7 +74,7 @@ function ctaFor(plan: PlanId): Cta {
 				// Solid ink, not the retired blue. Emphasis comes from the column tint
 				// and the POPULAR badge.
 				label: "startTrial",
-				href: "/signup?next=%2Fstart%3Fplan%3Dteam%26trial%3D1",
+				href: `/signup?next=${encodeURIComponent(`/start?plan=pro&trial=1&currency=${currency}`)}`,
 				variant: "default",
 			};
 		case "enterprise":
@@ -158,6 +163,7 @@ function TierColumn({
 	plans,
 	priceLabel,
 	consumerPrice,
+	currency,
 	paid,
 	trial,
 }: {
@@ -167,6 +173,8 @@ function TierColumn({
 	priceLabel: string;
 	/** The VAT-inclusive EUR price an EU consumer pays, or null when there is none to show. */
 	consumerPrice: string | null;
+	/** The page's one currency — carried into checkout so it is the one charged. */
+	currency: SupportedCurrency;
 	/** What the launch state says about buying a paid plan. */
 	paid: PaidAvailabilityCopy;
 	/** What it says about starting the trial — the same gate, read separately (decision M12). */
@@ -174,7 +182,7 @@ function TierColumn({
 }) {
 	const t = useTranslations("pricing");
 	const popular = Boolean(plan.popular);
-	const cta = ctaFor(plan.id);
+	const cta = ctaFor(plan.id, currency);
 	// A plan with a Stripe price and no "talk to us" path is one a visitor buys (or trials) here,
 	// so its call to action is only live while the launch state says so. Enterprise goes to the
 	// contact form whatever the state is.
@@ -308,6 +316,7 @@ function TierBox({
 								plans={plans}
 								priceLabel={plan.id === "pro" ? teamPriceLabel : plan.priceLabel}
 								consumerPrice={plan.id === "pro" ? teamConsumerPrice : consumerPriceIn(currency, plan.priceMonthly)}
+								currency={currency}
 								paid={paid}
 								trial={trial}
 							/>
@@ -318,6 +327,7 @@ function TierBox({
 				<p className="mt-6 text-[12.5px] leading-[1.6] text-text-tertiary">
 					{t("tier.footnote")} {paid.proBilling}{" "}
 					{t("tax.line", { percent: EU_CONSUMER_VAT_PERCENT })}
+					{currency === "usd" ? ` ${t("tax.eurForEuConsumers")}` : ""}
 				</p>
 			</Wrap>
 		</section>
