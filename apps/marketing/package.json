@@ -12,7 +12,7 @@
 		"postinstall": "velite --silent || true"
 	},
 	"dependencies": {
-		"@aws-sdk/client-sesv2": "^3.1186.0",
+		"@aws-sdk/client-sesv2": "^3.1189.0",
 		"@repo/assets": "npm:@alethialabs/assets@^0.1.0",
 		"@repo/brand": "npm:@alethialabs/brand@^0.5.6",
 		"@repo/cloud-catalog": "npm:@alethialabs/cloud-catalog@^0.1.0",
@@ -26,7 +26,7 @@
 		"@react-email/components": "^1.0.12",
 		"libphonenumber-js": "^1.13.18",
 		"next": "16.5.1",
-		"next-intl": "^4.17.1",
+		"next-intl": "^4.17.2",
 		"next-runtime-env": "^3.3.0",
 		"next-themes": "^0.4.6",
 		"react": "19.3.1",
