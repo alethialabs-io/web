@@ -7,10 +7,16 @@
 //
 // It is sent through Amazon SES with ListManagementOptions (contact list `alethia`, topic `releases`),
 // so the unsubscribe link is SES's own placeholder, which SES replaces per recipient with a link that
-// opts them out, and SES adds the one-click List-Unsubscribe headers itself. This file only imports
-// @react-email/components (and one dependency-free helper), so the send workflow can render it outside Next.
+// opts them out, and SES adds the one-click List-Unsubscribe headers itself. This file imports only
+// @react-email/components, @repo/email's lockup (which imports nothing else) and one dependency-free
+// helper, so the send workflow can render it outside Next.
+//
+// The header is the website's `[ Alethia · LABS ]` lockup, as every Alethia email draws it
+// (`EmailLockup`, a PNG rendered from the brand package's AlethiaLockup): the inline-SVG mark it
+// replaced was stripped by Gmail and was an older drawing of the logo.
 
 import { Body, Container, Head, Heading, Html, Link, Preview, Section, Text } from "@react-email/components";
+import { EmailLockup } from "@repo/email/components/lockup";
 import { numeralScale } from "../lib/releases/version";
 
 /** SES replaces this with the recipient's own unsubscribe link, when the send names a contact list. */
@@ -60,17 +66,6 @@ export interface ReleaseAnnouncementEmailProps {
 	unsubscribeUrl?: string;
 }
 
-/** The [·] mark, inline. Clients that strip SVG show the wordmark beside it alone. */
-function Mark() {
-	return (
-		<svg width={20} height={20} viewBox="0 0 32 32" fill="none" aria-hidden="true" style={{ display: "inline-block", verticalAlign: "middle" }}>
-			<path d="M11 6 H6.5 V26 H11" stroke={C.ink} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
-			<path d="M21 6 H25.5 V26 H21" stroke={C.ink} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
-			<circle cx={16} cy={16} r={2.9} fill={C.ink} />
-		</svg>
-	);
-}
-
 /** The release email: header, the short form, the title, three highlights, the link, the footer. */
 export function ReleaseAnnouncementEmail({
 	label,
@@ -99,8 +94,7 @@ export function ReleaseAnnouncementEmail({
 								<tr>
 									<td style={{ verticalAlign: "middle" }}>
 										<Link href="https://alethialabs.io" style={{ color: C.ink, textDecoration: "none" }}>
-											<Mark />
-											<span style={{ fontFamily: F.display, fontWeight: 600, fontSize: "16px", verticalAlign: "middle", marginLeft: "10px" }}>Alethia</span>
+											<EmailLockup />
 										</Link>
 									</td>
 									<td style={{ verticalAlign: "middle", textAlign: "right", fontFamily: F.mono, fontSize: "11px", letterSpacing: "0.14em", color: C.faint }}>
