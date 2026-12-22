@@ -112,13 +112,13 @@
 		"title": "Prove it on one team before you commit the rest.",
 		"steps": {
 			"shape": { "title": "Tell us your shape", "body": "Your identity provider, your teams, and where your data has to live." },
-			"pilot": { "title": "Pilot on one team", "body": "We set it up with you on real infrastructure, keyless from day one." },
+			"pilot": { "title": "Pilot on one team", "body": "Your team connects its own cloud account and identity provider, keyless from day one, and Alethia provisions the first cluster." },
 			"rollout": { "title": "Roll out", "body": "Bring the other teams in. Your grants and audit trail come with them." }
 		}
 	},
 	"close": {
 		"label": "Talk to us",
-		"title": "Bring your identity provider. We will map the rest.",
+		"title": "Bring your identity provider. Map its groups to roles in the console.",
 		"talk": "Talk to us",
 		"reply": "We reply by email.",
 		"docs": "Read the access docs ↗"

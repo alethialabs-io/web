@@ -9,6 +9,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { Locale } from "@/i18n/locales";
 import { getTranslations } from "next-intl/server";
 import { LEGAL_ENTITY } from "@repo/legal/entity";
+import { RELEASE_STAGE } from "@repo/legal/launch";
 import { SiteShell } from "@/components/site/site-shell";
 import { Band, Eyebrow, PageClose, PageOpen, Section } from "@repo/brand/site-sections";
 import { Reveal } from "@/components/landing/reveal";
@@ -40,15 +41,21 @@ const FOUNDER_LINKS: { label: string; href: string }[] = [
 ];
 
 /** A company fact's label, by key in `about.company`. */
-type FactLabel = "legalName" | "legalForm" | "registration" | "office";
+type FactLabel = "founded" | "business" | "stage" | "legalName" | "legalForm" | "registration" | "office";
 
 /**
- * Company facts, read from the same record the imprint publishes, in the page's language: the
- * record carries the legal form and the registered office in Bulgarian too.
+ * Company facts in the page's language. The first three say what kind of company this is (a
+ * software startup selling one product by subscription), for a reader deciding that in seconds;
+ * the stage is `RELEASE_STAGE`, the same constant the home page's stage badge shows. The rest are
+ * read from the same record the imprint publishes, which carries the legal form and the registered
+ * office in Bulgarian too.
  */
-function companyFacts(locale: Locale): { label: FactLabel; value: string }[] {
+function companyFacts(locale: Locale, t: (key: "foundedValue" | "businessValue") => string): { label: FactLabel; value: string }[] {
 	const bg = locale === "bg";
 	return [
+		{ label: "founded", value: t("foundedValue") },
+		{ label: "business", value: t("businessValue") },
+		{ label: "stage", value: RELEASE_STAGE },
 		{ label: "legalName", value: `${LEGAL_ENTITY.legalName} (${LEGAL_ENTITY.legalNameBulgarian})` },
 		{ label: "legalForm", value: bg ? LEGAL_ENTITY.legalFormBulgarian : LEGAL_ENTITY.legalForm },
 		{ label: "registration", value: LEGAL_ENTITY.registrationNumber },
@@ -160,10 +167,10 @@ function WhatWeDo() {
 	);
 }
 
-/** The registered company, as the imprint states it, with a link to the imprint. */
+/** What kind of company this is, then the registered company as the imprint states it. */
 function Company() {
 	const t = useTranslations("about.company");
-	const facts = companyFacts(useLocale());
+	const facts = companyFacts(useLocale(), (key) => t(key));
 	return (
 		<Band
 			eyebrow={t("eyebrow")}

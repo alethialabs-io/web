@@ -1,12 +1,12 @@
 {
 	"meta": {
 		"title": "About",
-		"description": "Alethia Labs builds Alethia, the multi-cloud Kubernetes control plane: provision and govern Kubernetes on the clouds you already run."
+		"description": "Alethia Labs is a software startup building Alethia, a multi-cloud Kubernetes control plane sold by subscription, with an open-source core."
 	},
 	"hero": {
-		"line1": "Built by engineers",
-		"line2": "who run what they ship.",
-		"lede": "Alethia Labs builds Alethia, the multi-cloud Kubernetes control plane. One console and one CLI to provision and govern Kubernetes across the clouds you already run."
+		"line1": "A software startup",
+		"line2": "building Alethia.",
+		"lede": "Alethia Labs makes Alethia, a multi-cloud Kubernetes control plane. Teams sign up, connect their own cloud accounts and provision from the console, the CLI or an AI agent. It is sold by subscription, and its core is open source."
 	},
 	"founder": {
 		"eyebrow": "Founder",
@@ -31,8 +31,13 @@
 	},
 	"company": {
 		"eyebrow": "Company",
-		"line1": "A Bulgarian company,",
-		"line2": "on the public register.",
+		"line1": "A software startup,",
+		"line2": "registered in Bulgaria, EU.",
+		"founded": "Founded",
+		"foundedValue": "2026, Sofia, Bulgaria",
+		"business": "Business",
+		"businessValue": "Software. Alethia is sold by subscription (Hobby is free, Pro is per seat, Enterprise is by contract), and its open-source core can be self-hosted.",
+		"stage": "Product stage",
 		"legalName": "Legal name",
 		"legalForm": "Legal form",
 		"registration": "Registration (EIK)",
