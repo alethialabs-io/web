@@ -94,7 +94,7 @@ export function ReleaseAnnouncementEmail({
 								<tr>
 									<td style={{ verticalAlign: "middle" }}>
 										<Link href="https://alethialabs.io" style={{ color: C.ink, textDecoration: "none" }}>
-											<EmailLockup />
+											<EmailLockup origin="https://alethialabs.io" />
 										</Link>
 									</td>
 									<td style={{ verticalAlign: "middle", textAlign: "right", fontFamily: F.mono, fontSize: "11px", letterSpacing: "0.14em", color: C.faint }}>
