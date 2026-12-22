@@ -7,6 +7,27 @@
 		"lead": "Alethia provisions Kubernetes into your own cloud and proves every change.",
 		"rest": "Keyless on AWS, GCP and Azure, with a signed receipt for every apply that you can check without us."
 	},
+	"product": {
+		"heading": "What Alethia is",
+		"pricing": "Pricing →",
+		"signup": {
+			"title": "A product you sign up for",
+			"body": "Alethia is software: a hosted console, a CLI and an MCP server for AI agents. Create an account and start on the free plan. You do not need to talk to us first."
+		},
+		"prices": {
+			"title": "Public prices, monthly plans",
+			"body": "Hobby is free. Pro is priced per seat per month, and Enterprise adds single sign-on, custom roles and audit log export. Every price is on the pricing page."
+		},
+		"openCore": {
+			"title": "Open core, in your own cloud",
+			"body": "Alethia provisions into your own account on {clouds}. The single-tenant core is open source under AGPL-3.0, so you can also run it yourself."
+		},
+		"company": "Alethia Labs is a software startup, founded in 2026 in Sofia, Bulgaria. Alethia is our product, and we charge for it by subscription.",
+		"about": "About the company →",
+		"start": "Start free",
+		"seePricing": "See pricing",
+		"docs": "Read the docs"
+	},
 	"film": {
 		"label": "The Alethia film"
 	},
