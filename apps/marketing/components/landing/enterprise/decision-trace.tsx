@@ -20,7 +20,7 @@ const STEP_MS = 220;
 const ROW = "grid grid-cols-[22px_88px_minmax(0,1fr)] gap-2.5 sm:grid-cols-[22px_110px_minmax(0,1fr)]";
 
 /**
- * One access decision traced end to end, rendered inside the hero's `.dark` scope: the request,
+ * One access decision traced end to end, rendered in the hero on a raised card: the request,
  * the identity provider's group, the role it maps to, the grant that allows it, the policy that
  * denies it, and the verdict. The footer says the decision is on the record.
  *
@@ -30,7 +30,7 @@ const ROW = "grid grid-cols-[22px_88px_minmax(0,1fr)] gap-2.5 sm:grid-cols-[22px
 export function DecisionTrace() {
 	const t = useTranslations("enterprise.trace");
 	return (
-		<figure className="m-0 min-w-0 border border-border-strong bg-surface-sunken">
+		<figure className="m-0 min-w-0 border border-border-strong bg-surface shadow-[var(--shadow-md)]">
 			<div className="flex items-center justify-between border-b border-border px-4 py-3 font-mono text-ui-xs tracking-[0.14em] text-text-secondary uppercase">
 				<figcaption>{t("caption")}</figcaption>
 				<span className="inline-flex items-center gap-2">

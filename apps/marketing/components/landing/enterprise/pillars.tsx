@@ -80,11 +80,11 @@ function AccessVisual() {
 	);
 }
 
-/** Record: an example activity log, on a dark surface scoped with `.dark` so its tokens invert. */
+/** Record: an example activity log, set as a log on the page's own surface (it follows the site theme). */
 function RecordVisual() {
 	const t = useTranslations("enterprise.visuals");
 	return (
-		<div className="dark min-h-[150px] border-b border-border bg-background px-5 py-4 font-mono text-ui-sm leading-[1.9] text-text-primary">
+		<div className="min-h-[150px] border-b border-border bg-surface px-5 py-4 font-mono text-ui-sm leading-[1.9] text-text-primary">
 			<ol aria-label={t("logLabel")} className="m-0 list-none p-0">
 				{LOG.map((l) => (
 					<li key={l.time} className="flex flex-wrap gap-x-2.5">

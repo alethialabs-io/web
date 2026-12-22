@@ -7,12 +7,11 @@ import { openMarketSummary, RELEASE_STAGE } from "@repo/legal/launch";
 import { paidAvailability } from "@/lib/billing/paid-availability";
 import { releaseStageLine } from "@repo/plan-catalog";
 import { Badge } from "@repo/ui/badge";
-import { Button } from "@repo/ui/button";
 import { NewsCover } from "@repo/brand/cover";
 import type { PostItem } from "@repo/brand/news-feeds";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { ActionLink, Actions, RuleHead, Steps } from "@/components/landing/editorial";
+import { ActionLink } from "@/components/landing/editorial";
 import { ComponentChips, GoalBar, GRID_BACKDROP, InlineText, Numeral } from "@/components/releases/release-parts";
 import { countGoals } from "@/lib/releases/goals";
 import { dateLocaleOf, releaseDate, releaseLabel, type Release } from "@/lib/releases";
@@ -21,8 +20,8 @@ import { cloudList } from "@/lib/cloud-list";
 import type { NextRelease } from "@/lib/releases/goals";
 
 /**
- * The home page, editorial: one statement, what the product is, the film, the official releases,
- * four posts. Nothing else — the header carries the actions and the footer carries the rest of the site.
+ * The home page, editorial: one statement, the film, the official releases, four posts. Nothing
+ * else — the header carries the actions and the footer carries the rest of the site.
  *
  * Every section here is a server component with no client JavaScript. The releases come from this
  * app's own content; the News section renders nothing when its feed is empty (News unreachable), so
@@ -80,48 +79,6 @@ export function Statement() {
 				>
 					<span style={{ fontWeight: 600 }}>{t("lead")}</span> {t("rest")}
 				</h1>
-			</Wrap>
-		</section>
-	);
-}
-
-/**
- * What Alethia is, in three plain statements, for a reader who has ten seconds: it is software you
- * sign up for, its prices are public, and its core is open source and runs in your own cloud.
- * Then one line on the company and the three actions (sign up, pricing, docs). It names no price:
- * the pricing page reads those from the catalog and Stripe, so a figure here could drift from it.
- */
-export function WhatItIs() {
-	const t = useTranslations("home.product");
-	const locale = useLocale();
-	return (
-		<section aria-label={t("heading")} className="pb-16 max-[640px]:pb-10">
-			<Wrap>
-				<RuleHead title={t("heading")} action={{ label: t("pricing"), href: "/pricing" }} />
-				<Steps
-					steps={[
-						{ title: t("signup.title"), body: t("signup.body") },
-						{ title: t("prices.title"), body: t("prices.body") },
-						{ title: t("openCore.title"), body: t("openCore.body", { clouds: cloudList(locale) }) },
-					]}
-				/>
-				<p className="mt-6 mb-6 max-w-[72ch] text-ui-lg text-text-secondary">
-					{t("company")}{" "}
-					<Link href="/about" className="text-text-primary underline-offset-4 hover:underline">
-						{t("about")}
-					</Link>
-				</p>
-				<Actions>
-					{/* /signup and /docs belong to other apps behind the same edge, so they are plain
-					    anchors (a full navigation), not next/link. */}
-					<Button nativeButton={false} render={<a href="/signup" />}>
-						{t("start")}
-					</Button>
-					<ActionLink link={{ label: t("seePricing"), href: "/pricing" }} variant="outline" />
-					<Button variant="outline" nativeButton={false} render={<a href="/docs" />}>
-						{t("docs")}
-					</Button>
-				</Actions>
 			</Wrap>
 		</section>
 	);
