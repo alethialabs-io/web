@@ -238,14 +238,14 @@ importers:
         specifier: npm:@alethialabs/assets@^0.3.0
         version: '@alethialabs/assets@0.3.0'
       '@repo/brand':
-        specifier: npm:@alethialabs/brand@^0.6.0
-        version: '@alethialabs/brand@0.6.0(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.5.3(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)'
+        specifier: npm:@alethialabs/brand@^0.7.0
+        version: '@alethialabs/brand@0.7.0(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.5.3(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)'
       '@repo/cloud-catalog':
         specifier: npm:@alethialabs/cloud-catalog@^0.1.0
         version: '@alethialabs/cloud-catalog@0.1.0'
       '@repo/email':
-        specifier: npm:@alethialabs/email@^0.4.0
-        version: '@alethialabs/email@0.4.0(next@16.5.3(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)'
+        specifier: npm:@alethialabs/email@^0.4.1
+        version: '@alethialabs/email@0.4.1(next@16.5.3(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)'
       '@repo/format':
         specifier: npm:@alethialabs/format@^0.2.0
         version: '@alethialabs/format@0.2.0'
@@ -259,8 +259,8 @@ importers:
         specifier: npm:@alethialabs/privacy@^0.1.1
         version: '@alethialabs/privacy@0.1.1(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(react@19.3.1)'
       '@repo/ui':
-        specifier: npm:@alethialabs/ui@^0.8.0
-        version: '@alethialabs/ui@0.8.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)'
+        specifier: npm:@alethialabs/ui@^0.9.0
+        version: '@alethialabs/ui@0.9.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)'
       libphonenumber-js:
         specifier: ^1.13.19
         version: 1.13.19
@@ -401,8 +401,8 @@ packages:
       react: 19.3.1
       react-dom: 19.3.1
 
-  '@alethialabs/brand@0.6.0':
-    resolution: {integrity: sha512-aqwVSEBvqvP7SLvKtxbybtUYpaKAqA7iBwOP6hOR8bDJHPty97L5Vv/JiIxX8ct1CocWNGrS4AZ4S/BpO/hAXw==}
+  '@alethialabs/brand@0.7.0':
+    resolution: {integrity: sha512-oD4F7LrMK1gJPxsUvEoPUkZy+9RQkyODcQj93yUkk06RV/UYAMFU3UJncmcwmrdFCyLiNnUGjEpDYknDTAePSg==}
     peerDependencies:
       next: '>=15'
       react: 19.3.1
@@ -423,8 +423,8 @@ packages:
       react: 19.3.1
       react-dom: 19.3.1
 
-  '@alethialabs/email@0.4.0':
-    resolution: {integrity: sha512-35L9SGDy2s7m0rgjLfZ0EpD6Y4DOIXFZQiaS+5mVYVbUhacGhyq+aspw6dW5MWtfrZRPOm67iEFJtPEvVH41rg==}
+  '@alethialabs/email@0.4.1':
+    resolution: {integrity: sha512-eWAUxWQH/49QfpBvYv2/VpnNn2Iy7ciae4YZ8tPQ10jp+vaRdRizU0NVWlGJWFSqFUzZqr+K+eEakV966FLHFQ==}
     peerDependencies:
       react: 19.3.1
       react-dom: 19.3.1
@@ -524,8 +524,8 @@ packages:
       react: 19.3.1
       react-dom: 19.3.1
 
-  '@alethialabs/ui@0.8.0':
-    resolution: {integrity: sha512-D0o+MJfYqBn47fGEGQq4buFQNhFdnuKr18aGsghrtW57LUrYCPyXflztvB2f07AimwHxCW/vEQoQSzUV4suR4w==}
+  '@alethialabs/ui@0.9.0':
+    resolution: {integrity: sha512-ELXct1ZKHjN2neQZ2lR/YsO19LYlLHDJrdtUygbHlO30U0XiBiI5VdCWAfb7nvg45vVLzDnMdx3r3iGqWGONTw==}
     peerDependencies:
       react: 19.3.1
       react-dom: 19.3.1
@@ -4871,11 +4871,11 @@ snapshots:
       - vest
       - yup
 
-  '@alethialabs/brand@0.6.0(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.5.3(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@alethialabs/brand@0.7.0(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.5.3(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@alethialabs/legal': 0.13.2(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(next@16.5.3(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@alethialabs/privacy': 0.1.4(@standard-schema/spec@1.1.0)(@types/react@19.3.0)(react@19.3.1)
-      '@alethialabs/ui': 0.8.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@alethialabs/ui': 0.9.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       lucide-react: 0.577.0(react@19.3.1)
       next: 16.5.3(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
@@ -4923,7 +4923,7 @@ snapshots:
     transitivePeerDependencies:
       - next
 
-  '@alethialabs/email@0.4.0(next@16.5.3(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@alethialabs/email@0.4.1(next@16.5.3(@types/node@20.19.43)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@aws-sdk/client-sesv2': 3.1193.0
       '@react-email/components': 1.0.12(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -5362,7 +5362,7 @@ snapshots:
     transitivePeerDependencies:
       - '@types/react'
 
-  '@alethialabs/ui@0.8.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@alethialabs/ui@0.9.0(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@base-ui/react': 1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.0)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@date-fns/tz': 1.5.0
