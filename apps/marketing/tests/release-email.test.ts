@@ -146,7 +146,7 @@ describe("the release email", () => {
 		expect(email.html).toContain("Next is Alethia 1.0 Beta 1.");
 		expect(email.html).toContain("Alethia Labs, Sofia, Bulgaria");
 		// The header is the website's lockup as a hosted PNG, never an inline SVG Gmail would strip.
-		expect(email.html).toContain("/brand/email/alethia-lockup.png");
+		expect(email.html).toContain("https://alethialabs.io/brand/email/alethia-lockup.png");
 		expect(email.html).toContain('alt="Alethia Labs"');
 		expect(email.html).not.toContain("<svg");
 		expect(email.text).toContain("{{amazonSESUnsubscribeUrl}}");
