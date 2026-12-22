@@ -19,34 +19,37 @@ import {
 } from "@/components/landing/enterprise/content";
 
 /**
- * The enterprise page, to the signed-off design (release canvas, `Enterprise.dc.html`): a dark
- * hero with one access decision traced end to end, why it matters as three auditor questions,
- * four pillars that each SHOW their point, what changes from Pro, how a pilot runs, and a dark
- * close. What the page claims lives in `content.ts`, which says where it is narrower than the mock.
+ * The enterprise page, to the signed-off design (release canvas, `Enterprise.dc.html`): a hero
+ * with one access decision traced end to end, why it matters as three auditor questions, four
+ * pillars that each SHOW their point, what changes from Pro, how a pilot runs, and a close. What the
+ * page claims lives in `content.ts`, which says where it is narrower than the mock.
  *
- * The two dark bands carry the `.dark` class, so the brand tokens invert inside them and nothing
- * here hardcodes a colour: they read the same in the light and the dark site theme.
+ * The page follows the site theme like every other page reachable from home: light by default,
+ * dark only when the visitor's site theme is dark. No section forces `.dark` (founder, 2026-12-22:
+ * a page that turns dark mid-site reads as a different product). The hero and the close are set off
+ * by the blueprint grid and a sunken surface, both from the theme's own tokens.
  */
 
-/** A blueprint grid over a dark band, in the band's own faint border ink. Decorative. */
-function DarkGrid() {
+/** A blueprint grid over a band, in the theme's strong border ink. Decorative. */
+function BandGrid() {
 	return (
 		<div
 			aria-hidden="true"
 			className="pointer-events-none absolute inset-0"
 			style={{
-				backgroundImage: "linear-gradient(var(--border-faint) 1px, transparent 1px), linear-gradient(90deg, var(--border-faint) 1px, transparent 1px)",
+				backgroundImage: "linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px)",
 				backgroundSize: "32px 32px",
+				opacity: 0.6,
 			}}
 		/>
 	);
 }
 
-/** A dark, full-bleed band: `.dark` scopes the inverted tokens to this section only. */
-function DarkBand({ children, label, className = "" }: { children: ReactNode; label: string; className?: string }) {
+/** A full-bleed band on the sunken surface, with the blueprint grid; it follows the site theme. */
+function Band({ children, label, className = "" }: { children: ReactNode; label: string; className?: string }) {
 	return (
-		<section aria-label={label} className={`dark relative overflow-hidden border-b border-border bg-background text-text-primary ${className}`}>
-			<DarkGrid />
+		<section aria-label={label} className={`relative overflow-hidden border-b border-border bg-surface-sunken text-text-primary ${className}`}>
+			<BandGrid />
 			<div className="relative">{children}</div>
 		</section>
 	);
@@ -72,7 +75,7 @@ function SectionHead({ label, title, id, className = "" }: { label: string; titl
 function Hero() {
 	const t = useTranslations("enterprise.hero");
 	return (
-		<DarkBand label={t("eyebrow")}>
+		<Band label={t("eyebrow")}>
 			<Wrap>
 				<div className="grid items-center gap-14 pt-[88px] pb-24 lg:grid-cols-2 max-[640px]:gap-10 max-[640px]:pt-14 max-[640px]:pb-16">
 					<div className="flex min-w-0 flex-col gap-6">
@@ -94,7 +97,7 @@ function Hero() {
 					<DecisionTrace />
 				</div>
 			</Wrap>
-		</DarkBand>
+		</Band>
 	);
 }
 
@@ -233,11 +236,11 @@ function Pilot() {
 	);
 }
 
-/** The dark close: the headline, the one action, how we answer, and the docs for the curious. */
+/** The close: the headline, the one action, how we answer, and the docs for the curious. */
 function Closing() {
 	const t = useTranslations("enterprise.close");
 	return (
-		<DarkBand label={t("label")} className="border-b-0">
+		<Band label={t("label")} className="border-t border-b-0">
 			<Wrap>
 				<div className="flex flex-wrap items-end justify-between gap-8 py-[88px] max-[640px]:py-14">
 					<h2
@@ -260,7 +263,7 @@ function Closing() {
 					</div>
 				</div>
 			</Wrap>
-		</DarkBand>
+		</Band>
 	);
 }
 

@@ -132,17 +132,17 @@ export default async function BrandPage() {
 				<BrandSection eyebrow={t("lockups.eyebrow")} title={t("lockups.title")}>
 					<div className="grid gap-4 md:grid-cols-2">
 						<LogoField label={t("lockups.companyDark")} dark>
-							<AlethiaLockup size={38} className="text-white" />
+							<AlethiaLockup size={38} />
 						</LogoField>
 						<LogoField label={t("lockups.companyLight")}>
-							<AlethiaLockup size={38} className="text-black" />
+							<AlethiaLockup size={38} />
 						</LogoField>
 						<LogoField label={t("lockups.productDark")} dark>
-							<AlethiaLockup tag="none" size={30} className="text-white" />
+							<AlethiaLockup tag="none" size={30} />
 						</LogoField>
 						<LogoField label={t("lockups.productClearSpace")} dark>
-							<div className="border border-dashed border-white/25 p-8">
-								<AlethiaMark className="size-20 text-white" />
+							<div className="border border-dashed border-[var(--gray-800)] p-8">
+								<AlethiaMark className="size-20" />
 							</div>
 						</LogoField>
 						<LogoField label={t("lockups.appIcon")}>
@@ -187,7 +187,7 @@ export default async function BrandPage() {
 					<div className="mt-10 grid grid-cols-2 border-t border-l border-border sm:grid-cols-5">
 						{GRAYS.map(([name, color]) => (
 							<div key={name} className="border-r border-b border-border">
-								<div className="aspect-square" style={{ background: color }} />
+								<div className="aspect-square border-b border-border" style={{ background: color }} />
 								<div className="bg-surface p-4">
 									<p className="text-sm font-medium">{name}</p>
 									<p className="mt-1 font-mono text-[10px] text-muted-foreground">
@@ -359,7 +359,14 @@ function Metric({ term, value }: { term: string; value: string }) {
 	);
 }
 
-/** Light or dark specimen field for a logo treatment. */
+/**
+ * Light or dark specimen field for a logo treatment. The field, not the lockup, carries the ink:
+ * `.ah-mark` (brand tokens.css, unlayered) sets `color: currentColor`, which outranks any Tailwind
+ * colour utility put on the lockup itself, so the lockup must inherit its colour from here. Each
+ * field is fixed to its own ground and ink, so it reads the same in the light and the dark site
+ * theme; its label uses the matching secondary ink (gray-700 on paper, gray-500 on ink, both above
+ * 4.5:1), never an alpha.
+ */
 function LogoField({
 	label,
 	dark = false,
@@ -372,12 +379,12 @@ function LogoField({
 	return (
 		<div
 			className={`relative grid min-h-72 place-items-center border border-border p-10 ${
-				dark ? "bg-[var(--gray-1050)]" : "bg-[var(--gray-0)]"
+				dark ? "bg-[var(--gray-1050)] text-[var(--gray-0)]" : "bg-[var(--gray-0)] text-[var(--gray-1050)]"
 			}`}
 		>
 			<p
 				className={`absolute top-4 left-4 font-mono text-[9px] uppercase tracking-[0.14em] ${
-					dark ? "text-white/45" : "text-black/45"
+					dark ? "text-[var(--gray-500)]" : "text-[var(--gray-700)]"
 				}`}
 			>
 				{label}
