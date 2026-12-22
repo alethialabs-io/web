@@ -1,12 +1,12 @@
 {
 	"meta": {
 		"title": "Contact",
-		"description": "Ask for a product demo, or tell us about a platform, cloud or AI project. One form; we reply by email."
+		"description": "Ask for a demo of Alethia, or ask a question about the product or a plan. One form; we reply by email."
 	},
 	"page": {
 		"eyebrow": "Contact",
 		"title": "Tell us what you need.",
-		"intro": "Ask for a demo or tell us about a project. We reply by email. For Enterprise, <sales>talk to sales</sales>.",
+		"intro": "Ask for a demo, or ask a question about Alethia. We reply by email. For Enterprise, <sales>talk to sales</sales>.",
 		"direct": "Or write directly",
 		"purpose": {
 			"sales": "Demos and Enterprise",
