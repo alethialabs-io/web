@@ -171,7 +171,7 @@ describe("the release email", () => {
 describe("the real release posts", () => {
 	const dir = fileURLToPath(new URL("../content/releases", import.meta.url));
 
-	it.each(["1.0.0-alpha.1", "1.0.0-alpha.2", "1.0.0-alpha.3"])("Alethia %s parses with the email reader", async (version) => {
+	it.each(["1.0.0-alpha.1", "1.0.0-alpha.2", "1.0.0-alpha.3", "1.0.0-alpha.13"])("Alethia %s parses with the email reader", async (version) => {
 		const release = await readRelease(version, dir);
 		expect(release.version).toBe(version);
 		expect(release.highlights.length).toBeGreaterThan(0);
