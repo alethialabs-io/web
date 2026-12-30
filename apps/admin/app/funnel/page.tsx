@@ -6,8 +6,14 @@ import { getStaff } from "@/lib/auth/staff";
 import { getFunnelReport } from "@/lib/platform/console-client";
 import { NotAuthorized } from "@/components/not-authorized";
 import { StaffShell } from "@/components/staff-shell";
-import { FunnelView, WindowSwitch } from "./funnel-view";
-import { type FunnelReport, funnelReportSchema, parseWindow } from "./report";
+import { FunnelView, ScopeToggle, WindowSwitch } from "./funnel-view";
+import {
+	type FunnelReport,
+	funnelQuery,
+	parseFunnelReport,
+	parseIncludeInternal,
+	parseWindow,
+} from "./report";
 
 export const metadata: Metadata = {
 	title: "Funnel · Alethia staff",
@@ -20,13 +26,14 @@ export const dynamic = "force-dynamic";
 /** Fetches and validates the report; answers the reason instead of throwing, so the page can say it. */
 async function loadReport(
 	days: number,
+	includeInternal: boolean,
 ): Promise<{ ok: true; report: FunnelReport } | { ok: false; reason: string }> {
 	try {
-		const parsed = funnelReportSchema.safeParse(await getFunnelReport(days));
-		if (!parsed.success) {
+		const report = parseFunnelReport(await getFunnelReport(funnelQuery(days, includeInternal)));
+		if (report === null) {
 			return { ok: false, reason: "The console answered a funnel this page does not recognise." };
 		}
-		return { ok: true, report: parsed.data };
+		return { ok: true, report };
 	} catch (err) {
 		return { ok: false, reason: err instanceof Error ? err.message : "The funnel request failed." };
 	}
@@ -41,13 +48,15 @@ async function loadReport(
 export default async function FunnelPage({
 	searchParams,
 }: {
-	searchParams: Promise<{ days?: string }>;
+	searchParams: Promise<{ days?: string; include_internal?: string }>;
 }) {
 	const staff = await getStaff();
 	if (!staff) return <NotAuthorized />;
 
-	const days = parseWindow((await searchParams).days);
-	const result = await loadReport(days);
+	const params = await searchParams;
+	const days = parseWindow(params.days);
+	const includeInternal = parseIncludeInternal(params.include_internal);
+	const result = await loadReport(days, includeInternal);
 
 	return (
 		<StaffShell staffEmail={staff.email} active="funnel">
@@ -56,10 +65,13 @@ export default async function FunnelPage({
 					<h1 className="text-xl font-semibold">Funnel</h1>
 					<p className="text-sm text-muted-foreground">
 						Counted from the service&apos;s own tables, so it includes everyone, not only
-						people who accepted analytics. Aggregate counts only. Read-only.
+						people who accepted analytics. Aggregate counts and medians only. Read-only.
 					</p>
 				</div>
-				<WindowSwitch days={days} />
+				<div className="flex flex-wrap items-center gap-2">
+					<ScopeToggle days={days} includeInternal={includeInternal} />
+					<WindowSwitch days={days} includeInternal={includeInternal} />
+				</div>
 			</div>
 			{result.ok ? (
 				<FunnelView report={result.report} />

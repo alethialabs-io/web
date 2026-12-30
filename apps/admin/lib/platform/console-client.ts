@@ -98,11 +98,12 @@ async function get(
 }
 
 /**
- * The Postgres-derived funnel for the last `days` UTC days (REL-L12) — aggregate counts only. The
+ * The Postgres-derived funnel (REL-L12) — aggregate counts and medians only. `query` is the route's
+ * query string, built by `funnelQuery` in app/funnel/report.ts (window, scope, `format=v2`). The
  * body is unvalidated here; app/funnel/report.ts parses it.
  */
-export function getFunnelReport(days: number): Promise<unknown> {
-	return get(`/funnel?days=${encodeURIComponent(String(days))}`);
+export function getFunnelReport(query: string): Promise<unknown> {
+	return get(`/funnel?${query}`);
 }
 
 /** Create an org shell + invite its owner (Flow B). Returns the new org id + invitation id. */
