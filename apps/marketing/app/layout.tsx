@@ -13,29 +13,29 @@ import { Toaster } from "@repo/ui/sonner";
 import { ConsentProvider } from "@repo/privacy/consent-provider";
 import { RELEASE_STAGE } from "@repo/legal/launch";
 import { SITE_URL } from "@/lib/site";
-import { cloudList } from "@/lib/cloud-list";
 import "./globals.css";
 
-// The description is what a search result and a link preview show, so it carries the stage
-// name too — `RELEASE_STAGE`, never a literal (EA-4, #7326). The cloud names come from the
-// catalog, never a literal list. It is in the visitor's language, like the page it describes.
+// The description is what a search result and a link preview show: the public one-liner and its
+// second line (ruling 2026-12-30), then the stage name — `RELEASE_STAGE`, never a literal (EA-4,
+// #7326). It names no clouds: the headline copy names only clouds with a production record, and the
+// catalog lists more. It is in the visitor's language, like the page it describes.
 
 /** The site-wide metadata, with the description in the request's language. */
 export async function generateMetadata(): Promise<Metadata> {
-	const locale = await getLocale();
 	const t = await getTranslations("common.site");
-	const description = t("description", { stage: RELEASE_STAGE, clouds: cloudList(locale) });
+	const description = t("description", { stage: RELEASE_STAGE });
+	const title = t("title");
 	return {
 		metadataBase: new URL(SITE_URL),
 		title: {
-			default: "Alethia",
+			default: title,
 			// Pages set the bare name ("Pricing"); the template adds the product once.
 			template: "%s · Alethia",
 		},
 		description,
 		applicationName: "Alethia",
 		openGraph: {
-			title: "Alethia",
+			title,
 			description,
 			url: "/",
 			siteName: "Alethia",
@@ -43,7 +43,7 @@ export async function generateMetadata(): Promise<Metadata> {
 		},
 		twitter: {
 			card: "summary_large_image",
-			title: "Alethia",
+			title,
 			description,
 		},
 	};
