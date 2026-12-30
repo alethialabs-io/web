@@ -1,11 +1,13 @@
 {
 	"stage": {
 		"getStarted": "Get started ›",
-		"line": "On {clouds}. {stage}"
+		"line": "{stage}"
 	},
 	"statement": {
-		"lead": "Alethia provisions Kubernetes into your own cloud and proves every change.",
-		"rest": "Keyless on AWS, GCP and Azure, with a signed receipt for every apply that you can check without us."
+		"lead": "Let your coding agent build your cloud. You approve every apply.",
+		"rest": "Kubernetes in your own cloud account, from your repo. Only a person can apply. Each apply leaves a signed receipt.",
+		"agents": "Plan from your coding agent over MCP, from the alethia CLI, or in the browser.",
+		"agentsLink": "Connect your agent ›"
 	},
 	"film": {
 		"label": "The Alethia film"
