@@ -16,7 +16,6 @@ import { ComponentChips, GoalBar, GRID_BACKDROP, InlineText, Numeral } from "@/c
 import { countGoals } from "@/lib/releases/goals";
 import { dateLocaleOf, releaseDate, releaseLabel, type Release } from "@/lib/releases";
 import type { Locale } from "@/i18n/locales";
-import { cloudList } from "@/lib/cloud-list";
 import type { NextRelease } from "@/lib/releases/goals";
 
 /**
@@ -34,8 +33,8 @@ function day(iso: string, locale: Locale): string {
 }
 
 /**
- * The stage line above the statement (REL-L17 #7100, EA-4 #7326): the stage badge, the clouds the
- * catalog offers — a hidden cloud drops out by itself — and `releaseStageLine`, which names who can
+ * The stage line above the statement (REL-L17 #7100, EA-4 #7326): the stage badge and
+ * `releaseStageLine`, which names who can
  * buy once a cell is open and otherwise says only that there is no uptime SLA. The stage name is
  * `RELEASE_STAGE` and the markets are `openMarketSummary()` over `paidAvailability()`'s open cells,
  * the same cells the pricing page words, so the line changes by itself when a cell opens. No launch date and no countdown: the 2027-01-31 release is not promoted (ruling
@@ -53,7 +52,6 @@ function StageLine() {
 				{RELEASE_STAGE}
 			</Badge>
 			{t("line", {
-				clouds: cloudList(locale),
 				stage: releaseStageLine({ stage: RELEASE_STAGE, openMarkets: openMarketSummary(paidAvailability().openCells, locale) }, locale),
 			})}
 			<span className="text-text-disabled">{t("getStarted")}</span>
@@ -62,8 +60,9 @@ function StageLine() {
 }
 
 /**
- * The opening statement: the stage line with the language switch beside it, then a bold lead
- * sentence and a quieter continuation.
+ * The opening statement: the stage line, then the public one-liner in bold with its second line
+ * quieter (ruling 2026-12-30), then one line naming the agent path with a link to the agent docs.
+ * It names no clouds: the headline copy names only clouds with a production record.
  */
 export function Statement() {
 	const t = useTranslations("home.statement");
@@ -79,6 +78,12 @@ export function Statement() {
 				>
 					<span style={{ fontWeight: 600 }}>{t("lead")}</span> {t("rest")}
 				</h1>
+				<p className="mt-6 mb-0 text-ui-lg text-text-secondary">
+					{t("agents")}{" "}
+					<a href="/docs/agents" className="text-text-primary underline-offset-4 hover:underline">
+						{t("agentsLink")}
+					</a>
+				</p>
 			</Wrap>
 		</section>
 	);
