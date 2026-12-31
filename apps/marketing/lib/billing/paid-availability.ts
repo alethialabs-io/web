@@ -19,15 +19,25 @@
 // checkout on is one vault change and one console deploy, and the pricing page follows in the same
 // deploy (compose recreates a service whose environment changed). There is no second flag to forget.
 //
-// AND A DATE. On top of the switch, nothing is shown as on sale before `DIRECT_SALE_OPENS_ON`, as a
-// calendar day in `DIRECT_SALE_TIME_ZONE`. The switch can be written into the vault ahead of the day
-// (the go-live runbook rehearses the deploy on 31 Dec), and the page must not announce a sale on that
-// rehearsal. The date is checked at REQUEST time: every page that calls this is rendered per request
-// (the site's next-intl request config reads cookies and headers, and the pricing page opts out of
-// static rendering explicitly), so the page flips at Sofia midnight without a rebuild or a deploy.
+// AND A FIRST SALE DAY THAT IS SET AND HAS COME. On top of the switch, nothing is shown as on sale
+// unless the deployment names the first sale day in `DIRECT_SALE_OPENS_ON` (YYYY-MM-DD, a calendar day
+// in `DIRECT_SALE_TIME_ZONE`) and that day has come. There is NO default day: the paid launch is held
+// until the maintainer opens it by configuration, and no date is announced (ruling of 31 Dec 2026,
+// which removed the fixed day an earlier ruling had hard-coded here). This is the console's own rule,
+// read from the same key in the same `.env` (`directSaleOpensOnSetting` in direct-card.ts in the app
+// repo), so the page and the checkout cannot disagree: unset or blank is never on sale, a value that
+// is not a real calendar day is never on sale, and a real day opens at 00:00 Sofia on that day.
 //
-// FAILS CLOSED. A missing, blank or malformed key, a date before the opening day, or an unreadable
-// date all leave the page on the launch state, which says "not on sale yet" today.
+// READ AT REQUEST TIME, NEVER AT BUILD. The key is a plain server environment variable (not
+// `NEXT_PUBLIC_*`), so Next.js does not inline it into the build; it is read from `process.env` on each
+// call. Every page that calls this is rendered per request: /pricing, / and /home declare `dynamic =
+// "force-dynamic"` (and the site's next-intl request config reads
+// request headers in i18n/request.ts anyway). So the answer is neither frozen into the image nor into a
+// prerendered page: a vault change plus a redeploy opens the page, and a set day flips it at Sofia
+// midnight without one.
+//
+// FAILS CLOSED. A missing, blank or malformed key, a day still ahead, or an unreadable clock all leave
+// the page on the launch state, which says "not on sale yet" today.
 
 import {
 	PAID_MARKETS,
@@ -49,13 +59,13 @@ import {
 export type Env = Readonly<Record<string, string | undefined>>;
 
 /**
- * The first day paid plans are shown as on sale, as `YYYY-MM-DD` in `DIRECT_SALE_TIME_ZONE`. It is the
- * day the go-live runbook (docs/releases/paid-golive-2027.md in the app repo) switches the checkout on.
- * Moving the launch is a change to this line, in its own reviewed PR.
+ * The environment variable naming the first day paid plans are shown as on sale (YYYY-MM-DD, a calendar
+ * day in `DIRECT_SALE_TIME_ZONE`) — the same key the console's checkout reads. There is no default:
+ * unset or blank, nothing is on sale.
  */
-export const DIRECT_SALE_OPENS_ON = "2027-01-02";
+export const DIRECT_SALE_OPENS_ON_ENV = "DIRECT_SALE_OPENS_ON";
 
-/** The zone `DIRECT_SALE_OPENS_ON` is a calendar day in: the seller's, so midnight is Sofia's midnight. */
+/** The zone `DIRECT_SALE_OPENS_ON` names a calendar day in: the seller's, so midnight is Sofia's midnight. */
 export const DIRECT_SALE_TIME_ZONE = "Europe/Sofia";
 
 /** The shape the console accepts for the NRA e-shop number (`nraEshopNumber` in direct-card.ts). */
@@ -94,10 +104,42 @@ export function sellerDay(now: Date): string | null {
 	return /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : null;
 }
 
-/** Whether `now` is on or after `DIRECT_SALE_OPENS_ON` in the seller's zone. */
-export function directSaleDayReached(now: Date): boolean {
+const CALENDAR_DAY_SHAPE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/** Whether `value` is a real calendar day written YYYY-MM-DD (so 2027-02-30 is not), as the console reads it. */
+function isCalendarDay(value: string): boolean {
+	const match = CALENDAR_DAY_SHAPE.exec(value);
+	if (match === null) return false;
+	const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+	return date.toISOString().slice(0, 10) === value;
+}
+
+/**
+ * The reading of `DIRECT_SALE_OPENS_ON`: `unset` when it is unset or blank (nothing on sale — there is
+ * no default day), `malformed` when it is set to anything that is not a real calendar day, else the
+ * day, trimmed. The console's `directSaleOpensOnSetting`, rule for rule.
+ */
+export type DirectSaleOpensOnSetting =
+	| { readonly kind: "unset" }
+	| { readonly kind: "malformed" }
+	| { readonly kind: "day"; readonly day: string };
+
+/** THE one reading of `DIRECT_SALE_OPENS_ON` on this site — see {@link DirectSaleOpensOnSetting}. */
+export function directSaleOpensOnSetting(env: Env): DirectSaleOpensOnSetting {
+	const value = env[DIRECT_SALE_OPENS_ON_ENV]?.trim() ?? "";
+	if (value === "") return { kind: "unset" };
+	return isCalendarDay(value) ? { kind: "day", day: value } : { kind: "malformed" };
+}
+
+/**
+ * Whether a first sale day is set in `env` and `now` is on or after it in the seller's zone. False when
+ * the key is unset, blank or malformed, and for an unreadable `now`.
+ */
+export function directSaleDayReached(now: Date, env: Env): boolean {
+	const setting = directSaleOpensOnSetting(env);
+	if (setting.kind !== "day") return false;
 	const day = sellerDay(now);
-	return day !== null && day >= DIRECT_SALE_OPENS_ON;
+	return day !== null && day >= setting.day;
 }
 
 /**
@@ -108,7 +150,7 @@ export function directSaleDayReached(now: Date): boolean {
  * also serves businesses elsewhere, which the page leaves unsaid rather than overclaims.
  */
 export function directSaleCells(): PaidMarketCell[] {
-	const evidence = `Direct sale (Alethia as the seller) from ${DIRECT_SALE_OPENS_ON}, STRIPE_CARD_CHECKOUT`;
+	const evidence = "Direct sale (Alethia as the seller), STRIPE_CARD_CHECKOUT and DIRECT_SALE_OPENS_ON";
 	return DECIDED_MARKET_COUNTRIES.flatMap((country) =>
 		PAYER_CAPACITIES.flatMap((capacity): PaidMarketCell[] => {
 			if (capacity === "consumer") {
@@ -135,15 +177,15 @@ export interface PaidAvailability {
 /**
  * Whether paid plans and the trial can be started today, for the public site.
  *
- * Open when a live direct sale is configured (`directSaleConfigured`) AND the opening day has come in
- * Sofia (`directSaleDayReached`); otherwise exactly `paidLaunchState()` over the PAID_MARKETS table,
+ * Open when a live direct sale is configured (`directSaleConfigured`) AND `DIRECT_SALE_OPENS_ON` names
+ * a day that has come in Sofia (`directSaleDayReached`); otherwise exactly `paidLaunchState()` over the PAID_MARKETS table,
  * which today reads "closed". An invalid `now` reads as closed.
  *
  * @param now the moment asked about; the clock by default.
  * @param env the environment; `process.env` by default.
  */
 export function paidAvailability(now: Date = new Date(), env: Env = process.env): PaidAvailability {
-	if (directSaleConfigured(env) && directSaleDayReached(now)) {
+	if (directSaleConfigured(env) && directSaleDayReached(now, env)) {
 		const open: LaunchState = { status: "open" };
 		return { paid: open, trial: open, openCells: [...PAID_MARKETS, ...directSaleCells()] };
 	}
