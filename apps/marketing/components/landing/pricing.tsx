@@ -767,7 +767,7 @@ interface PricingProps {
  * the server; there is no currency switch.
  *
  * Whether any of it can be bought is `paidAvailability()` (#6906): open, announced for a date, or
- * closed — open once the console's live checkout switch is on and the go-live day has come. The notice beside a paid price, the trial button's state, the billing footnote and the
+ * closed — open once the console's live checkout switch is on and `DIRECT_SALE_OPENS_ON` names a day that has come (no default day: unset is never on sale). The notice beside a paid price, the trial button's state, the billing footnote and the
  * FAQ's billing answer all come from `paidAvailabilityCopy`, so this page cannot word it
  * differently from the console's upgrade sheet.
  */
