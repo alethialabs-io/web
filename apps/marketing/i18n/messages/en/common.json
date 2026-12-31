@@ -3,7 +3,15 @@
 		"label": "Language"
 	},
 	"site": {
-		"description": "Let your coding agent build your cloud. You approve every apply. Kubernetes in your own cloud account, from your repo. In {stage}.",
+		"description": "Let your coding agent build your cloud. You approve every apply. Kubernetes in your own cloud account, from your repo. Software sold by subscription, in {stage}.",
 		"title": "Alethia: let your coding agent build your cloud"
+	},
+	"model": {
+		"line": "Alethia is a software product sold by subscription, with an open-source core. Hobby is free, Pro is priced per seat, and Enterprise is by contract.",
+		"label": "Alethia, the product",
+		"pricing": "Pricing",
+		"signup": "Sign up",
+		"docs": "Docs",
+		"source": "Source on GitHub"
 	}
 }

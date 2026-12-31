@@ -38,6 +38,8 @@ import { formatDate } from "@repo/format";
 import type { PaidMarketCell } from "@repo/legal/commerce";
 import { openMarketSummary, RELEASE_STAGE } from "@repo/legal/launch";
 import { splitPriceLabel } from "@/lib/billing/price-label";
+import { JsonLd } from "@/components/seo/json-ld";
+import { faqStructuredData } from "@/lib/seo/structured-data";
 import { EU_CONSUMER_VAT_PERCENT, eurConsumerPrice } from "@/lib/billing/consumer-vat";
 import type { PaidAvailability } from "@/lib/billing/paid-availability";
 import type { Messages } from "@/i18n/messages";
@@ -670,6 +672,7 @@ function Faq({ items }: { items: FaqItem[] }) {
 	const t = useTranslations("pricing.faq");
 	return (
 		<section style={{ padding: "72px 0", borderTop: "1px solid var(--border)", background: "var(--surface-sunken)" }}>
+			<JsonLd data={faqStructuredData(items)} />
 			<Wrap>
 				<h2
 					className="font-grotesk text-display-sm font-bold tracking-display text-text-primary"

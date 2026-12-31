@@ -12,6 +12,7 @@ import type { PostItem } from "@repo/brand/news-feeds";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { ActionLink } from "@/components/landing/editorial";
+import { ProductModel } from "@/components/landing/product-model";
 import { ComponentChips, GoalBar, GRID_BACKDROP, InlineText, Numeral } from "@/components/releases/release-parts";
 import { countGoals } from "@/lib/releases/goals";
 import { dateLocaleOf, releaseDate, releaseLabel, type Release } from "@/lib/releases";
@@ -19,7 +20,7 @@ import type { Locale } from "@/i18n/locales";
 import type { NextRelease } from "@/lib/releases/goals";
 
 /**
- * The home page, editorial: one statement, the film, the official releases, four posts. Nothing
+ * The home page, editorial: one statement, the product's screens (product-shots.tsx), the film, the official releases, four posts. Nothing
  * else — the header carries the actions and the footer carries the rest of the site.
  *
  * Every section here is a server component with no client JavaScript. The releases come from this
@@ -61,7 +62,8 @@ function StageLine() {
 
 /**
  * The opening statement: the stage line, then the public one-liner in bold with its second line
- * quieter (ruling 2026-12-30), then one line naming the agent path with a link to the agent docs.
+ * quieter (ruling 2026-12-30), then one line naming the agent path with a link to the agent docs, then
+ * how the product is sold.
  * It names no clouds: the headline copy names only clouds with a production record.
  */
 export function Statement() {
@@ -84,6 +86,9 @@ export function Statement() {
 						{t("agentsLink")}
 					</a>
 				</p>
+				<div className="mt-6">
+					<ProductModel />
+				</div>
 			</Wrap>
 		</section>
 	);
