@@ -1,31 +1,31 @@
 {
 	"meta": {
-		"title": "About",
-		"description": "Alethia Labs is a software startup building Alethia, a multi-cloud Kubernetes control plane sold by subscription, with an open-source core."
+		"title": "About Alethia Labs",
+		"description": "Alethia Labs is a software startup in Sofia, Bulgaria. It builds and sells one product, Alethia, by subscription, with an open-source core."
 	},
 	"hero": {
 		"line1": "A software startup",
 		"line2": "building Alethia.",
-		"lede": "Alethia Labs makes Alethia, a multi-cloud Kubernetes control plane. Teams sign up, connect their own cloud accounts and provision from the console, the CLI or an AI agent. It is sold by subscription, and its core is open source."
+		"lede": "Alethia Labs makes one product. With Alethia, coding agents plan Kubernetes infrastructure in your own cloud account, over MCP, the CLI or the console. Only a person can approve an apply, and each apply leaves a signed receipt."
 	},
 	"founder": {
 		"eyebrow": "Founder",
 		"name": "Borislav Borisov",
-		"role": "Founder & CEO, Alethia Labs · Co-founder, TOVR",
+		"role": "Founder & CEO, Alethia Labs",
 		"studied": "Studied at Politecnico di Torino.",
 		"based": "Based between Sofia and Turin."
 	},
-	"whatWeDo": {
-		"eyebrow": "What we do",
+	"product": {
+		"eyebrow": "The product",
 		"line1": "One product.",
 		"line2": "Built in the open.",
 		"alethia": {
-			"body": "The control plane: provision and govern Kubernetes on the clouds you already run, from a console or the CLI.",
-			"cta": "The product"
+			"body": "Plan, approve and apply Kubernetes infrastructure on AWS, Azure and Hetzner, from your coding agent, the CLI or the console.",
+			"cta": "See the product"
 		},
 		"openSource": {
 			"name": "Open source",
-			"body": "The control plane is open source under the GNU AGPL-3.0. Read the code, and run it on your own infrastructure.",
+			"body": "The core is open source under the GNU AGPL-3.0. Read the code, and run it on your own infrastructure.",
 			"cta": "Open source"
 		}
 	},

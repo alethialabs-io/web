@@ -6,7 +6,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
+import { alt as cardAlt, size as cardSize } from "@repo/brand/opengraph-image";
+import { JsonLd } from "@/components/seo/json-ld";
 import { SiteShell } from "@/components/site/site-shell";
+import { breadcrumbStructuredData } from "@/lib/seo/structured-data";
 import { disp, eyebrow, mono } from "@repo/brand/site-primitives";
 import { ReleaseMdx } from "@/components/releases/release-mdx";
 import { GRID_BACKDROP, InlineText, Numeral } from "@/components/releases/release-parts";
@@ -45,7 +48,14 @@ export async function generateMetadata(props: { params: Promise<{ version: strin
 	return {
 		title: `${releaseLabel(release.version).full}: ${release.title}`,
 		description: release.summary,
-		openGraph: { type: "article", publishedTime: release.date },
+		// A page's `openGraph` replaces the layout's whole block, the shared card image included.
+		openGraph: {
+			type: "article",
+			publishedTime: release.date,
+			url: release.permalink,
+			siteName: "Alethia",
+			images: [{ url: "/opengraph-image", ...cardSize, alt: cardAlt }],
+		},
 		alternates: { canonical: release.permalink, types: { "application/rss+xml": "/releases/feed.xml" } },
 	};
 }
@@ -243,6 +253,13 @@ export default async function ReleasePage(props: { params: Promise<{ version: st
 	const [next, t] = await Promise.all([getNextRelease(), getTranslations("releases.post")]);
 	return (
 		<SiteShell>
+			<JsonLd
+				data={breadcrumbStructuredData([
+					{ name: "Alethia", path: "/" },
+					{ name: "Releases", path: "/releases" },
+					{ name: releaseLabel(release.version).full, path: release.permalink },
+				])}
+			/>
 			<PostHeader release={release} />
 			<div className="vx-wrap flex flex-wrap gap-16 max-[640px]:gap-0">
 				<article className="min-w-0 flex-[999_1_620px] pt-12 pb-24 text-ui-xl text-text-secondary max-[640px]:pb-14" style={{ lineHeight: 1.7 }}>

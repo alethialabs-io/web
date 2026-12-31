@@ -1,7 +1,7 @@
 {
 	"meta": {
 		"title": "Enterprise",
-		"description": "Every team, every cloud, every change, governed and proven: single sign-on with OIDC or SAML 2.0 mapped from your identity provider's groups, custom roles where a deny always wins, every change and every refused attempt on the record, hosted or inside your own perimeter."
+		"description": "Alethia for larger organizations: single sign-on with OIDC or SAML 2.0, custom roles where a deny always wins, and audit log export. Hosted or self-managed."
 	},
 	"hero": {
 		"eyebrow": "Enterprise",

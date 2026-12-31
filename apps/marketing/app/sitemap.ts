@@ -2,12 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { MetadataRoute } from "next";
-import { brandSitemap } from "@repo/brand/sitemap";
 import { getReleases } from "@/lib/releases";
-import { SITE_URL, MARKETING_SITEMAP_PATHS } from "@/lib/site";
+import { sitemapEntries } from "@/lib/seo/sitemap-entries";
+import { SITE_URL } from "@/lib/site";
 
 /** Sitemap for the public marketing pages, plus one entry per published release post. */
 export default function sitemap(): MetadataRoute.Sitemap {
-	const releasePaths = getReleases().map((r) => r.permalink);
-	return brandSitemap(SITE_URL, [...MARKETING_SITEMAP_PATHS, ...releasePaths], new Date());
+	return sitemapEntries(getReleases(), new Date()).map(({ path, lastModified }) => ({
+		url: `${SITE_URL}${path === "/" ? "" : path}`,
+		lastModified,
+	}));
 }

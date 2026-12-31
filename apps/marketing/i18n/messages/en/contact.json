@@ -5,8 +5,8 @@
 	},
 	"page": {
 		"eyebrow": "Contact",
-		"title": "Tell us what you need.",
-		"intro": "Ask for a demo, or ask a question about Alethia. We reply by email. For Enterprise, <sales>talk to sales</sales>.",
+		"title": "Ask about Alethia.",
+		"intro": "Ask for a demo, or ask a question about the product or a plan. We reply by email. For Enterprise, <sales>talk to sales</sales>.",
 		"direct": "Or write directly",
 		"purpose": {
 			"sales": "Demos and Enterprise",
@@ -45,10 +45,10 @@
 			"selfManaged": "Self-managed deployment",
 			"other": "Something else"
 		},
-		"message": "How can we help?",
+		"message": "Your message",
 		"messagePlaceholder": {
 			"demo": "Your stack — which clouds, how many clusters, how many teams.",
-			"other": "What can we help with?"
+			"other": "Your question about Alethia."
 		},
 		"consent": "I understand Alethia Labs will use these details only to reply to this enquiry, as described in the <privacy>Privacy Policy</privacy>. We do not send marketing email and there is no mailing list to unsubscribe from.",
 		"submit": {

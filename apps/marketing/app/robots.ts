@@ -5,7 +5,7 @@ import type { MetadataRoute } from "next";
 import { brandRobots } from "@repo/brand/robots";
 import { SITE_URL } from "@/lib/site";
 
-/** robots.txt for the public marketing site (indexable; points at the sitemap). */
+/** robots.txt: everything may be crawled. It points at this app's sitemap and at News's own (apps/blog). */
 export default function robots(): MetadataRoute.Robots {
-	return brandRobots(SITE_URL);
+	return { ...brandRobots(SITE_URL), sitemap: [`${SITE_URL}/sitemap.xml`, `${SITE_URL}/news/sitemap.xml`] };
 }

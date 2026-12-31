@@ -12,7 +12,11 @@ import { ThemeProvider } from "next-themes";
 import { Toaster } from "@repo/ui/sonner";
 import { ConsentProvider } from "@repo/privacy/consent-provider";
 import { RELEASE_STAGE } from "@repo/legal/launch";
-import { SITE_URL } from "@/lib/site";
+import { headers } from "next/headers";
+import { JsonLd } from "@/components/seo/json-ld";
+import { PATH_HEADER } from "@/lib/path-header";
+import { siteStructuredData } from "@/lib/seo/structured-data";
+import { canonicalPath, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 // The description is what a search result and a link preview show: the public one-liner and its
@@ -20,11 +24,18 @@ import "./globals.css";
 // #7326). It names no clouds: the headline copy names only clouds with a production record, and the
 // catalog lists more. It is in the visitor's language, like the page it describes.
 
-/** The site-wide metadata, with the description in the request's language. */
+/**
+ * The site-wide metadata, with the description in the request's language.
+ *
+ * The canonical URL and `og:url` are the page's own, from the path `proxy.ts` publishes. The Open
+ * Graph and Twitter blocks name no title or description: Next fills each from the page's own, so a
+ * shared link to Pricing is titled Pricing. Setting either here would override that on every page.
+ */
 export async function generateMetadata(): Promise<Metadata> {
 	const t = await getTranslations("common.site");
 	const description = t("description", { stage: RELEASE_STAGE });
 	const title = t("title");
+	const canonical = canonicalPath((await headers()).get(PATH_HEADER));
 	return {
 		metadataBase: new URL(SITE_URL),
 		title: {
@@ -34,18 +45,13 @@ export async function generateMetadata(): Promise<Metadata> {
 		},
 		description,
 		applicationName: "Alethia",
+		alternates: { canonical },
 		openGraph: {
-			title,
-			description,
-			url: "/",
+			url: canonical,
 			siteName: "Alethia",
 			type: "website",
 		},
-		twitter: {
-			card: "summary_large_image",
-			title,
-			description,
-		},
+		twitter: { card: "summary_large_image" },
 	};
 }
 
@@ -97,6 +103,7 @@ export default async function RootLayout({
 						</ConsentProvider>
 					</NextIntlClientProvider>
 				</ThemeProvider>
+				<JsonLd data={siteStructuredData()} />
 			</body>
 		</html>
 	);

@@ -10,8 +10,11 @@ import type { Locale } from "@/i18n/locales";
 import { getTranslations } from "next-intl/server";
 import { LEGAL_ENTITY } from "@repo/legal/entity";
 import { RELEASE_STAGE } from "@repo/legal/launch";
+import { FOUNDER_PROFILES } from "@/lib/site";
+import { ProductModel } from "@/components/landing/product-model";
 import { SiteShell } from "@/components/site/site-shell";
 import { Band, Eyebrow, PageClose, PageOpen, Section } from "@repo/brand/site-sections";
+import { Wrap } from "@repo/brand/site-primitives";
 import { Reveal } from "@/components/landing/reveal";
 
 /** The page's title and description, in the visitor's language. */
@@ -35,9 +38,8 @@ const FOUNDER_PHOTO_FILE = join(process.cwd(), "public", "mkt-assets", "about", 
 
 /** Links under the founder's name. All leave the site. */
 const FOUNDER_LINKS: { label: string; href: string }[] = [
-	{ label: "LinkedIn", href: "https://www.linkedin.com/in/bborisov1/" },
-	{ label: "GitHub", href: "https://github.com/bobikenobi12" },
-	{ label: "tovr.eu", href: "https://tovr.eu" },
+	{ label: "LinkedIn", href: FOUNDER_PROFILES.linkedin },
+	{ label: "GitHub", href: FOUNDER_PROFILES.github },
 ];
 
 /** A company fact's label, by key in `about.company`. */
@@ -67,6 +69,17 @@ function companyFacts(locale: Locale, t: (key: "foundedValue" | "businessValue")
 function Hero() {
 	const t = useTranslations("about.hero");
 	return <PageOpen lines={[t("line1"), t("line2")]} side={{ kind: "lede", text: t("lede") }} />;
+}
+
+/** How the product is sold, in one sentence, with where to go next. */
+function Model() {
+	return (
+		<section className="pb-16 max-[640px]:pb-10">
+			<Wrap>
+				<ProductModel />
+			</Wrap>
+		</section>
+	);
 }
 
 /**
@@ -132,9 +145,9 @@ function Founder() {
 	);
 }
 
-/** The product: the control plane and its open-source core, side by side. */
-function WhatWeDo() {
-	const t = useTranslations("about.whatWeDo");
+/** The product and its open-source core, side by side. */
+function Product() {
+	const t = useTranslations("about.product");
 	// The product, as tiles: what it is and where its source lives.
 	const tiles: { name: string; body: string; href: string; cta: string }[] = [
 		{ name: "Alethia", body: t("alethia.body"), href: "/", cta: t("alethia.cta") },
@@ -217,8 +230,9 @@ export default function AboutPage() {
 		<SiteShell>
 			<Reveal>
 				<Hero />
+				<Model />
 				<Founder />
-				<WhatWeDo />
+				<Product />
 				<Company />
 				<PageClose line={t("line")} ctas={[{ label: t("contact"), href: "/contact" }]} />
 			</Reveal>
