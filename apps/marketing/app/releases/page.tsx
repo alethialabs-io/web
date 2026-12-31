@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
 	return {
 		title: t("title"),
 		description: NEXT_RELEASE_PLAN.published ? t("descriptionWithNext") : t("description"),
-		alternates: { types: { "application/rss+xml": "/releases/feed.xml" } },
+		alternates: { canonical: "/releases", types: { "application/rss+xml": "/releases/feed.xml" } },
 	};
 }
 

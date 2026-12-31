@@ -1,7 +1,7 @@
 {
 	"meta": {
 		"title": "Pricing",
-		"description": "Alethia pricing — start free with your own Projects, upgrade for teams, governance, and enterprise SSO. You only pay your own cloud for what you provision."
+		"description": "Alethia plans and prices. Hobby is free, Pro is priced per seat per month, and Enterprise is by contract. Your cloud provider bills you for what you run."
 	},
 	"hero": {
 		"line1": "Own your infrastructure.",

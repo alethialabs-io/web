@@ -6,6 +6,23 @@
 export const SITE_URL =
 	process.env.NEXT_PUBLIC_SITE_URL ?? "https://alethialabs.io";
 
+/** The public source repository: the open-source core. */
+export const GITHUB_REPO_URL = "https://github.com/alethialabs-io/alethialabs";
+
+/** The company's accounts elsewhere: the ones the footer links, with GitHub as the organization. */
+export const COMPANY_PROFILES = {
+	github: "https://github.com/alethialabs-io",
+	linkedin: "https://www.linkedin.com/company/alethialabs/",
+	youtube: "https://www.youtube.com/@thealethialabs",
+	x: "https://x.com/thealethialabs",
+} as const;
+
+/** The founder's accounts, as the About page links them. */
+export const FOUNDER_PROFILES = {
+	linkedin: "https://www.linkedin.com/in/bborisov1/",
+	github: "https://github.com/bobikenobi12",
+} as const;
+
 /** The public marketing pages, for the sitemap. Mirrors the marketing routes in
  * apps/console/marketing-zones.json (the contact form has two sub-pages).
  *
@@ -40,3 +57,11 @@ export const MARKETING_SITEMAP_PATHS = [
 	"/legal/subprocessors",
 	"/legal/source",
 ];
+
+/**
+ * The canonical path of an indexable marketing page, or undefined for any other path (a 404, a
+ * confirmation page, a release post, which states its own).
+ */
+export function canonicalPath(path: string | null): string | undefined {
+	return MARKETING_SITEMAP_PATHS.find((known) => known === path);
+}

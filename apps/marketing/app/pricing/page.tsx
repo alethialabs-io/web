@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/seo/json-ld";
 import { SiteShell } from "@/components/site/site-shell";
 import { headers } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -9,6 +10,7 @@ import { resolveCurrency, type SupportedCurrency } from "@repo/plan-catalog";
 import { Pricing } from "@/components/landing/pricing";
 import { getTeamPrice } from "@/lib/billing/pricing-display";
 import { paidAvailability } from "@/lib/billing/paid-availability";
+import { softwareStructuredData } from "@/lib/seo/structured-data";
 
 /**
  * Rendered per request, never at build time: whether Pro is on sale is read from the deployment's
@@ -45,9 +47,11 @@ export default async function PricingPage() {
 	const locale = await getLocale();
 	const [teamPrice, headerList] = await Promise.all([getTeamPrice(locale === "bg" ? "bg" : "en"), headers()]);
 	const currency = pageCurrency(headerList.get("cf-ipcountry"));
+	const launch = paidAvailability();
 	return (
 		<SiteShell>
-			<Pricing teamPrice={teamPrice} currency={currency} launch={paidAvailability()} />
+			<JsonLd data={softwareStructuredData({ proOnSale: launch.paid.status === "open" })} />
+			<Pricing teamPrice={teamPrice} currency={currency} launch={launch} />
 		</SiteShell>
 	);
 }
