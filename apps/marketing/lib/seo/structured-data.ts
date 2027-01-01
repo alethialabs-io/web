@@ -95,7 +95,6 @@ export function softwareStructuredData({ proOnSale }: { proOnSale: boolean }): J
 			url: SITE_URL,
 			applicationCategory: "DeveloperApplication",
 			operatingSystem: "Web, macOS, Linux, Windows",
-			screenshot: `${SITE_URL}/mkt-assets/home/product/approval.webp`,
 			softwareHelp: { "@type": "CreativeWork", url: `${SITE_URL}/docs` },
 			publisher: seller,
 			offers: [

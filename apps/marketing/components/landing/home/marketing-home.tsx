@@ -11,11 +11,10 @@ import { paidAvailability } from "@/lib/billing/paid-availability";
 import { softwareStructuredData } from "@/lib/seo/structured-data";
 import { JsonLd } from "@/components/seo/json-ld";
 import { Film, FromNews, Releases, Statement } from "./home-sections";
-import { ProductShots } from "./product-shots";
 
 /**
  * The home page, in the editorial order the maintainer chose (modelled on anthropic.com's
- * structure, not its content): a statement, the product's own screens, the film, the official releases with the goals of the
+ * structure, not its content): a statement, the film, the official releases with the goals of the
  * next one, four posts from News. The releases are this app's own content. The News feed and the
  * next release's goal states are fetched (each cached for an hour; News in the visitor's language,
  * lib/news/latest-posts.ts); News failing removes its own
@@ -29,7 +28,6 @@ export async function MarketingHome({ homeHref = "/" }: { homeHref?: "/" | "/hom
 		<SiteShell homeHref={homeHref}>
 			<JsonLd data={softwareStructuredData({ proOnSale: paidAvailability().paid.status === "open" })} />
 			<Statement />
-			<ProductShots />
 			<Film src="/mkt-assets/home/film.mp4" />
 			<Releases releases={getReleases(locale)} next={next} />
 			<FromNews posts={posts} />
