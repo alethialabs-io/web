@@ -9,22 +9,6 @@
 		"agents": "Plan from your coding agent over MCP, from the alethia CLI, or in the browser.",
 		"agentsLink": "Connect your agent ›"
 	},
-	"product": {
-		"heading": "The product",
-		"note": "Screens from the Alethia console, with demo data.",
-		"approval": {
-			"alt": "The Approvals page of the Alethia console: a deploy to data-platform / staging requested by github-actions-deploy, with two resources to update, a cost of $104.00 per month, the plan's digest, and the Deny and Approve deploy buttons.",
-			"caption": "A deploy waits for a person. The request shows what will change and what it will cost."
-		},
-		"applied": {
-			"alt": "A finished deploy job in the Alethia console: all 3 planned changes applied, the monthly cost going from $78.00 to $96.00, and each resource marked Applied.",
-			"caption": "After the apply: every planned change, and the monthly cost before and after."
-		},
-		"receipt": {
-			"alt": "A receipt in the Alethia console for an apply on AWS: what ran, who applied it, who approved it, the plan digest, the checks and the signature, with a Download receipt button.",
-			"caption": "The signed receipt of one apply: what ran, who approved it, and the plan it was bound to."
-		}
-	},
 	"film": {
 		"label": "The Alethia film"
 	},

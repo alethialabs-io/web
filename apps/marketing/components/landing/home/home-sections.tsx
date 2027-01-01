@@ -20,7 +20,7 @@ import type { Locale } from "@/i18n/locales";
 import type { NextRelease } from "@/lib/releases/goals";
 
 /**
- * The home page, editorial: one statement, the product's screens (product-shots.tsx), the film, the official releases, four posts. Nothing
+ * The home page, editorial: one statement, the film, the official releases, four posts. Nothing
  * else — the header carries the actions and the footer carries the rest of the site.
  *
  * Every section here is a server component with no client JavaScript. The releases come from this
