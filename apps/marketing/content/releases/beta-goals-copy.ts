@@ -13,8 +13,8 @@ import type { BetaId } from "../../lib/releases/beta-goals";
  */
 export const BETA_GOAL_COPY: Record<BetaId, { title: string; detail: string }> = {
 	B1: {
-		title: "Four clouds",
-		detail: "AWS, GCP, Azure and Hetzner, and no others, offered the same way",
+		title: "Five clouds",
+		detail: "AWS, GCP, Azure, Hetzner and Alibaba Cloud, and no others, offered the same way",
 	},
 	B2: {
 		title: "Sign-up to running cluster, on production",
@@ -46,7 +46,7 @@ export const BETA_GOAL_COPY: Record<BetaId, { title: string; detail: string }> =
 	},
 	B9: {
 		title: "Nothing left running, nightly green",
-		detail: "Tests leave no cloud resources behind, and the nightly run passes on all four clouds",
+		detail: "Tests leave no cloud resources behind, and the nightly run passes on all five clouds",
 	},
 };
 
@@ -56,8 +56,8 @@ export const BETA_GOAL_COPY: Record<BetaId, { title: string; detail: string }> =
  */
 export const BETA_GOAL_COPY_BG: Record<BetaId, { title: string; detail: string }> = {
 	B1: {
-		title: "Четири облака",
-		detail: "AWS, GCP, Azure и Hetzner, и никакви други, предлагани по един и същи начин",
+		title: "Пет облака",
+		detail: "AWS, GCP, Azure, Hetzner и Alibaba Cloud, и никакви други, предлагани по един и същи начин",
 	},
 	B2: {
 		title: "От регистрация до работещ клъстер, на production",
@@ -89,6 +89,6 @@ export const BETA_GOAL_COPY_BG: Record<BetaId, { title: string; detail: string }
 	},
 	B9: {
 		title: "Нищо не остава да работи, нощните тестове са зелени",
-		detail: "Тестовете не оставят ресурси в облака, а нощното пускане минава и в четирите облака",
+		detail: "Тестовете не оставят ресурси в облака, а нощното пускане минава и в петте облака",
 	},
 };
