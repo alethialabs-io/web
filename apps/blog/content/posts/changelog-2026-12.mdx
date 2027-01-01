@@ -1,0 +1,42 @@
+---
+title: "December: the price on the plan, and tighter cloud access"
+description: The plan review shows a monthly cost or says why it has none, cloud connections trust one organization only, and every hosted job runs in its own container.
+date: 2026-12-31
+author: Alethia Labs
+tags: [changelog, console, cli]
+kind: changelog
+draft: true
+summary: The plan review shows a monthly cost or says why it has none, cloud connections trust one organization only, and every hosted job runs in its own container.
+versions:
+  cli: 0.22.1
+  runner: 0.25.0
+---
+
+**The price before you deploy.** The plan review shows what an environment costs each month once the
+plan is applied, or says why the plan has no price. [See what an environment
+costs](/docs/guides/design-project/cost).
+
+## New
+
+- **One line to connect a cloud.** The connect sheet gives you one command to paste into the cloud's
+  own shell. [The cloud setup command](/docs/guides/connectors#the-cloud-setup-command).
+- **Azure in one resource group.** Limit a connection to a single group. [Connect
+  Azure](/docs/guides/connectors/azure#scope-the-connection-to-one-resource-group).
+- **Release an environment.** Alethia stops managing it and destroys nothing. [Releasing an
+  environment](/docs/reference/cli/project#releasing-an-environment).
+- **More for agents.** Over MCP, an agent can add an environment to a project and read a job's signed
+  receipt. [MCP tool reference](/docs/agents/tools).
+- **Bulgarian.** Choose the console's language in your account settings.
+
+## Improved
+
+- Alethia checks a connection's permissions before each plan and deploy, and names what is missing.
+- Every job on the runner we host runs in its own container. [Isolated
+  execution](/docs/concepts/isolated-execution).
+- Each environment keeps its own OpenTofu version. Runners older than v0.20.0 cannot run these jobs.
+  [Keep the runner up to date](/docs/guides/runners/self-operated#keep-the-runner-up-to-date).
+
+## Fixed
+
+- The plan of a new AWS environment with a cache could fail before it listed any resources.
+- A plan's failure and its cost now read the same on the canvas and on the job page.

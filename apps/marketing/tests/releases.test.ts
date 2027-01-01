@@ -275,10 +275,10 @@ describe("the feed", () => {
 describe("the release posts", () => {
 	const releases = getReleases();
 
-	it("are the three Early Access releases, newest first", () => {
-		expect(releases.map((r) => r.version)).toEqual(["1.0.0-alpha.3", "1.0.0-alpha.2", "1.0.0-alpha.1"]);
-		expect(releases.map((r) => r.permalink)).toEqual(["/releases/1.0.0-alpha.3", "/releases/1.0.0-alpha.2", "/releases/1.0.0-alpha.1"]);
-		expect(releases.map((r) => releaseLabel(r.version).short)).toEqual(["EA 3", "EA 2", "EA 1"]);
+	it("are the four Early Access releases, newest first", () => {
+		expect(releases.map((r) => r.version)).toEqual(["1.0.0-alpha.13", "1.0.0-alpha.3", "1.0.0-alpha.2", "1.0.0-alpha.1"]);
+		expect(releases.map((r) => r.permalink)).toEqual(["/releases/1.0.0-alpha.13", "/releases/1.0.0-alpha.3", "/releases/1.0.0-alpha.2", "/releases/1.0.0-alpha.1"]);
+		expect(releases.map((r) => releaseLabel(r.version).short)).toEqual(["EA 13", "EA 3", "EA 2", "EA 1"]);
 	});
 
 	it("are each in a file named for their version", () => {
@@ -288,11 +288,12 @@ describe("the release posts", () => {
 	it("are dated in the same order as their versions", () => {
 		const dates = releases.map((r) => Date.parse(r.date));
 		expect([...dates].sort((a, b) => b - a)).toEqual(dates);
-		expect(releases.map((r) => r.date.slice(0, 10))).toEqual(["2026-11-30", "2026-10-31", "2026-09-30"]);
+		expect(releases.map((r) => r.date.slice(0, 10))).toEqual(["2026-12-31", "2026-11-30", "2026-10-31", "2026-09-30"]);
 	});
 
 	it("name the CLI and runner versions that were current on their date", () => {
 		expect(Object.fromEntries(releases.map((r) => [r.version, r.components]))).toEqual({
+			"1.0.0-alpha.13": { cli: "0.22.1", runner: "0.25.0" },
 			"1.0.0-alpha.3": { cli: "0.15.0", runner: "0.15.0" },
 			"1.0.0-alpha.2": { cli: "0.8.0", runner: "0.8.0" },
 			"1.0.0-alpha.1": { cli: "0.7.0", runner: "0.7.0" },
@@ -329,7 +330,8 @@ describe("the release posts", () => {
 		expect(getRelease("1.0.0-alpha.2")?.title).toBe("A kubeconfig in one click, and pages that update by themselves");
 		expect(getRelease("0.2")).toBeUndefined();
 		expect(getNewerRelease("1.0.0-alpha.1")?.version).toBe("1.0.0-alpha.2");
-		expect(getNewerRelease("1.0.0-alpha.3")).toBeUndefined();
+		expect(getNewerRelease("1.0.0-alpha.3")?.version).toBe("1.0.0-alpha.13");
+		expect(getNewerRelease("1.0.0-alpha.13")).toBeUndefined();
 	});
 
 	it("version the next release after the newest one", () => {

@@ -1,0 +1,95 @@
+---
+version: "1.0.0-alpha.13"
+title: A price on the plan, and tighter cloud access
+date: 2026-12-31
+draft: true
+summary: The plan review shows the monthly cost before you deploy, or says why it has none. Each cloud connection trusts one organization only, Azure can be limited to one resource group, and hosted jobs run in their own containers.
+highlights:
+  - The plan review shows the monthly cost, or says why there is none
+  - An Azure connection can be limited to one resource group
+  - Every job on the hosted runner runs in its own container
+components:
+  cli: 0.22.1
+  runner: 0.25.0
+covers:
+  - changelog-2026-12
+upgrade: Run `alethia update` to move the CLI to v0.22.1, and update your runners to v0.25.0. Runners older than v0.20.0 cannot run plans or deploys any more. If a cloud connection asks for it, run its setup again.
+---
+
+Early Access 4 to 13 were builds published on GitHub during December. This post covers them
+together.
+
+## See the price before you approve
+
+The plan review shows what the environment will cost each month once the plan is applied. If a
+plan has no price, the review says why. Hetzner plans use Hetzner's list prices, in euros without
+VAT. Usage-based costs, such as data transfer, are not in the figure.
+[What the cost figure covers](/docs/guides/design-project/cost).
+
+## Cloud connections that trust less
+
+A new AWS or Azure connection trusts your Alethia organization and no other. The trust is written
+into the role or identity in your own account. A connection made before this change may ask you to
+run its setup again. [How the trust works](/docs/concepts/security#the-issuer).
+
+Before each plan and each deploy, Alethia checks that the connection still has the permissions it
+needs. If some are missing, it stops before it creates anything and names them.
+[Upgrade an AWS connection](/docs/guides/connectors/aws#upgrade-the-connection).
+
+On Azure, you can limit a connection to one resource group. Projects deploy into that group, and
+Alethia never changes or deletes the group itself.
+[Scope an Azure connection](/docs/guides/connectors/azure#scope-the-connection-to-one-resource-group).
+
+## A container for every hosted job
+
+Every job on the runner we host now runs in a container of its own, Alethia's own templates
+included. The job cannot reach our data services or the cloud metadata service.
+[How jobs are isolated](/docs/concepts/isolated-execution).
+
+## Also in Early Access 13
+
+<Changes>
+  <Change area="Agents" title="Connect without a client ID.">
+    A coding agent registers itself with the remote MCP server, and you choose its scopes when you
+    sign in. It can ask for an apply or a destroy, which is approved in the console and never by a
+    tool.
+    [Security model for agents](/docs/agents/security).
+  </Change>
+  <Change area="Git" title="Pull requests from the canvas.">
+    In a project managed from git, open a pull request with your design changes and read the plan
+    and its cost change there.
+    [Review a design change](/docs/guides/git/review-and-merge-a-design-change).
+  </Change>
+  <Change area="Console" title="Leave without destroying.">
+    Release an environment and Alethia stops managing it. Your resources keep running, and you get
+    the OpenTofu state and the module source.
+    [Releasing an environment](/docs/reference/cli/project#releasing-an-environment).
+  </Change>
+  <Change area="Console" title="Move to another region.">
+    Change an environment's region and read what the move recreates before you deploy it.
+    [Move an environment](/docs/guides/design-project/move-region).
+  </Change>
+  <Change area="Console" title="Passkeys and authenticator apps.">
+    Add a second factor to your account.
+    [Set up a second factor](/docs/guides/account/two-factor).
+  </Change>
+  <Change area="Console" title="Bulgarian.">
+    Choose Bulgarian as the console's language in your account settings.
+  </Change>
+  <Change area="Runner" title="OpenTofu per environment.">
+    Each environment keeps its own OpenTofu version, and the runner fetches it when needed.
+    [Keep the runner up to date](/docs/guides/runners/self-operated#keep-the-runner-up-to-date).
+  </Change>
+  <Change area="Self-host" title="A published Helm chart.">
+    Install on a Kubernetes cluster you already run. The chart is still experimental.
+    [Helm chart](/docs/self-host/helm).
+  </Change>
+</Changes>
+
+## What is not done yet
+
+This is still Early Access. The public beta ships when all nine of its goals are met, and on 30
+December four were. The full path on production, from sign-up to a running cluster and back to
+nothing, has a published record on Hetzner only. AWS and Azure do not have one yet. In the recorded
+agent runs, our own operating agent gave the approvals. Paid plans are not open. To check a receipt
+with the CLI, you still have to sign in. The [beta page](/beta) lists every goal with its evidence.
