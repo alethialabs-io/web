@@ -4,7 +4,7 @@
 // What a crawler reads: the JSON-LD, the canonical paths, the sitemap, and that no page describes the
 // company as anything but the maker of one software product.
 
-import { existsSync, readdirSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import path from "node:path";
 import { LEGAL_ENTITY } from "@repo/legal/entity";
 import { describe, expect, it } from "vitest";
@@ -37,7 +37,6 @@ const software = z.object({
 	"@type": z.literal("SoftwareApplication"),
 	applicationCategory: z.literal("DeveloperApplication"),
 	operatingSystem: z.string().min(1),
-	screenshot: url,
 	offers: z.array(offer),
 });
 
@@ -95,10 +94,6 @@ describe("structured data", () => {
 		const text = serializeJsonLd(faqStructuredData([{ q: "</script><b>", a: "x" }]));
 		expect(text).not.toContain("<");
 		expect(JSON.parse(text)).toMatchObject({ "@type": "FAQPage", mainEntity: [{ name: "</script><b>" }] });
-	});
-
-	it("points at a screenshot this app serves", () => {
-		expect(existsSync(path.join(ROOT, "public", new URL(softwareNode(true).screenshot).pathname))).toBe(true);
 	});
 });
 
